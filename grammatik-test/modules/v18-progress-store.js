@@ -1,0 +1,91 @@
+import {normalizeState} from './learning-model.js?v=17';
+import {sanitizeRound,phase,prompt} from './v16-round-model.js?v=17';
+import {MIXED_KEY,validateMixed} from './v18-mixed.js?v=18';
+const keys=Object.freeze({guided:'a1-verben-guided-v15',round:'a1-verben-round-v16',mixed:MIXED_KEY,
+  mastered:'a1-verben-v2',mistakes:'a1-verben-errors-v3',successes:'a1-verben-success-v1',grammar:'a1-grammar-history-v1'});
+const epochKey='a1-verben-navigation-epoch-v16';
+const optional=['attempts','best'];
+const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const count=(x,max=1e7)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
+const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const roundKinds=new Set(['task','feedback','review','reviewFeedback']);
+const viewKinds=new Set([...roundKinds,'card','complete','contrast','contrastFeedback','dialogue','dialogueFeedback']);
+function insist(ok){if(!ok)throw new Error('Ungültiger Lernstand');}
+function safeShape(x,depth=0){
+ if(depth>16)return false;
+ if(x==null||typeof x==='boolean')return true;
+ if(typeof x==='string')return x.length<=1024;
+ if(typeof x==='number')return Number.isSafeInteger(x);
+ if(Array.isArray(x))return x.length<=512&&x.every(v=>safeShape(v,depth+1));
+ const p=Object.keys(x);
+ return p.length<=512&&p.every(k=>k.length<=180&&!['__proto__','prototype','constructor'].includes(k)&&safeShape(x[k],depth+1));
+}
+function table(src,allowed,check){
+ insist(record(src)); const out=Object.create(null);
+ for(const [k,v] of Object.entries(src)){insist(allowed.has(k)&&check(v));out[k]=v;}
+ return out;
+}
+const parse=(storage,k)=>{try{return JSON.parse(storage.getItem(k)||'null');}catch{return null;}};
+export function createProgressTransfer({storage,verbs,groups,exercises,live}){
+ const byId=new Map(verbs.map(v=>[v.id,v])),ids=new Set(byId.keys()),names=new Set(verbs.flatMap(v=>[v.id,v.de]));
+ const extra=new Set(groups.flatMap(g=>[...(g.contrast||[]).map((_,i)=>g.id+'-c'+i),...(g.dialogueTask?[g.id+'-dialogue']:[])]));
+ function read(){
+  const src=live();
+  return {guided:src.guided??null,round:src.round??null,mixed:src.mixed??null,
+    mastered:parse(storage,keys.mastered)||{},mistakes:parse(storage,keys.mistakes)||{},
+    successes:parse(storage,keys.successes)||{},grammar:parse(storage,keys.grammar)||{attempts:0,best:0}};
+ }
+ function validate(raw){
+  insist(record(raw)&&Object.keys(raw).length===Object.keys(keys).length&&Object.keys(keys).every(k=>has(raw,k))&&safeShape(raw));
+  const mastered=table(raw.mastered,names,v=>typeof v==='boolean');
+  const mistakes=table(raw.mistakes,names,count),successes=table(raw.successes,names,count);
+  insist(record(raw.grammar)&&Object.keys(raw.grammar).length===2&&optional.every(k=>has(raw.grammar,k)&&count(raw.grammar[k])));
+  const grammar={attempts:raw.grammar.attempts,best:raw.grammar.best};
+  const g=raw.guided;
+  if(g!==null){
+   insist(record(g)&&g.urlVersion===1&&record(g.done)&&record(g.status)&&Array.isArray(g.review)&&record(g.extras));
+   table(g.done,ids,v=>v==='attempted'||v==='skipped');
+   table(g.status,ids,v=>record(v)&&Object.keys(v).every(k=>['passed','attempted','seen'].includes(k)&&typeof v[k]==='boolean'));
+   for(const id of g.review)insist(ids.has(id));
+   table(g.extras,extra,v=>v===true||v==='done'||v==='deferred');
+   if(g.cursor!==null){
+    const c=g.cursor;insist(record(c)&&ids.has(c.id)&&viewKinds.has(c.kind)&&(!c.next||ids.has(c.next))&&(!c.extra||extra.has(c.extra)));
+   }
+  }
+  const guided=normalizeState(g,mastered,verbs);
+  const rr=raw.round;
+  let round=null;
+  if(rr!==null){
+   insist(record(rr)&&guided.cursor&&rr.id===guided.cursor.id&&roundKinds.has(guided.cursor.kind)&&Array.isArray(rr.main)&&Array.isArray(rr.retry));
+   round=sanitizeRound(rr,rr.id);
+   insist(round.main.length===rr.main.length&&round.retry.length===rr.retry.length&&round.main.every((v,i)=>v===rr.main[i])&&round.retry.every((v,i)=>v===rr.retry[i]));
+   insist(round.settled===(rr.settled===true));
+   if(rr.feedback){
+    insist(phase(round).kind!=='done'&&record(rr.feedback)&&prompt(round,byId.get(rr.id),exercises.get(rr.id)).options.includes(rr.feedback.choice));
+    insist(round.feedback?.choice===rr.feedback.choice&&round.feedback.ok===(rr.feedback.choice.toLocaleLowerCase('de-DE')===prompt(round,byId.get(rr.id),exercises.get(rr.id)).answer.toLocaleLowerCase('de-DE')));
+   }
+  }
+  const mixed=raw.mixed===null?null:validateMixed(raw.mixed,ids);
+  insist(raw.mixed===null||mixed!==null);
+  if(mixed?.round?.feedback){const r=mixed.round, item=prompt(r,byId.get(r.id),exercises.get(r.id));insist(item.kind!=='done'&&item.options.includes(r.feedback.choice)&&r.feedback.ok===(r.feedback.choice.toLocaleLowerCase('de-DE')===item.answer.toLocaleLowerCase('de-DE')));}
+  const completed=new Set(Object.keys(mastered).filter(k=>mastered[k]&&ids.has(k)));
+  for(const [id,v] of Object.entries(guided.status))if(v.passed)completed.add(id);
+  const cursors=Number(!!guided.cursor&&guided.cursor.kind!=='complete')+Number(!!mixed?.cursor||!!mixed?.active);
+  const snapshots=Number(!!round)+Number(!!mixed?.round||!!mixed?.active?.round);
+  return {state:{guided,round,mixed,mastered,mistakes,successes,grammar},summary:{
+    completed:completed.size,attempts:Object.values(guided.status).filter(v=>v.attempted).length,cursors,snapshots}};
+ }
+ function apply(state){
+  const next=Object.entries(keys).map(([k,n])=>[n,state[k]===null?null:JSON.stringify(state[k])]);
+  const epoch=parse(storage,epochKey);next.push([epochKey,String(count(epoch)?epoch+1:1)]);
+  const previous=next.map(([k])=>[k,storage.getItem(k)]);
+  function write(k,val){if(val===null)storage.removeItem(k);else storage.setItem(k,val);}
+  let done=0;
+  try{for(const [k,val] of next){write(k,val);done++;}}
+  catch(e){
+   for(let i=done-1;i>=0;i--)try{write(...previous[i]);}catch{}
+   throw e;
+  }
+ }
+ return {read,validate,apply};
+}

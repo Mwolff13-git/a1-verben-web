@@ -1,0 +1,1956 @@
+{
+  "schemaVersion": 1,
+  "groups": [
+    {
+      "id": "restaurant-einkauf",
+      "de": "Restaurant und Einkauf",
+      "zh": "餐厅与购物",
+      "dialogue": [
+        {
+          "speaker": "Service",
+          "de": "Guten Tag. Suchen Sie einen Tisch?",
+          "zh": "您好，您在找座位吗？",
+          "audio": {
+            "id": "v14.restaurant-einkauf.dialogue.1",
+            "text": "Guten Tag. Suchen Sie einen Tisch?"
+          }
+        },
+        {
+          "speaker": "Gast",
+          "de": "Ja. Ich möchte eine Suppe bestellen. Was kostet sie?",
+          "zh": "是的。我想点一份汤。多少钱？",
+          "audio": {
+            "id": "v14.restaurant-einkauf.dialogue.2",
+            "text": "Ja. Ich möchte eine Suppe bestellen. Was kostet sie?"
+          }
+        },
+        {
+          "speaker": "Service",
+          "de": "Sie kostet sechs Euro.",
+          "zh": "六欧元。",
+          "audio": {
+            "id": "v14.restaurant-einkauf.dialogue.3",
+            "text": "Sie kostet sechs Euro."
+          }
+        },
+        {
+          "speaker": "Gast",
+          "de": "Danke. Kann ich später bezahlen?",
+          "zh": "谢谢。我可以晚点付钱吗？",
+          "audio": {
+            "id": "v14.restaurant-einkauf.dialogue.4",
+            "text": "Danke. Kann ich später bezahlen?"
+          }
+        }
+      ],
+      "dialogueTask": {
+        "de": "Was kostet die Suppe?",
+        "zh": "汤多少钱？",
+        "options": [
+          {
+            "de": "Fünf Euro.",
+            "zh": "五欧元。"
+          },
+          {
+            "de": "Sechs Euro.",
+            "zh": "六欧元。"
+          },
+          {
+            "de": "Sieben Euro.",
+            "zh": "七欧元。"
+          }
+        ],
+        "correct": 1
+      },
+      "contrast": [
+        {
+          "de": "Du hast schon gegessen. Die Rechnung liegt auf dem Tisch. Was möchtest du jetzt tun?",
+          "zh": "你已经吃完了。账单放在桌上。你现在想做什么？",
+          "options": [
+            "bestellen",
+            "bezahlen"
+          ],
+          "correct": 1
+        }
+      ],
+      "verbIds": [
+        "bestellen",
+        "bezahlen",
+        "kosten",
+        "suchen"
+      ]
+    },
+    {
+      "id": "kontakte-termine",
+      "de": "Kontakte und Termine",
+      "zh": "联系与约时间",
+      "dialogue": [
+        {
+          "speaker": "Mia",
+          "de": "Kann ich dich etwas fragen?",
+          "zh": "我可以问你一件事吗？",
+          "audio": {
+            "id": "v14.kontakte-termine.dialogue.1",
+            "text": "Kann ich dich etwas fragen?"
+          }
+        },
+        {
+          "speaker": "Ben",
+          "de": "Ja. Aber ich kann jetzt nicht antworten.",
+          "zh": "可以。不过我现在没法回答。",
+          "audio": {
+            "id": "v14.kontakte-termine.dialogue.2",
+            "text": "Ja. Aber ich kann jetzt nicht antworten."
+          }
+        },
+        {
+          "speaker": "Mia",
+          "de": "Kein Problem. Ich warte bis fünf Uhr.",
+          "zh": "没关系，我等到五点。",
+          "audio": {
+            "id": "v14.kontakte-termine.dialogue.3",
+            "text": "Kein Problem. Ich warte bis fünf Uhr."
+          }
+        },
+        {
+          "speaker": "Ben",
+          "de": "Gut. Ich rufe dich um fünf Uhr an.",
+          "zh": "好。我五点给你打电话。",
+          "audio": {
+            "id": "v14.kontakte-termine.dialogue.4",
+            "text": "Gut. Ich rufe dich um fünf Uhr an."
+          }
+        }
+      ],
+      "dialogueTask": {
+        "de": "Wann ruft Ben Mia an?",
+        "zh": "本什么时候给米娅打电话？",
+        "options": [
+          {
+            "de": "Um vier Uhr.",
+            "zh": "四点。"
+          },
+          {
+            "de": "Um sechs Uhr.",
+            "zh": "六点。"
+          },
+          {
+            "de": "Um fünf Uhr.",
+            "zh": "五点。"
+          }
+        ],
+        "correct": 2
+      },
+      "contrast": [
+        {
+          "de": "Deine Freundin ist zu Hause. Du bist im Büro. Du willst das Büro verlassen. Was machst du jetzt?",
+          "zh": "你的朋友在家。你在办公室。你想离开办公室。你现在做什么？",
+          "options": [
+            "kommen",
+            "gehen"
+          ],
+          "correct": 1
+        }
+      ],
+      "verbIds": [
+        "fragen",
+        "antworten",
+        "warten",
+        "anrufen"
+      ]
+    },
+    {
+      "id": "verkehr",
+      "de": "Unterwegs und Verkehr",
+      "zh": "出行与交通",
+      "dialogue": [
+        {
+          "speaker": "Mia",
+          "de": "Ich finde Gleis drei nicht.",
+          "zh": "我找不到三号站台。",
+          "audio": {
+            "id": "v14.verkehr.dialogue.1",
+            "text": "Ich finde Gleis drei nicht."
+          }
+        },
+        {
+          "speaker": "Ben",
+          "de": "Komm mit. Der Zug fährt in fünf Minuten ab.",
+          "zh": "跟我来。火车五分钟后发车。",
+          "audio": {
+            "id": "v14.verkehr.dialogue.2",
+            "text": "Komm mit. Der Zug fährt in fünf Minuten ab."
+          }
+        },
+        {
+          "speaker": "Mia",
+          "de": "Wo steigen wir ein?",
+          "zh": "我们在哪儿上车？",
+          "audio": {
+            "id": "v14.verkehr.dialogue.3",
+            "text": "Wo steigen wir ein?"
+          }
+        },
+        {
+          "speaker": "Ben",
+          "de": "Hier. Wir steigen am nächsten Bahnhof aus.",
+          "zh": "这里。我们在下一站下车。",
+          "audio": {
+            "id": "v14.verkehr.dialogue.4",
+            "text": "Hier. Wir steigen am nächsten Bahnhof aus."
+          }
+        }
+      ],
+      "dialogueTask": {
+        "de": "Wo steigen Mia und Ben aus?",
+        "zh": "米娅和本在哪儿下车？",
+        "options": [
+          {
+            "de": "Am nächsten Bahnhof.",
+            "zh": "在下一个火车站。"
+          },
+          {
+            "de": "Hier.",
+            "zh": "在这里。"
+          },
+          {
+            "de": "An der letzten Haltestelle.",
+            "zh": "在最后一站。"
+          }
+        ],
+        "correct": 0
+      },
+      "contrast": [
+        {
+          "de": "Du bist im Bus. Der Bus hält an deiner Haltestelle. Was möchtest du tun?",
+          "zh": "你在公交车上。公交车停在你要到的站。你想做什么？",
+          "options": [
+            "einsteigen",
+            "aussteigen"
+          ],
+          "correct": 1
+        }
+      ],
+      "verbIds": [
+        "finden",
+        "abfahren",
+        "einsteigen",
+        "aussteigen"
+      ]
+    },
+    {
+      "id": "verstaendigung",
+      "de": "Hilfe und Verständigung",
+      "zh": "求助与沟通",
+      "dialogue": [
+        {
+          "speaker": "Mia",
+          "de": "Ich verstehe den Plan nicht. Kannst du mir helfen?",
+          "zh": "我看不懂这张图。你能帮我吗？",
+          "audio": {
+            "id": "v14.verstaendigung.dialogue.1",
+            "text": "Ich verstehe den Plan nicht. Kannst du mir helfen?"
+          }
+        },
+        {
+          "speaker": "Ben",
+          "de": "Ja. Ich gebe dir die Adresse.",
+          "zh": "可以。我把地址给你。",
+          "audio": {
+            "id": "v14.verstaendigung.dialogue.2",
+            "text": "Ja. Ich gebe dir die Adresse."
+          }
+        },
+        {
+          "speaker": "Mia",
+          "de": "Danke. Welchen Bus soll ich nehmen?",
+          "zh": "谢谢。我该乘哪路公交车？",
+          "audio": {
+            "id": "v14.verstaendigung.dialogue.3",
+            "text": "Danke. Welchen Bus soll ich nehmen?"
+          }
+        },
+        {
+          "speaker": "Ben",
+          "de": "Nimm Bus Nummer vier.",
+          "zh": "坐四路公交车。",
+          "audio": {
+            "id": "v14.verstaendigung.dialogue.4",
+            "text": "Nimm Bus Nummer vier."
+          }
+        }
+      ],
+      "dialogueTask": {
+        "de": "Welchen Bus soll Mia nehmen?",
+        "zh": "米娅应该乘哪路公交车？",
+        "options": [
+          {
+            "de": "Bus Nummer zwei.",
+            "zh": "二路。"
+          },
+          {
+            "de": "Bus Nummer vier.",
+            "zh": "四路。"
+          },
+          {
+            "de": "Bus Nummer sieben.",
+            "zh": "七路。"
+          }
+        ],
+        "correct": 1
+      },
+      "contrast": [
+        {
+          "de": "Du hast den Schlüssel. Jetzt soll Anna ihn haben. Was willst du tun?",
+          "zh": "钥匙在你手里。现在你想让安娜拿到它。你想做什么？",
+          "options": [
+            "geben",
+            "nehmen"
+          ],
+          "correct": 0
+        }
+      ],
+      "verbIds": [
+        "helfen",
+        "geben",
+        "nehmen",
+        "verstehen"
+      ]
+    },
+    {
+      "id": "tagesablauf",
+      "de": "Tagesablauf und Besorgungen",
+      "zh": "日常安排与采购",
+      "dialogue": [
+        {
+          "speaker": "Mia",
+          "de": "Ich stehe morgen um sieben Uhr auf.",
+          "zh": "我明天七点起床。",
+          "audio": {
+            "id": "v14.tagesablauf.dialogue.1",
+            "text": "Ich stehe morgen um sieben Uhr auf."
+          }
+        },
+        {
+          "speaker": "Ben",
+          "de": "Der Supermarkt öffnet um acht Uhr.",
+          "zh": "超市八点开门。",
+          "audio": {
+            "id": "v14.tagesablauf.dialogue.2",
+            "text": "Der Supermarkt öffnet um acht Uhr."
+          }
+        },
+        {
+          "speaker": "Mia",
+          "de": "Dann kaufe ich vor der Arbeit ein.",
+          "zh": "那我上班前去买东西。",
+          "audio": {
+            "id": "v14.tagesablauf.dialogue.3",
+            "text": "Dann kaufe ich vor der Arbeit ein."
+          }
+        },
+        {
+          "speaker": "Ben",
+          "de": "Gut. Morgen schließt der Supermarkt schon um sechs Uhr.",
+          "zh": "好。超市明天六点就关门。",
+          "audio": {
+            "id": "v14.tagesablauf.dialogue.4",
+            "text": "Gut. Morgen schließt der Supermarkt schon um sechs Uhr."
+          }
+        }
+      ],
+      "dialogueTask": {
+        "de": "Wann öffnet der Supermarkt?",
+        "zh": "超市几点开门？",
+        "options": [
+          {
+            "de": "Um sieben Uhr.",
+            "zh": "七点。"
+          },
+          {
+            "de": "Um sechs Uhr.",
+            "zh": "六点。"
+          },
+          {
+            "de": "Um acht Uhr.",
+            "zh": "八点。"
+          }
+        ],
+        "correct": 2
+      },
+      "contrast": [
+        {
+          "de": "Der Laden ist offen. Es ist Feierabend. Was macht die Verkäuferin mit der Ladentür?",
+          "zh": "店门开着。现在下班了。店员要对店门做什么？",
+          "options": [
+            "öffnen",
+            "schließen"
+          ],
+          "correct": 1
+        }
+      ],
+      "verbIds": [
+        "aufstehen",
+        "öffnen",
+        "schließen",
+        "einkaufen"
+      ]
+    }
+  ],
+  "verbs": [
+    {
+      "id": "bestellen",
+      "group": "restaurant-einkauf",
+      "de": "bestellen",
+      "zh": "点餐；订购",
+      "disambiguationZh": "在餐厅点食物或饮料",
+      "forms": [
+        "bestelle",
+        "bestellst",
+        "bestellt",
+        "bestellen",
+        "bestellt",
+        "bestellen"
+      ],
+      "frame": {
+        "de": "eine Suppe bestellen",
+        "zh": "点一份汤"
+      },
+      "examples": [
+        [
+          "Ich bestelle eine Suppe.",
+          "我点一份汤。"
+        ]
+      ],
+      "aliases": [
+        "bestelle",
+        "bestellst",
+        "bestellt",
+        "bestellen",
+        "点菜"
+      ],
+      "task": {
+        "id": "v14.bestellen.direct",
+        "de": "Du ___ einen Tee.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "bestellst",
+          "bestellt",
+          "bestellen"
+        ],
+        "correct": 0,
+        "hintDe": "Bei du: bestell + st.",
+        "hintZh": "主语是 du：词干 bestell + st。",
+        "feedback": [
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          },
+          {
+            "de": "Bestellt passt zu er/sie/es oder ihr, nicht zu du.",
+            "zh": "bestellt 可用于 er/sie/es 或 ihr，不用于 du。"
+          },
+          {
+            "de": "Das ist die Grundform. Sie passt hier nicht zum Subjekt.",
+            "zh": "这是动词原形，这里和主语不搭配。"
+          }
+        ],
+        "solution": {
+          "de": "Du bestellst einen Tee.",
+          "zh": "你点一杯茶。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.bestellen.lemma",
+          "text": "bestellen"
+        },
+        "example": {
+          "id": "v14.bestellen.example",
+          "text": "Ich bestelle eine Suppe."
+        },
+        "solution": {
+          "id": "v14.bestellen.solution",
+          "text": "Du bestellst einen Tee."
+        }
+      }
+    },
+    {
+      "id": "bezahlen",
+      "group": "restaurant-einkauf",
+      "de": "bezahlen",
+      "zh": "付款；支付",
+      "disambiguationZh": "为商品或服务付钱",
+      "forms": [
+        "bezahle",
+        "bezahlst",
+        "bezahlt",
+        "bezahlen",
+        "bezahlt",
+        "bezahlen"
+      ],
+      "frame": {
+        "de": "die Rechnung bezahlen",
+        "zh": "付账"
+      },
+      "examples": [
+        [
+          "Wir bezahlen die Rechnung.",
+          "我们付账。"
+        ]
+      ],
+      "aliases": [
+        "bezahle",
+        "bezahlst",
+        "bezahlt",
+        "bezahlen",
+        "付款",
+        "zahlen",
+        "结账"
+      ],
+      "task": {
+        "id": "v14.bezahlen.direct",
+        "de": "Du ___ den Kaffee.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "bezahlt",
+          "bezahlen",
+          "bezahlst"
+        ],
+        "correct": 2,
+        "hintDe": "Bei du: bezahl + st. Nach l brauchst du kein zusätzliches e.",
+        "hintZh": "主语是 du：词干 bezahl + st，中间不加 e。",
+        "feedback": [
+          {
+            "de": "Bezahlt passt zu er/sie/es oder ihr, nicht zu du.",
+            "zh": "bezahlt 可用于 er/sie/es 或 ihr，不用于 du。"
+          },
+          {
+            "de": "Das ist die Grundform. Sie passt hier nicht zum Subjekt.",
+            "zh": "这是动词原形，这里和主语不搭配。"
+          },
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          }
+        ],
+        "solution": {
+          "de": "Du bezahlst den Kaffee.",
+          "zh": "你付咖啡的钱。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.bezahlen.lemma",
+          "text": "bezahlen"
+        },
+        "example": {
+          "id": "v14.bezahlen.example",
+          "text": "Wir bezahlen die Rechnung."
+        },
+        "solution": {
+          "id": "v14.bezahlen.solution",
+          "text": "Du bezahlst den Kaffee."
+        }
+      }
+    },
+    {
+      "id": "kosten",
+      "group": "restaurant-einkauf",
+      "de": "kosten",
+      "zh": "价格是；值",
+      "disambiguationZh": "商品作主语，后面跟价格",
+      "forms": [
+        "koste",
+        "kostest",
+        "kostet",
+        "kosten",
+        "kostet",
+        "kosten"
+      ],
+      "frame": {
+        "de": "nur zwei Euro kosten",
+        "zh": "只要两欧元"
+      },
+      "examples": [
+        [
+          "Das Brot kostet zwei Euro.",
+          "这个面包两欧元。"
+        ]
+      ],
+      "aliases": [
+        "koste",
+        "kostest",
+        "kostet",
+        "kosten",
+        "Preis",
+        "多少钱"
+      ],
+      "task": {
+        "id": "v14.kosten.direct",
+        "de": "Die Fahrkarte ___ fünf Euro.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "kosten",
+          "kostet",
+          "koste"
+        ],
+        "correct": 1,
+        "hintDe": "Die Fahrkarte ist eine Sache: dieselbe Form wie bei sie (Einzahl).",
+        "hintZh": "主语是单数 die Fahrkarte，用和单数 sie 一样的形式。",
+        "feedback": [
+          {
+            "de": "Das ist die Grundform. Sie passt hier nicht zum Subjekt.",
+            "zh": "这是动词原形，这里和主语不搭配。"
+          },
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          },
+          {
+            "de": "Koste passt zu ich. Die Fahrkarte ist Einzahl, wie sie.",
+            "zh": "koste 用于 ich。die Fahrkarte 是单数，相当于 sie。"
+          }
+        ],
+        "solution": {
+          "de": "Die Fahrkarte kostet fünf Euro.",
+          "zh": "这张车票五欧元。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.kosten.lemma",
+          "text": "kosten"
+        },
+        "example": {
+          "id": "v14.kosten.example",
+          "text": "Das Brot kostet zwei Euro."
+        },
+        "solution": {
+          "id": "v14.kosten.solution",
+          "text": "Die Fahrkarte kostet fünf Euro."
+        }
+      }
+    },
+    {
+      "id": "suchen",
+      "group": "restaurant-einkauf",
+      "de": "suchen",
+      "zh": "寻找",
+      "disambiguationZh": "还在找，尚未找到",
+      "forms": [
+        "suche",
+        "suchst",
+        "sucht",
+        "suchen",
+        "sucht",
+        "suchen"
+      ],
+      "frame": {
+        "de": "einen Schlüssel suchen",
+        "zh": "找一把钥匙"
+      },
+      "examples": [
+        [
+          "Ich suche meinen Schlüssel.",
+          "我在找我的钥匙。"
+        ]
+      ],
+      "aliases": [
+        "suche",
+        "suchst",
+        "sucht",
+        "suchen"
+      ],
+      "task": {
+        "id": "v14.suchen.direct",
+        "de": "Wir ___ ein günstiges Hotel.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "suchen",
+          "sucht",
+          "suchst"
+        ],
+        "correct": 0,
+        "hintDe": "Bei wir bleibt die Form wie im Wörterbuch.",
+        "hintZh": "主语是 wir，动词形式跟原形一样。",
+        "feedback": [
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          },
+          {
+            "de": "Sucht passt zu er/sie/es oder ihr. Hier steht wir.",
+            "zh": "sucht 可用于 er/sie/es 或 ihr。这里的主语是 wir。"
+          },
+          {
+            "de": "Bei wir brauchst du die Form mit -en, nicht die du-Form.",
+            "zh": "主语是 wir，动词以 -en 结尾，不用 du 形式。"
+          }
+        ],
+        "solution": {
+          "de": "Wir suchen ein günstiges Hotel.",
+          "zh": "我们在找一家便宜的酒店。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.suchen.lemma",
+          "text": "suchen"
+        },
+        "example": {
+          "id": "v14.suchen.example",
+          "text": "Ich suche meinen Schlüssel."
+        },
+        "solution": {
+          "id": "v14.suchen.solution",
+          "text": "Wir suchen ein günstiges Hotel."
+        }
+      }
+    },
+    {
+      "id": "fragen",
+      "group": "kontakte-termine",
+      "de": "fragen",
+      "zh": "问；询问",
+      "disambiguationZh": "向人提出问题，如问路",
+      "forms": [
+        "frage",
+        "fragst",
+        "fragt",
+        "fragen",
+        "fragt",
+        "fragen"
+      ],
+      "frame": {
+        "de": "jemanden nach dem Weg fragen",
+        "zh": "向某人问路"
+      },
+      "examples": [
+        [
+          "Ich frage Anna nach dem Weg.",
+          "我问安娜怎么走。"
+        ]
+      ],
+      "aliases": [
+        "frage",
+        "fragst",
+        "fragt",
+        "fragen",
+        "问路",
+        "eine Frage"
+      ],
+      "task": {
+        "id": "v14.fragen.direct",
+        "de": "Du ___ den Lehrer.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "fragt",
+          "fragen",
+          "fragst"
+        ],
+        "correct": 2,
+        "hintDe": "Bei du: frag + st.",
+        "hintZh": "主语是 du：词干 frag + st。",
+        "feedback": [
+          {
+            "de": "Fragt passt zu er/sie/es oder ihr, nicht zu du.",
+            "zh": "fragt 可用于 er/sie/es 或 ihr，不用于 du。"
+          },
+          {
+            "de": "Das ist die Grundform. Sie passt hier nicht zum Subjekt.",
+            "zh": "这是动词原形，这里和主语不搭配。"
+          },
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          }
+        ],
+        "solution": {
+          "de": "Du fragst den Lehrer.",
+          "zh": "你问老师。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.fragen.lemma",
+          "text": "fragen"
+        },
+        "example": {
+          "id": "v14.fragen.example",
+          "text": "Ich frage Anna nach dem Weg."
+        },
+        "solution": {
+          "id": "v14.fragen.solution",
+          "text": "Du fragst den Lehrer."
+        }
+      }
+    },
+    {
+      "id": "antworten",
+      "group": "kontakte-termine",
+      "de": "antworten",
+      "zh": "回答；回复",
+      "disambiguationZh": "回应问题、消息或邮件",
+      "forms": [
+        "antworte",
+        "antwortest",
+        "antwortet",
+        "antworten",
+        "antwortet",
+        "antworten"
+      ],
+      "frame": {
+        "de": "auf eine E-Mail antworten",
+        "zh": "回复一封电子邮件"
+      },
+      "examples": [
+        [
+          "Ich antworte auf deine E-Mail.",
+          "我回复你的电子邮件。"
+        ]
+      ],
+      "aliases": [
+        "antworte",
+        "antwortest",
+        "antwortet",
+        "antworten",
+        "E-Mail",
+        "Email",
+        "邮件",
+        "回复邮件"
+      ],
+      "task": {
+        "id": "v14.antworten.direct",
+        "de": "Du ___ auf meine Frage.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "antworten",
+          "antwortest",
+          "antwortst"
+        ],
+        "correct": 1,
+        "hintDe": "Nach dem t kommt bei du ein e: antwort + est.",
+        "hintZh": "词干 antwort 以 t 结尾，du 形式加 est。",
+        "feedback": [
+          {
+            "de": "Das ist die Grundform. Sie passt hier nicht zum Subjekt.",
+            "zh": "这是动词原形，这里和主语不搭配。"
+          },
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          },
+          {
+            "de": "Zwischen dem t und der Endung -st fehlt ein e.",
+            "zh": "词干末尾 t 与词尾 -st 之间少了 e。"
+          }
+        ],
+        "solution": {
+          "de": "Du antwortest auf meine Frage.",
+          "zh": "你回答我的问题。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.antworten.lemma",
+          "text": "antworten"
+        },
+        "example": {
+          "id": "v14.antworten.example",
+          "text": "Ich antworte auf deine E-Mail."
+        },
+        "solution": {
+          "id": "v14.antworten.solution",
+          "text": "Du antwortest auf meine Frage."
+        }
+      }
+    },
+    {
+      "id": "warten",
+      "group": "kontakte-termine",
+      "de": "warten",
+      "zh": "等待",
+      "disambiguationZh": "等某人或某物用 warten auf",
+      "forms": [
+        "warte",
+        "wartest",
+        "wartet",
+        "warten",
+        "wartet",
+        "warten"
+      ],
+      "frame": {
+        "de": "auf den Bus warten",
+        "zh": "等公交车"
+      },
+      "examples": [
+        [
+          "Wir warten auf den Bus.",
+          "我们在等公交车。"
+        ]
+      ],
+      "aliases": [
+        "warte",
+        "wartest",
+        "wartet",
+        "warten",
+        "auf den Bus",
+        "等车"
+      ],
+      "task": {
+        "id": "v14.warten.direct",
+        "de": "Du ___ auf Anna.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "wartest",
+          "wartst",
+          "warten"
+        ],
+        "correct": 0,
+        "hintDe": "Nach dem t kommt bei du ein e: wart + est.",
+        "hintZh": "词干 wart 以 t 结尾，du 形式加 est。",
+        "feedback": [
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          },
+          {
+            "de": "Zwischen dem t und der Endung -st fehlt ein e.",
+            "zh": "词干末尾 t 与词尾 -st 之间少了 e。"
+          },
+          {
+            "de": "Das ist die Grundform. Sie passt hier nicht zum Subjekt.",
+            "zh": "这是动词原形，这里和主语不搭配。"
+          }
+        ],
+        "solution": {
+          "de": "Du wartest auf Anna.",
+          "zh": "你在等安娜。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.warten.lemma",
+          "text": "warten"
+        },
+        "example": {
+          "id": "v14.warten.example",
+          "text": "Wir warten auf den Bus."
+        },
+        "solution": {
+          "id": "v14.warten.solution",
+          "text": "Du wartest auf Anna."
+        }
+      }
+    },
+    {
+      "id": "anrufen",
+      "group": "kontakte-termine",
+      "de": "anrufen",
+      "zh": "打电话给",
+      "disambiguationZh": "打电话给某人；an 放在句末",
+      "forms": [
+        "rufe an",
+        "rufst an",
+        "ruft an",
+        "rufen an",
+        "ruft an",
+        "rufen an"
+      ],
+      "frame": {
+        "de": "eine Freundin anrufen",
+        "zh": "给一位女性朋友打电话"
+      },
+      "examples": [
+        [
+          "Ich rufe dich heute an.",
+          "我今天给你打电话。"
+        ]
+      ],
+      "aliases": [
+        "rufe an",
+        "rufst an",
+        "ruft an",
+        "rufen an",
+        "Telefon",
+        "打电话"
+      ],
+      "task": {
+        "id": "v14.anrufen.direct",
+        "de": "Du ___ deine Mutter an.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "ruft",
+          "anrufst",
+          "rufst"
+        ],
+        "correct": 2,
+        "hintDe": "Anrufen ist trennbar. An steht schon am Ende. Bei du bekommt der erste Teil -st.",
+        "hintZh": "anrufen 是可分动词，an 已经在句末；du 的动词前半部分加 -st。",
+        "feedback": [
+          {
+            "de": "Ruft passt zu er/sie/es oder ihr. Bei du brauchst du -st.",
+            "zh": "ruft 可用于 er/sie/es 或 ihr。主语是 du 时用 -st。"
+          },
+          {
+            "de": "Der trennbare Teil steht schon am Ende. Setze nur den ersten Teil passend zum Subjekt ein.",
+            "zh": "可分前缀已经在句末。空格中只填和主语搭配的动词前半部分。"
+          },
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          }
+        ],
+        "solution": {
+          "de": "Du rufst deine Mutter an.",
+          "zh": "你给你妈妈打电话。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.anrufen.lemma",
+          "text": "anrufen"
+        },
+        "example": {
+          "id": "v14.anrufen.example",
+          "text": "Ich rufe dich heute an."
+        },
+        "solution": {
+          "id": "v14.anrufen.solution",
+          "text": "Du rufst deine Mutter an."
+        }
+      }
+    },
+    {
+      "id": "finden",
+      "group": "verkehr",
+      "de": "finden",
+      "zh": "找到",
+      "disambiguationZh": "找到了人或东西，强调结果",
+      "forms": [
+        "finde",
+        "findest",
+        "findet",
+        "finden",
+        "findet",
+        "finden"
+      ],
+      "frame": {
+        "de": "den Eingang finden",
+        "zh": "找到入口"
+      },
+      "examples": [
+        [
+          "Ich finde den Eingang.",
+          "我找到了入口。"
+        ]
+      ],
+      "aliases": [
+        "finde",
+        "findest",
+        "findet",
+        "finden",
+        "找到入口"
+      ],
+      "task": {
+        "id": "v14.finden.direct",
+        "de": "Du ___ den Bahnhof.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "finden",
+          "findest",
+          "findst"
+        ],
+        "correct": 1,
+        "hintDe": "Nach dem d kommt bei du ein e: find + est.",
+        "hintZh": "词干 find 以 d 结尾，du 形式加 est。",
+        "feedback": [
+          {
+            "de": "Das ist die Grundform. Sie passt hier nicht zum Subjekt.",
+            "zh": "这是动词原形，这里和主语不搭配。"
+          },
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          },
+          {
+            "de": "Zwischen dem d und der Endung -st fehlt ein e.",
+            "zh": "词干末尾 d 与词尾 -st 之间少了 e。"
+          }
+        ],
+        "solution": {
+          "de": "Du findest den Bahnhof.",
+          "zh": "你找到了火车站。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.finden.lemma",
+          "text": "finden"
+        },
+        "example": {
+          "id": "v14.finden.example",
+          "text": "Ich finde den Eingang."
+        },
+        "solution": {
+          "id": "v14.finden.solution",
+          "text": "Du findest den Bahnhof."
+        }
+      }
+    },
+    {
+      "id": "abfahren",
+      "group": "verkehr",
+      "de": "abfahren",
+      "zh": "发车；出发",
+      "disambiguationZh": "车辆从车站出发",
+      "forms": [
+        "fahre ab",
+        "fährst ab",
+        "fährt ab",
+        "fahren ab",
+        "fahrt ab",
+        "fahren ab"
+      ],
+      "frame": {
+        "de": "um acht Uhr abfahren",
+        "zh": "八点发车"
+      },
+      "examples": [
+        [
+          "Der Zug fährt um acht Uhr ab.",
+          "火车八点发车。"
+        ]
+      ],
+      "aliases": [
+        "fahre ab",
+        "fährst ab",
+        "fährt ab",
+        "fahren ab",
+        "fahrt ab",
+        "发车时间"
+      ],
+      "task": {
+        "id": "v14.abfahren.direct",
+        "de": "Der Bus ___ um neun Uhr ab.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "fährt",
+          "fahrt",
+          "abfährt"
+        ],
+        "correct": 0,
+        "hintDe": "Ab steht schon am Ende. Bei der Bus wird a zu ä.",
+        "hintZh": "ab 已经在句末。主语是单数 der Bus，a 要变成 ä。",
+        "feedback": [
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          },
+          {
+            "de": "Fahrt passt zu ihr. Bei der Bus ändert sich a zu ä.",
+            "zh": "fahrt 用于 ihr。主语是单数 der Bus，a 要变为 ä。"
+          },
+          {
+            "de": "Der trennbare Teil steht schon am Ende. Setze nur den ersten Teil passend zum Subjekt ein.",
+            "zh": "可分前缀已经在句末。空格中只填和主语搭配的动词前半部分。"
+          }
+        ],
+        "solution": {
+          "de": "Der Bus fährt um neun Uhr ab.",
+          "zh": "公交车九点发车。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.abfahren.lemma",
+          "text": "abfahren"
+        },
+        "example": {
+          "id": "v14.abfahren.example",
+          "text": "Der Zug fährt um acht Uhr ab."
+        },
+        "solution": {
+          "id": "v14.abfahren.solution",
+          "text": "Der Bus fährt um neun Uhr ab."
+        }
+      }
+    },
+    {
+      "id": "einsteigen",
+      "group": "verkehr",
+      "de": "einsteigen",
+      "zh": "上车",
+      "disambiguationZh": "从车外进入公共交通工具",
+      "forms": [
+        "steige ein",
+        "steigst ein",
+        "steigt ein",
+        "steigen ein",
+        "steigt ein",
+        "steigen ein"
+      ],
+      "frame": {
+        "de": "in den Bus einsteigen",
+        "zh": "上公交车"
+      },
+      "examples": [
+        [
+          "Wir steigen hier in den Bus ein.",
+          "我们在这里上公交车。"
+        ]
+      ],
+      "aliases": [
+        "steige ein",
+        "steigst ein",
+        "steigt ein",
+        "steigen ein",
+        "上公交车"
+      ],
+      "task": {
+        "id": "v14.einsteigen.direct",
+        "de": "Du ___ vorne ein.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "steigt",
+          "einsteigst",
+          "steigst"
+        ],
+        "correct": 2,
+        "hintDe": "Ein steht schon am Ende. Bei du bekommt der erste Teil -st.",
+        "hintZh": "ein 已经在句末；du 的动词前半部分加 -st。",
+        "feedback": [
+          {
+            "de": "Steigt passt zu er/sie/es oder ihr. Hier steht du.",
+            "zh": "steigt 可用于 er/sie/es 或 ihr。这里的主语是 du。"
+          },
+          {
+            "de": "Der trennbare Teil steht schon am Ende. Setze nur den ersten Teil passend zum Subjekt ein.",
+            "zh": "可分前缀已经在句末。空格中只填和主语搭配的动词前半部分。"
+          },
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          }
+        ],
+        "solution": {
+          "de": "Du steigst vorne ein.",
+          "zh": "你从前门上车。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.einsteigen.lemma",
+          "text": "einsteigen"
+        },
+        "example": {
+          "id": "v14.einsteigen.example",
+          "text": "Wir steigen hier in den Bus ein."
+        },
+        "solution": {
+          "id": "v14.einsteigen.solution",
+          "text": "Du steigst vorne ein."
+        }
+      }
+    },
+    {
+      "id": "aussteigen",
+      "group": "verkehr",
+      "de": "aussteigen",
+      "zh": "下车",
+      "disambiguationZh": "离开公共交通工具",
+      "forms": [
+        "steige aus",
+        "steigst aus",
+        "steigt aus",
+        "steigen aus",
+        "steigt aus",
+        "steigen aus"
+      ],
+      "frame": {
+        "de": "am Bahnhof aussteigen",
+        "zh": "在火车站下车"
+      },
+      "examples": [
+        [
+          "Ich steige am Bahnhof aus.",
+          "我在火车站下车。"
+        ]
+      ],
+      "aliases": [
+        "steige aus",
+        "steigst aus",
+        "steigt aus",
+        "steigen aus",
+        "下公交车"
+      ],
+      "task": {
+        "id": "v14.aussteigen.direct",
+        "de": "Wir ___ an der nächsten Haltestelle aus.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "aussteigen",
+          "steigen",
+          "steigt"
+        ],
+        "correct": 1,
+        "hintDe": "Aus steht schon am Ende. Bei wir steht der erste Teil mit -en.",
+        "hintZh": "aus 已经在句末；wir 的动词前半部分以 -en 结尾。",
+        "feedback": [
+          {
+            "de": "Der trennbare Teil steht schon am Ende. Setze nur den ersten Teil passend zum Subjekt ein.",
+            "zh": "可分前缀已经在句末。空格中只填和主语搭配的动词前半部分。"
+          },
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          },
+          {
+            "de": "Steigt passt zu er/sie/es oder ihr. Hier steht wir.",
+            "zh": "steigt 可用于 er/sie/es 或 ihr。这里的主语是 wir。"
+          }
+        ],
+        "solution": {
+          "de": "Wir steigen an der nächsten Haltestelle aus.",
+          "zh": "我们在下一站下车。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.aussteigen.lemma",
+          "text": "aussteigen"
+        },
+        "example": {
+          "id": "v14.aussteigen.example",
+          "text": "Ich steige am Bahnhof aus."
+        },
+        "solution": {
+          "id": "v14.aussteigen.solution",
+          "text": "Wir steigen an der nächsten Haltestelle aus."
+        }
+      }
+    },
+    {
+      "id": "helfen",
+      "group": "verstaendigung",
+      "de": "helfen",
+      "zh": "帮助",
+      "disambiguationZh": "受帮助的人用第三格，如 mir",
+      "forms": [
+        "helfe",
+        "hilfst",
+        "hilft",
+        "helfen",
+        "helft",
+        "helfen"
+      ],
+      "frame": {
+        "de": "jemandem helfen",
+        "zh": "帮助某人"
+      },
+      "examples": [
+        [
+          "Ich helfe dir.",
+          "我帮你。"
+        ]
+      ],
+      "aliases": [
+        "helfe",
+        "hilfst",
+        "hilft",
+        "helfen",
+        "helft",
+        "求助"
+      ],
+      "task": {
+        "id": "v14.helfen.direct",
+        "de": "Du ___ mir heute.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "hilfst",
+          "helfst",
+          "helfen"
+        ],
+        "correct": 0,
+        "hintDe": "Bei du wird e zu i; danach kommt -st.",
+        "hintZh": "主语是 du：e 变成 i，再加 -st。",
+        "feedback": [
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          },
+          {
+            "de": "Bei du bleibt das e nicht stehen: helf- wird zu hilf-.",
+            "zh": "主语是 du 时，e 要变成 i：helf- → hilf-。"
+          },
+          {
+            "de": "Das ist die Grundform. Sie passt hier nicht zum Subjekt.",
+            "zh": "这是动词原形，这里和主语不搭配。"
+          }
+        ],
+        "solution": {
+          "de": "Du hilfst mir heute.",
+          "zh": "你今天帮我。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.helfen.lemma",
+          "text": "helfen"
+        },
+        "example": {
+          "id": "v14.helfen.example",
+          "text": "Ich helfe dir."
+        },
+        "solution": {
+          "id": "v14.helfen.solution",
+          "text": "Du hilfst mir heute."
+        }
+      }
+    },
+    {
+      "id": "geben",
+      "group": "verstaendigung",
+      "de": "geben",
+      "zh": "给",
+      "disambiguationZh": "把某样东西交给别人",
+      "forms": [
+        "gebe",
+        "gibst",
+        "gibt",
+        "geben",
+        "gebt",
+        "geben"
+      ],
+      "frame": {
+        "de": "jemandem die Adresse geben",
+        "zh": "把地址给某人"
+      },
+      "examples": [
+        [
+          "Ich gebe dir die Adresse.",
+          "我把地址给你。"
+        ]
+      ],
+      "aliases": [
+        "gebe",
+        "gibst",
+        "gibt",
+        "geben",
+        "gebt",
+        "递给"
+      ],
+      "task": {
+        "id": "v14.geben.direct",
+        "de": "Du ___ mir deine Nummer.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "gebst",
+          "geben",
+          "gibst"
+        ],
+        "correct": 2,
+        "hintDe": "Bei du wird e zu i; danach kommt -st.",
+        "hintZh": "主语是 du：e 变成 i，再加 -st。",
+        "feedback": [
+          {
+            "de": "Bei du bleibt das e nicht stehen: geb- wird zu gib-.",
+            "zh": "主语是 du 时，e 要变成 i：geb- → gib-。"
+          },
+          {
+            "de": "Das ist die Grundform. Sie passt hier nicht zum Subjekt.",
+            "zh": "这是动词原形，这里和主语不搭配。"
+          },
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          }
+        ],
+        "solution": {
+          "de": "Du gibst mir deine Nummer.",
+          "zh": "你把你的号码给我。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.geben.lemma",
+          "text": "geben"
+        },
+        "example": {
+          "id": "v14.geben.example",
+          "text": "Ich gebe dir die Adresse."
+        },
+        "solution": {
+          "id": "v14.geben.solution",
+          "text": "Du gibst mir deine Nummer."
+        }
+      }
+    },
+    {
+      "id": "nehmen",
+      "group": "verstaendigung",
+      "de": "nehmen",
+      "zh": "拿；选；乘坐",
+      "disambiguationZh": "拿取某物或选择交通工具",
+      "forms": [
+        "nehme",
+        "nimmst",
+        "nimmt",
+        "nehmen",
+        "nehmt",
+        "nehmen"
+      ],
+      "frame": {
+        "de": "den Bus nehmen",
+        "zh": "乘公交车"
+      },
+      "examples": [
+        [
+          "Wir nehmen den Bus.",
+          "我们坐公交车。"
+        ]
+      ],
+      "aliases": [
+        "nehme",
+        "nimmst",
+        "nimmt",
+        "nehmen",
+        "nehmt",
+        "乘车"
+      ],
+      "task": {
+        "id": "v14.nehmen.direct",
+        "de": "Du ___ das rote Buch.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "nehmen",
+          "nimmst",
+          "nehmst"
+        ],
+        "correct": 1,
+        "hintDe": "Bei du verändert sich nehm- zu nimm-.",
+        "hintZh": "主语是 du：词干 nehm- 变为 nimm-。",
+        "feedback": [
+          {
+            "de": "Das ist die Grundform. Sie passt hier nicht zum Subjekt.",
+            "zh": "这是动词原形，这里和主语不搭配。"
+          },
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          },
+          {
+            "de": "Bei du verändert sich nehm- zu nimm-.",
+            "zh": "主语是 du 时，词干 nehm- 变为 nimm-。"
+          }
+        ],
+        "solution": {
+          "de": "Du nimmst das rote Buch.",
+          "zh": "你拿那本红色的书。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.nehmen.lemma",
+          "text": "nehmen"
+        },
+        "example": {
+          "id": "v14.nehmen.example",
+          "text": "Wir nehmen den Bus."
+        },
+        "solution": {
+          "id": "v14.nehmen.solution",
+          "text": "Du nimmst das rote Buch."
+        }
+      }
+    },
+    {
+      "id": "verstehen",
+      "group": "verstaendigung",
+      "de": "verstehen",
+      "zh": "理解；听懂",
+      "disambiguationZh": "听到或读到后，明白意思",
+      "forms": [
+        "verstehe",
+        "verstehst",
+        "versteht",
+        "verstehen",
+        "versteht",
+        "verstehen"
+      ],
+      "frame": {
+        "de": "eine Frage verstehen",
+        "zh": "听懂一个问题"
+      },
+      "examples": [
+        [
+          "Ich verstehe die Frage.",
+          "我明白这个问题。"
+        ]
+      ],
+      "aliases": [
+        "verstehe",
+        "verstehst",
+        "versteht",
+        "verstehen",
+        "听懂",
+        "明白"
+      ],
+      "task": {
+        "id": "v14.verstehen.direct",
+        "de": "Du ___ das Wort.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "verstehst",
+          "versteht",
+          "stehen"
+        ],
+        "correct": 0,
+        "hintDe": "Das ganze Verb heißt verstehen. Ver- bleibt vorne.",
+        "hintZh": "完整动词是 verstehen，ver- 留在词首，不分开。",
+        "feedback": [
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          },
+          {
+            "de": "Versteht passt zu er/sie/es oder ihr. Hier steht du.",
+            "zh": "versteht 可用于 er/sie/es 或 ihr。这里的主语是 du。"
+          },
+          {
+            "de": "Stehen ist ein anderes Verb. Verstehen behält ver- und braucht die du-Form.",
+            "zh": "stehen 是另一个动词。verstehen 要保留 ver- 并使用 du 形式。"
+          }
+        ],
+        "solution": {
+          "de": "Du verstehst das Wort.",
+          "zh": "你理解这个词。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.verstehen.lemma",
+          "text": "verstehen"
+        },
+        "example": {
+          "id": "v14.verstehen.example",
+          "text": "Ich verstehe die Frage."
+        },
+        "solution": {
+          "id": "v14.verstehen.solution",
+          "text": "Du verstehst das Wort."
+        }
+      }
+    },
+    {
+      "id": "aufstehen",
+      "group": "tagesablauf",
+      "de": "aufstehen",
+      "zh": "起床；站起来",
+      "disambiguationZh": "每天早上离开床铺",
+      "forms": [
+        "stehe auf",
+        "stehst auf",
+        "steht auf",
+        "stehen auf",
+        "steht auf",
+        "stehen auf"
+      ],
+      "frame": {
+        "de": "um sieben Uhr aufstehen",
+        "zh": "七点起床"
+      },
+      "examples": [
+        [
+          "Ich stehe um sieben Uhr auf.",
+          "我七点起床。"
+        ]
+      ],
+      "aliases": [
+        "stehe auf",
+        "stehst auf",
+        "steht auf",
+        "stehen auf",
+        "起床时间"
+      ],
+      "task": {
+        "id": "v14.aufstehen.direct",
+        "de": "Du ___ um sechs Uhr auf.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "steht",
+          "aufstehst",
+          "stehst"
+        ],
+        "correct": 2,
+        "hintDe": "Auf steht schon am Ende. Bei du bekommt der erste Teil -st.",
+        "hintZh": "auf 已经在句末；du 的动词前半部分加 -st。",
+        "feedback": [
+          {
+            "de": "Steht passt zu er/sie/es oder ihr. Hier steht du.",
+            "zh": "steht 可用于 er/sie/es 或 ihr。这里的主语是 du。"
+          },
+          {
+            "de": "Der trennbare Teil steht schon am Ende. Setze nur den ersten Teil passend zum Subjekt ein.",
+            "zh": "可分前缀已经在句末。空格中只填和主语搭配的动词前半部分。"
+          },
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          }
+        ],
+        "solution": {
+          "de": "Du stehst um sechs Uhr auf.",
+          "zh": "你六点起床。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.aufstehen.lemma",
+          "text": "aufstehen"
+        },
+        "example": {
+          "id": "v14.aufstehen.example",
+          "text": "Ich stehe um sieben Uhr auf."
+        },
+        "solution": {
+          "id": "v14.aufstehen.solution",
+          "text": "Du stehst um sechs Uhr auf."
+        }
+      }
+    },
+    {
+      "id": "öffnen",
+      "group": "tagesablauf",
+      "de": "öffnen",
+      "zh": "打开；开门营业",
+      "disambiguationZh": "让原本关着的门窗或店门打开",
+      "forms": [
+        "öffne",
+        "öffnest",
+        "öffnet",
+        "öffnen",
+        "öffnet",
+        "öffnen"
+      ],
+      "frame": {
+        "de": "das Fenster öffnen",
+        "zh": "打开窗户"
+      },
+      "examples": [
+        [
+          "Ich öffne das Fenster.",
+          "我打开窗户。"
+        ]
+      ],
+      "aliases": [
+        "öffne",
+        "öffnest",
+        "öffnet",
+        "öffnen",
+        "offen",
+        "开门"
+      ],
+      "task": {
+        "id": "v14.oeffnen.direct",
+        "de": "Du ___ die Tür.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "öffnen",
+          "öffnest",
+          "öffnst"
+        ],
+        "correct": 1,
+        "hintDe": "Bei öffnen steht vor der du-Endung -st ein e.",
+        "hintZh": "öffnen 的 du 形式在 -st 前加 e。",
+        "feedback": [
+          {
+            "de": "Das ist die Grundform. Sie passt hier nicht zum Subjekt.",
+            "zh": "这是动词原形，这里和主语不搭配。"
+          },
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          },
+          {
+            "de": "Bei du fehlt hier das e vor -st.",
+            "zh": "这是 du 形式，-st 前少了 e。"
+          }
+        ],
+        "solution": {
+          "de": "Du öffnest die Tür.",
+          "zh": "你打开门。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.oeffnen.lemma",
+          "text": "öffnen"
+        },
+        "example": {
+          "id": "v14.oeffnen.example",
+          "text": "Ich öffne das Fenster."
+        },
+        "solution": {
+          "id": "v14.oeffnen.solution",
+          "text": "Du öffnest die Tür."
+        }
+      }
+    },
+    {
+      "id": "schließen",
+      "group": "tagesablauf",
+      "de": "schließen",
+      "zh": "关闭；关门停业",
+      "disambiguationZh": "让原本开着的门窗或店门关上",
+      "forms": [
+        "schließe",
+        "schließt",
+        "schließt",
+        "schließen",
+        "schließt",
+        "schließen"
+      ],
+      "frame": {
+        "de": "die Tür schließen",
+        "zh": "关门"
+      },
+      "examples": [
+        [
+          "Wir schließen die Tür.",
+          "我们关门。"
+        ]
+      ],
+      "aliases": [
+        "schließe",
+        "schließt",
+        "schließen",
+        "关门"
+      ],
+      "task": {
+        "id": "v14.schliessen.direct",
+        "de": "Du ___ das Fenster.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "schließt",
+          "schließst",
+          "schließen"
+        ],
+        "correct": 0,
+        "hintDe": "Der Stamm endet auf ß. Bei du kommt nur -t dazu.",
+        "hintZh": "词干以 ß 结尾，du 形式只加 -t，不再加 s。",
+        "feedback": [
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          },
+          {
+            "de": "Nach ß steht hier kein zusätzliches s.",
+            "zh": "这里 ß 后面不能再加 s。"
+          },
+          {
+            "de": "Das ist die Grundform. Sie passt hier nicht zum Subjekt.",
+            "zh": "这是动词原形，这里和主语不搭配。"
+          }
+        ],
+        "solution": {
+          "de": "Du schließt das Fenster.",
+          "zh": "你关窗户。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.schliessen.lemma",
+          "text": "schließen"
+        },
+        "example": {
+          "id": "v14.schliessen.example",
+          "text": "Wir schließen die Tür."
+        },
+        "solution": {
+          "id": "v14.schliessen.solution",
+          "text": "Du schließt das Fenster."
+        }
+      }
+    },
+    {
+      "id": "einkaufen",
+      "group": "tagesablauf",
+      "de": "einkaufen",
+      "zh": "购物；采购",
+      "disambiguationZh": "买食品等日常用品，不一定说买什么",
+      "forms": [
+        "kaufe ein",
+        "kaufst ein",
+        "kauft ein",
+        "kaufen ein",
+        "kauft ein",
+        "kaufen ein"
+      ],
+      "frame": {
+        "de": "im Supermarkt einkaufen",
+        "zh": "在超市购物"
+      },
+      "examples": [
+        [
+          "Ich kaufe im Supermarkt ein.",
+          "我在超市购物。"
+        ]
+      ],
+      "aliases": [
+        "kaufe ein",
+        "kaufst ein",
+        "kauft ein",
+        "kaufen ein",
+        "买东西",
+        "Supermarkt"
+      ],
+      "task": {
+        "id": "v14.einkaufen.direct",
+        "de": "Du ___ heute ein.",
+        "zh": "选择正确的动词形式。",
+        "options": [
+          "kauft",
+          "einkaufst",
+          "kaufst"
+        ],
+        "correct": 2,
+        "hintDe": "Ein steht schon am Ende. Bei du bekommt der erste Teil -st.",
+        "hintZh": "ein 已经在句末；du 的动词前半部分加 -st。",
+        "feedback": [
+          {
+            "de": "Kauft passt zu er/sie/es oder ihr. Hier steht du.",
+            "zh": "kauft 可用于 er/sie/es 或 ihr。这里的主语是 du。"
+          },
+          {
+            "de": "Der trennbare Teil steht schon am Ende. Setze nur den ersten Teil passend zum Subjekt ein.",
+            "zh": "可分前缀已经在句末。空格中只填和主语搭配的动词前半部分。"
+          },
+          {
+            "de": "Richtig!",
+            "zh": "正确！"
+          }
+        ],
+        "solution": {
+          "de": "Du kaufst heute ein.",
+          "zh": "你今天去买东西。"
+        }
+      },
+      "audio": {
+        "lemma": {
+          "id": "v14.einkaufen.lemma",
+          "text": "einkaufen"
+        },
+        "example": {
+          "id": "v14.einkaufen.example",
+          "text": "Ich kaufe im Supermarkt ein."
+        },
+        "solution": {
+          "id": "v14.einkaufen.solution",
+          "text": "Du kaufst heute ein."
+        }
+      }
+    }
+  ]
+}
