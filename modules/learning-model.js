@@ -81,9 +81,9 @@ export function finishExtra(s,groups,skipped=false) {
 }
 export const norm=s=>String(s??'').trim().normalize('NFC').toLocaleLowerCase('de-DE');
 const fold=s=>norm(s).replace(/[äöüß]/g,c=>({ä:'ae',ö:'oe',ü:'ue',ß:'ss'})[c]);
-export function search(verbs,s,{query='',group='',progress=''}={}){
+export function search(verbs,s,{query='',group='',progress='',grammar=''}={}){
   const q=fold(query);
-  return verbs.filter(v=>(!group||group===v.group)&&(!progress||progress===status(s,v.id))&&(!q||
+  return verbs.filter(v=>(!group||group===v.group)&&(!progress||progress===status(s,v.id))&&(!grammar||grammar===v.grammar)&&(!q||
     [v.de,v.zh,v.disambiguationZh,...(v.aliases||[]),...v.forms].some(x=>fold(x).includes(q))))
     .sort((a,b)=>a.de.localeCompare(b.de,'de',{sensitivity:'base'}));
 }
