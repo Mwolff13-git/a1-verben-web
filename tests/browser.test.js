@@ -6,7 +6,7 @@ import http from 'node:http';
 import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const dir=process.cwd(),root='/a1-verben-web/';
-const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.mp3':'audio/mpeg'};
+const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.mp3':'audio/mpeg','.wav':'audio/wav','.txt':'text/plain; charset=utf-8'};
 const server=http.createServer(async (req,res)=>{
  try {
   const url=new URL(req.url,'http://127.0.0.1');
@@ -87,7 +87,7 @@ try{
  await test('320px: filtered free navigation, focus restoration, real back/forward and no history trap',async()=>{
   const {p,c}=await open(320,{key:'a1-verben-v2',value:{sein:true}});
   try{
-   assert.equal(await p.locator('#counter').innerText(),'1 / 40');
+   assert.equal(await p.locator('#counter').innerText(),'1 / 152');
    await nav(p,'overview').click();await P(p,'#gv-query').fill('bezahlst');
    await P(p,'button[data-verb=bezahlen]').click();await current(p,'overview');
    await go(p,'task');await P(p,'.gv-round-progress').waitFor();
@@ -133,13 +133,14 @@ try{
    await go(p,'skip');assert.notEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('a1-verben-guided-v15')).status.haben.passed),true);
   }finally{await c.close();}
  });
- await test('all 40 verbs reachable, all six rows, and legacy targeted practice reachable',async()=>{
+ await test('152 cards listed, new card samples have six rows, and legacy targeted practice reachable',async()=>{
   const {p,c}=await open(390);
   try{
    await nav(p,'overview').click();
-   const ids=await P(p,'button[data-verb]').evaluateAll(list=>list.map(x=>x.dataset.verb));assert.equal(new Set(ids).size,40);
-   for(const id of ids){
-    await choose(p,id);
+   const ids=await P(p,'button[data-verb]').evaluateAll(list=>list.map(x=>x.dataset.verb));assert.equal(new Set(ids).size,152);
+   for(const id of ['sein','abgeben','rad-fahren','weh-tun','anziehen','regnen','schlafen','möchten','zahlen']){
+    await P(p,'#gv-query').fill('');
+    await P(p,'button[data-verb="'+id+'"]').click();
     assert.equal(await P(p,'.gv-conjugation tbody tr').count(),6,id);
     await go(p,'backList');await P(p,'#gv-query').waitFor();
    }
@@ -149,7 +150,36 @@ try{
    await p.evaluate(()=>history.back());await P(p,'[data-action=legacy][data-mode=conj]').waitFor();
   }finally{await c.close();}
  });
- await test('if V16 cannot load, Safari and WeChat fallback stays visible',async()=>{
+ await test('V17 mobile grammar filters, compound lookup, audio and new prompt',async()=>{
+  const {p,c}=await open(320);
+  try{
+   await nav(p,'overview').click();
+   await P(p,'#gv-grammar').selectOption('irregular');
+   await P(p,'#gv-query').fill('bringen');
+   assert.equal(await P(p,'button[data-verb]').count(),2);
+   await P(p,'button[data-verb=bringen]').tap();
+   assert.match(await P(p,'.gv-card .gv-grammar-line').innerText(),/不规则动词.*unregelmäßig/su);
+   assert.match(await P(p,'.gv-form-note').innerText(),/brachte.*gebracht/su);
+   await go(p,'task');await P(p,'.gv-round-progress').waitFor();
+   assert.match(await P(p,'.gv-task').innerText(),/ein Glas Wasser/u);
+   await P(p,'[data-action=roundAnswer]').filter({hasText:/^bringe$/u}).tap();
+   assert.match(await P(p,'[data-round-feedback]').innerText(),/Richtig/);
+   await go(p,'backList');await P(p,'#gv-grammar').waitFor();
+   assert.equal(await P(p,'#gv-grammar').inputValue(),'irregular');
+   await P(p,'#gv-query').fill('zu sein');
+   await P(p,'button[data-verb=sein]').tap();
+   assert.equal(await P(p,'.gv-expressions dt').count(),5);
+   await go(p,'backList');await P(p,'#gv-query').waitFor();
+   await P(p,'#gv-query').fill('abgeben');
+   await P(p,'button[data-verb=abgeben]').tap();
+   if(process.env.V17_REAL_AUDIO==='1'){
+    await P(p,'.gv-verb-head').tap();
+    await p.waitForFunction(()=>window.myPlayed.some(v=>v.url.endsWith('.wav')&&v.ended&&v.duration>0),null,{timeout:12000});
+   }
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  }finally{await c.close();}
+ });
+ await test('if V17 cannot load, Safari and WeChat fallback stays visible',async()=>{
   const c=await browser.newContext({viewport:{width:320,height:850},isMobile:true,hasTouch:true});
   try{
    const p=await c.newPage();

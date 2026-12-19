@@ -80,7 +80,7 @@ export function corpus(raw,expanded){
 export function spokenTexts(verbs,groups,legacyWords=true){
   const all=new Set();
   for(const v of verbs) {
-    all.add(v.de);
+    all.add(v.spokenLemma||v.de);
     for(const [s] of v.examples){all.add(s);if(legacyWords)for(const word of includeAlternates(s))all.add(word);}
     all.add(solution(v.task));
   }

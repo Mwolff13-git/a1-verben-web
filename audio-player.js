@@ -2,7 +2,7 @@
 (function (root) {
  'use strict';
  const key = text => typeof text === 'string' ? text.trim().normalize('NFC') : '';
- const valid = /^audio\/[0-9a-f]{24}\.mp3$/;
+ const valid = /^audio\/[0-9a-f]{24}\.(?:mp3|wav)$/;
  function create(map, options={}) {
   const manifest = Object.assign(Object.create(null), map || {});
   const makeAudio = options.makeAudio || (url => new root.Audio(url));
