@@ -114,6 +114,7 @@ export function attachBackup({mount, read, validate, apply, after}) {
   box.className = 'v18-backup';
   const row = make('div', box);
   row.className = 'toolbar v18-backup-actions';
+  row.style.flexWrap = 'wrap';
   const save = button(row, 'Lernstand exportieren', '导出学习进度');
   const choose = button(row, 'Lernstand importieren', '导入学习进度');
   const input = make('input', row);
@@ -139,6 +140,7 @@ export function attachBackup({mount, read, validate, apply, after}) {
     '替换后，此浏览器中原有的学习进度将丢失。如需保留，请先导出。两份进度不会合并。');
   const decide = make('div', preview);
   decide.className = 'toolbar v18-backup-actions';
+  decide.style.flexWrap = 'wrap';
   const cancel = button(decide, 'Abbrechen', '取消');
   const accept = button(decide, 'Lernstand jetzt ersetzen', '立即替换学习进度');
   let selected = null;
@@ -182,7 +184,7 @@ export function attachBackup({mount, read, validate, apply, after}) {
     clear();
     if (!file) return;
     if (!Number.isSafeInteger(file.size) || file.size < 1 || file.size > MAX_BACKUP_BYTES) {
-      announce('Die Datei ist leer oder größer als 2 MB.', '文件为空或超过 2 MB。');
+      announce('Die Datei ist leer oder größer als 2 MiB.', '文件为空或超过 2 MiB。');
       return;
     }
     const ticket = generation;
