@@ -17,12 +17,13 @@ export function appendRules(mount,launch){
     mount.append(article);
   }
 }
-export function openTraining(mount,original,selected,showZh,openOriginal,initialFocus=true){
+export function openTraining(mount,original,selected,showZh,openOriginal,initialFocus=true,afterChoose=()=>{}){
   const groups=groupQuestions(original);
   const show=(markup,move=true)=>{mount.innerHTML=markup;if(move)focus(mount.querySelector('h2'));};
   const choose=(move=true)=>{
     show('<article class="card"><h2>'+pair('Grammatiktraining','语法训练')+'</h2><div class="choices">'+btn('Alle Themen (36 Aufgaben)','全部主题（36 题）')+groups.map(t=>btn(t.de,t.zh,'option')).join('')+btn('Bisherige Runde (12 Aufgaben)','原版练习（12 题）','option')+'</div></article>',move);
     mount.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>i===groups.length+1?openOriginal():start(i?groups[i-1]:null));
+    afterChoose();
   };
   const start=(group)=>{
     const queue=(group?[group]:groups).flatMap(t=>t.items.map(q=>({t,q})));let index=0,score=0;
