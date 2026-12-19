@@ -11,7 +11,13 @@ const server=http.createServer(async (req,res)=>{
  try {const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
  const f=path.resolve(root,name==='/'?'index.html':'.'+name);
  if(!f.startsWith(root+path.sep))throw Error('path');
- test('320px: wrong form explains the exact mismatch and reviews a different sentence',async()=>{
+ const data=await fs.readFile(f);res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'}).end(data);
+ } catch {res.writeHead(404).end();}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM||undefined});
+const base='http://127.0.0.1:'+server.address().port+'/';
+test('320px: wrong form explains the exact mismatch and reviews a different sentence',async()=>{
  const ctx=await b.newContext({viewport:{width:320,height:850},isMobile:true,hasTouch:true});
  try{
   const p=await ctx.newPage();p.setDefaultTimeout(8000);

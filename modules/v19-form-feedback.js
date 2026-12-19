@@ -29,7 +29,7 @@ buchstabieren|den Namen für die Kollegin|给女同事拼读这个名字
 danken|dem Arzt für die Hilfe|感谢医生的帮助
 dauern|eine halbe Stunde|持续半小时
 drucken|die Speisekarte auf Papier|把菜单打印在纸上
-drücken|auf den grünen Knopf|按绿色按钮
+drücken|auf den gelben Knopf|按黄色按钮
 dürfen|im Hof spielen|可以在院子里玩
 (sich) duschen|% nach dem Schwimmen|游泳后洗澡
 einladen|die Nachbarn zum Kaffee ein|邀请邻居来喝咖啡
@@ -151,13 +151,15 @@ export function wrongFormExplanation(verb,item,choice){
   if(!Number.isInteger(item.person)||!people[item.person]||eq(choice,item.answer))return null;
   const answer=item.answer, person=item.person, shown=verb.forms[person];
   const separate=typeof shown==='string'&&shown.includes(' ')&&eq(shown.split(/\s+/)[0],answer)&&!eq(shown,answer);
+  const trailing=verb.separable&&verb.showForms?.[person]?.split(/\s+/).at(-1);
+  const alreadyShown=separate||!!(trailing&&fold(item.de).replace(/[.!?]$/u,'').endsWith(' '+fold(trailing)));
   const forms=verb.forms.map(f=>separate?f.split(/\s+/)[0]:f);
   const matches=forms.flatMap((f,i)=>eq(f,choice)&&i!==person?[personDe[i]]:[]);
   // Use the real conjugated forms, never infer an ending/stem change from spelling.
   const subject='这个句子的主语按 '+personDe[person]+'（'+people[person]+'）变位。';
   const chosen=matches.length?'“'+choice+'”配 '+matches.join('、')+'，不配这里的主语；':'“'+choice+'”不是这个主语的形式；';
   return {
-    zh:subject+chosen+'这里应填“'+answer+'”。'+(separate?'动词的另一部分已在句末。':''),
+    zh:subject+chosen+'这里应填“'+answer+'”。'+(alreadyShown?'动词的另一部分已在句末。':''),
     de:'Das Subjekt verlangt die Form für '+personDe[person]+'. „'+choice+'“ passt hier nicht; richtig ist „'+answer+'“.'
   };
 }
