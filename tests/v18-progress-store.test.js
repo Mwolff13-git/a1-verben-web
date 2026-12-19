@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createProgressTransfer} from '../modules/v18-progress-store.js';
 import {blank} from '../modules/learning-model.js';
 import {firstRound} from '../modules/v16-round-model.js';
-import {blankMixed} from '../modules/v18-mixed.js';
+import {blankMixed,nextMixed} from '../modules/v18-mixed.js';
 const verbs=[{id:'sein',de:'sein',forms:['bin','bist','ist','sind','seid','sind']},{id:'lernen',de:'lernen'}];
 function makeStorage(){
  const m=new Map([['a1-verben-v2','{"sein":true}'],['unrelated','keep']]);
@@ -12,7 +12,7 @@ function makeStorage(){
 function make(){
  const storage=makeStorage(),state=blank();state.status.sein={passed:true,attempted:true,seen:true};state.cursor={id:'sein',kind:'task'};
  const round=firstRound('sein',33);round.main=[true,false];
- const mixed=blankMixed();mixed.cursor={id:'lernen',kind:'card'};
+ const mixed=blankMixed();assert.ok(nextMixed(mixed,['lernen'],{random:()=>0}));
  const bridge=createProgressTransfer({storage,verbs,groups:[],exercises:new Map(),live:()=>({guided:state,round,mixed})});
  return {storage,bridge,raw:bridge.read()};
 }
@@ -35,6 +35,6 @@ test('reject malformed mode, foreign IDs, invalid legacy counts and unsafe keys'
 test('an interrupted replacement restores previously touched keys',()=>{
  const {storage,bridge,raw}=make(),before=new Map(storage.m);
  storage.fail='a1-verben-errors-v3';
- assert.throws(()=>bridge.apply(bridge.validate(raw).state));
+ const validated=bridge.validate(raw); assert.throws(()=>bridge.apply(validated.state),/quota/);
  assert.deepEqual(storage.m,before);
 });
