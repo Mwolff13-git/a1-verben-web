@@ -1,4 +1,4 @@
-import {persons,splitSlot} from './v16-round-model.js';
+import {persons,splitSlot} from './v16-round-model.js?v=17';
 export function roundMarkup(verb, item, route, ui, manual){
   const {esc,words,title,note,action}=ui;
   const review=item.kind==='retry';
@@ -7,7 +7,7 @@ export function roundMarkup(verb, item, route, ui, manual){
   if(item.kind==='done'){
     return '<article class="card">'+title('本轮完成','Übungsrunde beendet')+'<p lang="de" class="verb">'+esc(verb.de)+'</p>'+
       note('第一轮答对 '+item.correct+' / 6 题。','In der ersten Runde: '+item.correct+' von 6 richtig.')+
-      (item.correct<6?note(item.still?'仍有 '+item.still+' 个形式需要复习。':'错过的形式都已用新句子答对。',item.still?'Noch '+item.still+' Formen zum Wiederholen.':'Alle verfehlten Formen im neuen Satz richtig.'): '')+
+      (item.correct<6?note(item.still?'仍有 '+item.still+' 个形式需要复习。':'错过的形式都已在复习中答对。',item.still?'Noch '+item.still+' Formen zum Wiederholen.':'Alle verfehlten Formen in der Wiederholung richtig.'): '')+
       '</article><div class="gv-actions">'+action('roundFinish',manual?'返回动词列表':'继续',''+(manual?'Zur Liste':'Weiter'),'',true)+'</div>';
   }
   const [before,after]=splitSlot(item.de);
@@ -15,7 +15,7 @@ export function roundMarkup(verb, item, route, ui, manual){
     words(fb.ok?'正确':'还不正确',fb.ok?'Richtig':'Noch nicht richtig')+'</strong>'+
     '<p>'+words('这里的主语对应「'+persons[item.person]+'」，用 '+item.answer+'。','Das Subjekt steht hier für „'+persons[item.person]+'“. Dazu passt „'+item.answer+'“.')+'</p>'+
     '<p lang="de">'+esc(before)+'<strong>'+esc(item.answer)+'</strong>'+esc(after)+'</p><p lang="zh-Hans" class="gv-translation">'+esc(item.zh)+'</p></div>':'';
-  return '<article class="card">'+title(review?'错题复习':'练习',review?'Mit einem neuen Satz wiederholen':'Üben')+
+  return '<article class="card">'+title(review?'错题复习':'练习',review?(item.reused?'Antwort noch einmal üben':'Mit einem neuen Satz wiederholen'):'Üben')+
     '<p class="verb" lang="de">'+esc(verb.de)+'</p><p class="gv-round-progress" aria-live="polite">'+
     words('第 '+item.count+' 题，共 '+item.total+' 题',item.count+' von '+item.total)+'</p>'+
     note('请选择合适的动词形式。','Wähle die passende Verbform.')+'<p class="gv-task" lang="de">'+esc(item.de)+'</p>'+
