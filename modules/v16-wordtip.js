@@ -10,7 +10,7 @@ export function wordTips(mount){
     current.button.removeAttribute('aria-controls');
     current.tip.remove();current=null;
   };
-  const open=(button,spoken,meaning)=>{
+  const open=(button,spoken,meaning,table=null)=>{
     if(current?.button===button){close();return false;}
     close();
     const holder=button.closest('.gv-tip-shell');
@@ -18,7 +18,7 @@ export function wordTips(mount){
     const tip=document.createElement('span');tip.className='gv-word-tip';tip.id='gv-word-tip-current';tip.setAttribute('role','status');
     const sentence=button.dataset.wordSentence;
     const zh=document.createElement('span');zh.lang='zh-Hans';
-    zh.textContent=contextualGloss(spoken,sentence)||meaning||'暂无这个词在本句中的释义';
+    zh.textContent=(table?meaning:contextualGloss(spoken,sentence)||meaning)||'暂无这个词在本句中的释义';
     const de=document.createElement('strong');de.lang='de';de.textContent=button.textContent||spoken;
     const pronunciation=document.createElement('span');
     const ipa=contextualIPA(spoken,sentence);
@@ -30,6 +30,12 @@ export function wordTips(mount){
       pronunciation.textContent='暂无音标';
     }
     tip.append(de,document.createTextNode(' · '),pronunciation,document.createTextNode(' · '),zh);
+    if(table&&!table.audio){
+      const missing=document.createElement('span');missing.className='gv-tip-no-audio';missing.lang='zh-Hans';
+      missing.append(document.createTextNode(' · 暂无此形式的录音。 '));
+      const deMissing=document.createElement('span');deMissing.lang='de';deMissing.textContent='Keine Aufnahme dieser Form.';
+      missing.append(deMissing);tip.append(missing);
+    }
     holder.append(tip);
     button.setAttribute('aria-expanded','true');button.setAttribute('aria-controls',tip.id);
     current={button,tip,holder};

@@ -2,7 +2,7 @@ import {blank,normalizeState,status,markSeen,record,queueSkip,availableExtras,ad
 import {corpus,spokenTexts,includeAlternates} from './verb-data.js';
 import {createRouteHistory,ROUTE_HISTORY_SLOT} from './v16-history.js';
 import {practiceCorpus,firstRound,phase,prompt,sanitizeRound,answerRound,advanceRound} from './v16-round-model.js?v=19';
-import {cardMarkup} from './v16-card.js?v=17';
+import {cardMarkup} from './v16-card.js?v=21';
 import {extendGoethe,grammarMarkup} from './v17-goethe.js?v=19';
 import {roundMarkup} from './v16-round-view.js?v=19';
 import {appendRules,openTraining} from './grammar-training.js?v=20';
@@ -10,7 +10,7 @@ import {enhanceRules,practiceEntry,renderLesson} from './v20-grammar-view.js?v=2
 import {pilot} from './v20-grammar-pilot.js?v=20';
 import {more} from './v20-grammar-more.js?v=20';
 const newGrammar=[...pilot,...more];
-import {wordTips} from './v16-wordtip.js?v=18';
+import {wordTips} from './v16-wordtip.js?v=21';
 import {attachBackup} from './v18-backup.js?v=18';
 import {createProgressTransfer} from './v18-progress-store.js?v=18';
 import {createSatzumbau,applySatzumbau,satzumbauMarkup} from './v18-satzumbau.js?v=18';
@@ -71,6 +71,7 @@ export async function boot(legacy){
   }
   function backToGrammar(id){grammarFocus=id;exerciseView='grammar';go('legacy',true,'replace');}
   const tips=wordTips(mount), ui={esc,words,pair,title,note,action,audio,
+    audioNames:Object.keys(window.A1_VERBEN_GOOGLE_AUDIO||{}),
     hasAudio:t=>Object.prototype.hasOwnProperty.call(window.A1_VERBEN_GOOGLE_AUDIO||{},t.trim().normalize('NFC'))};
   const rh=createRouteHistory(window,{onRestore:restore});
   function snapshot(){
@@ -159,6 +160,13 @@ export async function boot(legacy){
     if(!el||!root.contains(el))return;
     const kind=el.dataset.action;
     if(kind==='audio'){legacy.play(el.dataset.spoken);return;}
+    if(kind==='tableWord'){
+      const w=el.dataset.spoken, clip=el.dataset.exactAudio;
+      if(!w)return;
+      const opened=tips.open(el,w,el.dataset.tableMeaning,{audio:!!clip});
+      if(opened&&clip)legacy.play(clip);else legacy.stop();
+      return;
+    }
     if(kind==='word'){
       const w=el.dataset.spoken, v=byId.get(current().cursor.id);
       if(!w||!v)return;
