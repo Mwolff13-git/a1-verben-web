@@ -76,6 +76,11 @@ try{
    await p.evaluate(()=>document.documentElement.style.fontSize='200%');
    await P(p,'.gv-word').first().tap();
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await p.evaluate(()=>document.documentElement.style.fontSize='');
+   await go(p,'backList');await P(p,'#gv-query').waitFor();await choose(p,'essen');
+   const rice=P(p,'.gv-word[data-spoken=Reis]').first();await rice.tap();
+   assert.match(await P(p,'.gv-word-tip').innerText(),/Reis.*米饭/su);
+   if(process.env.V16_REAL_AUDIO==='1')await assertEnded(p,'037722e244d12a8bcba04d6c.mp3');
    assert.equal(await p.evaluate(()=>window.myTts),0);
   }finally{await c.close();}
  });
