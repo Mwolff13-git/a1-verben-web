@@ -1,9 +1,10 @@
-import {blank,normalizeState,status,markSeen,record,queueSkip,availableExtras,advance,finishExtra,search,solution,explain,afterExtras} from './learning-model.js';
+import {blank,normalizeState,status,markSeen,record,queueSkip,availableExtras,advance,finishExtra,search,solution,explain,afterExtras} from './learning-model.js?v=17';
 import {corpus,spokenTexts,includeAlternates} from './verb-data.js';
 import {createRouteHistory} from './v16-history.js';
-import {practiceCorpus,firstRound,phase,prompt,sanitizeRound,answerRound,advanceRound} from './v16-round-model.js';
-import {cardMarkup} from './v16-card.js';
-import {roundMarkup} from './v16-round-view.js';
+import {practiceCorpus,firstRound,phase,prompt,sanitizeRound,answerRound,advanceRound} from './v16-round-model.js?v=17';
+import {cardMarkup} from './v16-card.js?v=17';
+import {extendGoethe,grammarMarkup} from './v17-goethe.js';
+import {roundMarkup} from './v16-round-view.js?v=17';
 import {wordTips} from './v16-wordtip.js';
 const key='a1-verben-guided-v15', roundKey='a1-verben-round-v16', epochKey='a1-verben-navigation-epoch-v16';
 const roundModes=new Set(['task','feedback','review','reviewFeedback']);
@@ -24,23 +25,29 @@ const scrollToTop=()=>window.scrollTo(0,0);
 function translations(mount,zh) {mount.querySelectorAll('.gv-translation').forEach(el=>{el.hidden=!zh;});}
 function read(k=key){try{return JSON.parse(localStorage.getItem(k)||'null');}catch{return null;}}
 export async function boot(legacy){
-  const [res,practiceRes]=await Promise.all([fetch(new URL('../data/verb-expansion.json',import.meta.url)),fetch(new URL('../data/v16-practice.json',import.meta.url))]);
-  if(!res.ok||!practiceRes.ok)throw Error('Verb-Inhalte fehlen');
-  const {verbs,groups}=corpus(legacy.base(),await res.json()), byId=new Map(verbs.map(v=>[v.id,v]));
-  const exercises=practiceCorpus(await practiceRes.json(),verbs);
-  legacy.extend(verbs.slice(20));
+  const names=['verb-expansion.json','v16-practice.json','v17-catalogue.json',...[1,2,3,4].map(i=>'v17-source/batch-'+i+'.txt')];
+  const [exp,practice,meta,...batches]=await Promise.all(names.map(async(name,i)=>{
+    const response=await fetch(new URL('../data/'+name,import.meta.url));
+    if(!response.ok)throw Error('Verb-Inhalte fehlen: '+name);
+    return i<3?response.json():response.text();
+  }));
+  const original=corpus(legacy.base(),exp);
+  const {verbs,groups,entries}=extendGoethe(original,meta,batches), byId=new Map(verbs.map(v=>[v.id,v]));
+  const exercises=new Map([...practiceCorpus(practice,original.verbs),...entries]);
+  legacy.extend(original.verbs.slice(20));
   const mount=legacy.mount, anchors=document.createElement('nav');
   anchors.className='gv-nav';anchors.setAttribute('aria-label','主菜单 · Hauptnavigation');
   mount.before(anchors);mount.setAttribute('aria-live','off');
   const legacyTabs=document.querySelector('.tabs');if(legacyTabs)legacyTabs.hidden=true;
-  let s=normalizeState(read(),legacy.mastered(),verbs), view='home', manual=null, query={query:'',group:'',progress:''}, listScroll=0,lastVerb='';
+  let s=normalizeState(read(),legacy.mastered(),verbs), view='home', manual=null, query={query:'',group:'',progress:'',grammar:''}, listScroll=0,lastVerb='';
   let guided=roundModes.has(s.cursor?.kind)?sanitizeRound(read(roundKey),s.cursor.id):null;
   const save=()=>{try{localStorage.setItem(key,JSON.stringify(s));
     if(guided&&s.cursor?.id===guided.id&&roundModes.has(s.cursor.kind))localStorage.setItem(roundKey,JSON.stringify(guided));
     else localStorage.removeItem(roundKey);
   }catch{}};
   let exerciseView=null, pendingBack=0, epoch=Number(read(epochKey))||0;
-  const tips=wordTips(mount), ui={esc,words,pair,title,note,action,audio};
+  const tips=wordTips(mount), ui={esc,words,pair,title,note,action,audio,
+    hasAudio:t=>Object.prototype.hasOwnProperty.call(window.A1_VERBEN_GOOGLE_AUDIO||{},t.trim().normalize('NFC'))};
   const rh=createRouteHistory(window,{onRestore:restore});
   function snapshot(){
     const k=manual?.cursor?.kind??s.cursor?.kind;
@@ -56,7 +63,7 @@ export async function boot(legacy){
     view=data.view;manual=data.manual&&byId.has(data.manual.cursor?.id)?data.manual:null;
     if(view==='flow'&&!manual&&!s.cursor)view='home';
     exerciseView=data.exerciseView;
-    query={query:String(data.query?.query??'').slice(0,150),group:String(data.query?.group??''),progress:String(data.query?.progress??'')};
+    query={query:String(data.query?.query??'').slice(0,150),group:String(data.query?.group??''),progress:String(data.query?.progress??''),grammar:['regular','irregular'].includes(data.query?.grammar)?data.query.grammar:''};
     listScroll=Number.isFinite(data.listScroll)?Math.max(0,data.listScroll):0;
     lastVerb=byId.has(data.focusVerb)?data.focusVerb:'';
     if(view==='overview'){render(false);restoreList();}else render(true);
@@ -70,7 +77,7 @@ export async function boot(legacy){
       (target??mount.querySelector('#gv-query'))?.focus({preventScroll:true});
     });
   }
-  const reset=()=>{epoch++;try{localStorage.setItem(epochKey,JSON.stringify(epoch));}catch{} s=blank();guided=null;manual=null;listScroll=0;lastVerb='';query={query:'',group:'',progress:''};save();go('home',true,'replace');};
+  const reset=()=>{epoch++;try{localStorage.setItem(epochKey,JSON.stringify(epoch));}catch{} s=blank();guided=null;manual=null;listScroll=0;lastVerb='';query={query:'',group:'',progress:'',grammar:''};save();go('home',true,'replace');};
   function launch(id){
     if(!byId.has(id)||view!=='overview')return;
     listScroll=window.scrollY;lastVerb=id;rh.replace(snapshot());
@@ -119,7 +126,7 @@ export async function boot(legacy){
       if(!w||!v)return;
       legacy.play(w);
       const k=el.dataset.wordSentence;
-      const meaning=legacy.wordMeaning(w,k)||verbs.find(x=>[x.de,...x.forms].some(f=>f.toLocaleLowerCase('de-DE')===w.toLocaleLowerCase('de-DE')))?.zh;
+      const meaning=(v.newGoethe&&v.forms.some(f=>f.toLocaleLowerCase('de-DE')===w.toLocaleLowerCase('de-DE'))?v.zh:null)||legacy.wordMeaning(w,k)||verbs.find(x=>[x.de,...x.forms].some(f=>f.toLocaleLowerCase('de-DE')===w.toLocaleLowerCase('de-DE')))?.zh;
       tips.open(el,w,meaning);
       return;
     }
@@ -128,9 +135,9 @@ export async function boot(legacy){
     if(kind==='practice'){manual=null;go('practice',true);return;}
     if(kind==='launch'){launch(el.dataset.verb);return;}
     if(kind==='backList'){finish();return;}
-    if(kind==='resetFilters'){query={query:'',group:'',progress:''};render(false);rh.replace(snapshot());mount.querySelector('#gv-query')?.focus();return;}
+    if(kind==='resetFilters'){query={query:'',group:'',progress:'',grammar:''};render(false);rh.replace(snapshot());mount.querySelector('#gv-query')?.focus();return;}
     if(kind==='legacy'){exerciseView=el.dataset.mode;go('legacy',true);return;}
-    if(kind==='resume'){manual=null;if(s.cursor?.kind==='complete'){s.cursor={kind:'card',id:verbs[0].id};s.feedback=null;save();}go('flow',true);return;}
+    if(kind==='resume'){manual=null;if(s.cursor?.kind==='complete'){s.cursor={kind:'card',id:(verbs.find(v=>!s.done[v.id]&&status(s,v.id)!=='learned')||verbs[0]).id};s.feedback=null;save();}go('flow',true);return;}
     if(kind==='retryExtra'){
       const e=availableExtras(s,groups,true).find(x=>x.key===el.dataset.extra&&s.extras[x.key]==='deferred');
       if(e){manual={cursor:{kind:e.kind,id:e.g.verbIds[0],extra:e.key},feedback:null};go('flow',true);}
@@ -194,7 +201,7 @@ export async function boot(legacy){
     const found=search(verbs,s,query), label=mount.querySelector('#gv-count'), list=mount.querySelector('#gv-results');
     if(!list||!label)return;
     label.textContent=found.length+' 个动词 · '+found.length+' Verben';
-    list.innerHTML=found.length?found.map(v=>'<li class="gv-result"><button class="gv-name" data-action="launch" data-verb="'+esc(v.id)+'"><strong lang="de">'+esc(v.de)+'</strong><span lang="zh-Hans"> '+esc(v.zh)+'</span>'+(v.disambiguationZh?'<small lang="zh-Hans">'+esc(v.disambiguationZh)+'</small>':'')+'<small class="gv-state">'+words(...msg[status(s,v.id)])+'</small></button>'+audio(v.de)+'</li>').join(''):'<li>'+note('没有找到动词。请换个词或清除筛选。','Kein Treffer. Suche ändern oder Filter löschen.')+'</li>';
+    list.innerHTML=found.length?found.map(v=>'<li class="gv-result"><button class="gv-name" data-action="launch" data-verb="'+esc(v.id)+'"><strong lang="de">'+esc(v.de)+'</strong><span lang="zh-Hans"> '+esc(v.zh)+'</span>'+(v.disambiguationZh?'<small lang="zh-Hans">'+esc(v.disambiguationZh)+'</small>':'')+'<small class="gv-state">'+words(...msg[status(s,v.id)])+'</small><small class="gv-grammar-line">'+grammarMarkup(v,words)+'</small></button>'+(ui.hasAudio(v.spokenLemma||v.de)?audio(v.spokenLemma||v.de):'')+'</li>').join(''):'<li>'+note('没有找到动词。请换个词或清除筛选。','Kein Treffer. Suche ändern oder Filter löschen.')+'</li>';
   }
   function home(){
     const learned=verbs.filter(v=>status(s,v.id)==='learned').length;
@@ -212,7 +219,7 @@ export async function boot(legacy){
       '<label for="gv-query">'+words('搜索原形、变位或中文','Grundform, Verbform oder Chinesisch suchen')+'</label>'+
       '<input type="search" enterkeyhint="search" id="gv-query" value="'+esc(query.query)+'" placeholder="付款 / bezahlst" autocomplete="off">'+
       '<div class="gv-filters"><label>'+words('主题','Thema')+' <select id="gv-group"><option value="">所有主题 · Alle Themen</option>'+opts+'</select></label>'+
-      '<label>'+words('进度','Lernstand')+' <select id="gv-progress"><option value="">全部 · Alle</option>'+prog+'</select></label></div>'+
+      '<label>'+words('进度','Lernstand')+' <select id="gv-progress"><option value="">全部 · Alle</option>'+prog+'</select></label><label>'+words('动词类型','Verbtyp')+' <select id="gv-grammar"><option value="">全部类型 · Alle Verbtypen</option><option value="regular"'+selected(query.grammar,'regular')+'>规则动词 · regelmäßig</option><option value="irregular"'+selected(query.grammar,'irregular')+'>不规则动词 · unregelmäßig</option></select></label></div>'+
       action('resetFilters','清除筛选','Filter löschen')+'<p id="gv-count" aria-live="polite"></p>'+
       '<ul id="gv-results" class="gv-results"></ul></article>';
   }
@@ -260,7 +267,7 @@ export async function boot(legacy){
     if(view==='legacy'){legacy.open(exerciseView);if(focus){mount.querySelector('h2')?.setAttribute('tabindex','-1');mount.querySelector('h2')?.focus();scrollToTop();}return;}
     mount.innerHTML=view==='home'?home():view==='overview'?overview():view==='practice'?practice():screen();
     if(view==='overview'){
-      for(const [id,k,type] of [['gv-query','query','input'],['gv-group','group','change'],['gv-progress','progress','change']]){
+      for(const [id,k,type] of [['gv-query','query','input'],['gv-group','group','change'],['gv-progress','progress','change'],['gv-grammar','grammar','change']]){
         mount.querySelector('#'+id).addEventListener(type,e=>{query[k]=e.target.value;overviewRows();rh.replace(snapshot());});
       }
       overviewRows();
