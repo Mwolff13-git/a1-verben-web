@@ -71,7 +71,7 @@ export function prompt(r,v,entry){
   const stage=phase(r);
   if(stage.kind==='done')return stage;
   const row=entry.rounds[stage.person][stage.kind==='main'?'first':'retry'];
-  const forms=v.forms[stage.person].includes(' ')&&fold(v.forms[stage.person])!==fold(row.answer)?
+  const forms=entry.goethe?v.forms:v.forms[stage.person].includes(' ')&&fold(v.forms[stage.person])!==fold(row.answer)?
        v.forms.map(f=>f.split(/\s+/)[0]):v.forms;
   const unique=new Map();
   for(const f of [row.answer,...forms])if(!unique.has(fold(f)))unique.set(fold(f),f);
@@ -82,7 +82,7 @@ export function prompt(r,v,entry){
   const order=mix((seedOK(r.seed)?r.seed:idSeed(v.id))^idSeed(v.id)^Math.imul(stage.person+1,salt));
   for(let i=0;i<Math.min(2,pool.length);i++)options.push(pool[(order+i)%pool.length]);
   const shift=(order>>>16)%options.length;
-  return {...stage,...row,options:options.slice(shift).concat(options.slice(0,shift))};
+  return {...stage,...row,reused:entry.goethe===true,options:options.slice(shift).concat(options.slice(0,shift))};
 }
 export function answerRound(r,item,index){
   if(!r||r.settled||r.feedback||item.kind==='done'||!Number.isInteger(index)||index<0||index>=item.options.length)return false;
