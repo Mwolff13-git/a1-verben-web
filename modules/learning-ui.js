@@ -271,6 +271,6 @@ export async function boot(legacy){
   }
   window.A1Flow={isActive:()=>view!=='legacy',onZh:()=>translations(mount,legacy.zh()),reset,learned:id=>status(s,id)==='learned',
     audioInventory:()=>spokenTexts(verbs,groups,true)};
-  render(false);rh.init(snapshot());
+  render(false);rh.init(snapshot());document.querySelector('#jsWarning')?.setAttribute('hidden','');
 }
 if(window.A1Legacy)boot(window.A1Legacy).catch(e=>console.error('Lernpfad nicht geladen:',e));
