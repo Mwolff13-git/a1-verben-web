@@ -26,29 +26,21 @@
 - **Mini-Dialog am Ende jedes Blocks**: zum Beispiel bestellen → Preis erfragen → bezahlen. Übt die gelernten Verben gemeinsam; kein neues Hauptmenü nötig.
 - **Optional später**: einfache Aufforderung „Sprich nach“, ohne Mikrofon, Speicherung, Auswertung oder Konto. Kein neues Muss für den Lernpfad.
 
-## Three-Tier-Architektur ab dem neuen Lernpfad
+## Architekturentscheidung: nur GitHub Pages, kein Backend
 
-Drei getrennt betreibbare Ebenen ab dem ersten neuen Lernpfad-Piloten, trotzdem nur **ein** Einstieg für Lernende. Kein Backend und keine Datenbank werden mit diesem Plan eingerichtet. Die heutige statische Version bleibt währenddessen online.
+Der neue Lernpfad bleibt als statische Seite auf derselben GitHub-Pages-Adresse. **Kein** separater Cloud-Dienst, keine externe Datenbank, kein Login, keine laufenden API-Aufrufe für Lernaufgaben oder Audios. Intern drei klar getrennte Schichten, aber keine drei getrennt betriebenen Server:
 
-| Tier | Verantwortung | Nicht hier |
-|---|---|---|
-| 1 · Oberfläche | Safari-taugliches Frontend auf GitHub Pages: Weiterlernen, Karte, Aufgabe, Feedback, DE/ZH-Anzeige, Audio nach Antippen, Fokus und Barrierefreiheit. Fragt den Anwendungsdienst über eine feste HTTPS-Schnittstelle. | Keine eigene Bewertungslogik, keine Zugangsdaten, keine direkten Schreibzugriffe auf den Datenspeicher. |
-| 2 · Anwendungsdienst | Separater HTTPS-Dienst: bestimmt den nächsten Schritt, wählt Wiederholungen, prüft Antworten, zeigt passende DE/ZH-Hilfe und liefert im Test die Lösung erst nach Abgabe. Fachregeln in separaten Modulen für Lernpfad, Übung, Test, Rückmeldung und Audiozuordnung. | Keine HTML-Darstellung und kein Zugriff des Browsers auf interne Zugangsdaten. |
-| 3 · Daten und Dateien | Versionierte Inhalte, stabile Verb-, Gruppen-, Aufgaben- und Audio-IDs; geprüfte DE/ZH-Inhalte und Google-Audiodateien in einem getrennten Speicher. Audio kann über öffentliche HTTPS-Dateiadressen abgespielt werden; im Test gibt der Dienst lösungsverratende Clips erst nach Abgabe frei. Eine Nutzerdatenbank erst planen, wenn geräteübergreifender Lernstand gewünscht ist. | Keine Fachregeln in Datenbank/Speicher und keine Google-Zugangsdaten in veröffentlichten Dateien. |
+| Schicht | Verantwortung |
+|---|---|
+| Darstellung | Lernkarte, Aufgabe, Rückmeldung, Chinesisch, Audio-Schaltflächen und barrierearme Bedienung. |
+| Lernlogik im Browser | Verwaltet die Phasen Karte → Übung → Rückmeldung, wählt Wiederholung, prüft Antworten und schützt im Test die Lösungen vor unbeabsichtigtem Anzeigen. Als eigenständige, browserunabhängig testbare Logik mit festen Datenverträgen. |
+| Daten und lokaler Lernstand | Versionierte Lerninhalte, Übersetzungen, Aufgaben, Audiozuordnungen und fertige Dateien auf GitHub Pages. Lernstand lokal mit stabilen IDs und kompatibel zu vorhandenen Browserdaten; keine automatische Synchronisierung. Export/Import kann später als Dateiweg ergänzt werden. |
 
-### Grenzen und Schnittstellen
+Audio wird direkt nach Tippen von derselben Website abgespielt. Vorhandene belegte Google-Clips wiederverwenden, nur fehlende Clips vorab per bezahltem Sammelauftrag erzeugen. Google wird beim Öffnen oder Anhören nicht aufgerufen; kein API-Schlüssel im Browser oder öffentlichen Repo.
 
-- **Frontend ↔ Dienst**: versionierter JSON-Vertrag für nächsten Lernschritt, Antwort/Rückmeldung und verfügbares Audio (`/v1/…`). Oberfläche darf beim Ausbau einer Gruppe unverändert bleiben. Erreichbarkeit von Oberfläche und API im Zielnetz, HTTPS und CORS für die exakte Seitenadresse prüfen.
-- **Dienst ↔ Daten**: geprüfte Struktur für Gruppen, Verben, Aufgaben, zulässige Antworten, Fehlererklärungen und Medien. Kein harter 20er-Zähler. Der Dienst, nicht die Oberfläche, verbindet Inhalte und Regeln.
-- **Lernstand zunächst lokal**: vorhandene Browserdaten nicht löschen, stabile IDs weiterführen. Für den Dienst nur die zur Übung nötigen Lerninformationen senden, kein Konto und keine Sprachaufnahmen. Falls später offline geübt werden soll, geprüfte Inhalte und dieselben Fachregeln gezielt zwischenspeichern. Offline-Üben bleibt von servergeprüften Tests getrennt.
-- **Google-Audio ist ein Produktionsschritt**: fertige Dateien über den Medienbestand; im Betrieb kein Sprech-API-Aufruf und kein Schlüssel im Browser. Vorhandene passende Aufnahmen wiederverwenden, nur Lücken neu erstellen.
-- **Anbieterwahl erst bei Umsetzung**: drei Ebenen im Plan fest, konkreten Standort und Dienst nach Kosten, HTTPS-Erreichbarkeit über Safari/WeChat im Zielnetz und Datenschutz wählen. GitHub Pages hostet statische Dateien, nicht den Dienst ([GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)).
+**Grenze:** Eine rein statische Seite kann eine Lösung in der normalen Bedienung zurückhalten, aber keinen manipulationssicheren Test anbieten. Lernstand im Browser ist kein Backup. Erreichbarkeit und Bedienung auf iPhone-Safari und WeChat → Safari testen; keine zusätzliche Serververbindung.
 
-### Umsetzung des Piloten
-
-1. Versionierten Daten- und API-Vertrag für die vier Einkaufsverben festlegen.
-2. Datenbestand und Dienst getrennt bereitstellen und testen; dann die Oberfläche anbinden. Ein zusätzliches Verb soll ohne Änderung des Ablaufs oder der Oberfläche nutzbar sein.
-3. Browser- und Geräteabnahme: Bedienung bei 320 px und großer Schrift, mindestens 44 px große zentrale Schaltflächen, Tastatur/VoiceOver, Fehler nicht nur farblich, Lernstand nach Neuladen, kein Lösungsleck, kontrollierter Dienst-/Audioausfall. Erst danach weitere Gruppen und bei Bedarf Offline-Erweiterung.
+Der [vorherige Three-Tier-Entwurf](https://github.com/Mwolff13-git/a1-verben-web/blob/3c692db0d0e6aed027a2bc831ffc60130ef2678e/docs/LERNPFAD_A1_PLAN.md) ist historisch; ein Backend ist nicht Teil der Umsetzung.
 
 ## Abnahme vor Ausbau
 
