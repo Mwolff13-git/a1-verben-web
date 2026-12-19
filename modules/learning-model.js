@@ -15,7 +15,7 @@ export function normalizeState(raw, legacy, verbs) {
   out.count=Object.values(out.done).length;
   out.reviewBlock=Number.isInteger(raw.reviewBlock)?Math.max(0,Math.min(raw.reviewBlock,Math.floor(verbs.length/3))):0;
   out.review=Array.isArray(raw.review)?[...new Set(raw.review.filter(id=>ids.has(id)))]:[];
-  if(raw.extras&&typeof raw.extras==='object') for(const [k,v] of Object.entries(raw.extras)) if(/^[a-z0-9-]{1,80}$/.test(k)&&v===true)out.extras[k]=true;
+  if(raw.extras&&typeof raw.extras==='object') for(const [k,v] of Object.entries(raw.extras)) if(/^[a-z0-9-]{1,80}$/.test(k)&&(v===true||v==='done'||v==='deferred'))out.extras[k]=v===true?'done':v;
   const c=raw.cursor;
   if(c&&ids.has(c.id)&&modes.has(c.kind)) {
     out.cursor={kind:c.kind,id:c.id};
@@ -38,17 +38,17 @@ export function record(s,id,ok){
   if(ok)s.review=s.review.filter(x=>x!==id); else if(!s.review.includes(id))s.review.push(id);
 }
 export function queueSkip(s,id){markSeen(s,id);if(!s.review.includes(id))s.review.push(id);}
-export function availableExtras(s,groups) {
+export function availableExtras(s,groups,includeDeferred=false) {
   const results=[];
   for(const g of groups) {
     if(!(g.verbIds||[]).length||!g.verbIds.every(id=>s.status[id]?.attempted||s.status[id]?.passed))continue;
     for(const [i,x] of (g.contrast||[]).entries()) {
       const key=g.id+'-c'+i;
-      if(!owns(s.extras,key)&&x.options.every(id=>s.status[id]?.attempted||s.status[id]?.passed))results.push({kind:'contrast',key,g,x});
+      if((!owns(s.extras,key)||(includeDeferred&&s.extras[key]==='deferred'))&&x.options.every(id=>s.status[id]?.attempted||s.status[id]?.passed))results.push({kind:'contrast',key,g,x});
     }
     if(g.dialogueTask&&(g.verbIds||[]).length&&g.verbIds.every(id=>s.status[id]?.attempted||s.status[id]?.passed)) {
       const key=g.id+'-dialogue';
-      if(!owns(s.extras,key))results.push({kind:'dialogue',key,g,x:g.dialogueTask});
+      if((!owns(s.extras,key)||(includeDeferred&&s.extras[key]==='deferred')))results.push({kind:'dialogue',key,g,x:g.dialogueTask});
     }
   }
   return results;
@@ -72,9 +72,9 @@ export function afterExtras(s,id,next) {
   }
   return next?{kind:'card',id:next}:{kind:'complete',id};
 }
-export function finishExtra(s,groups) {
+export function finishExtra(s,groups,skipped=false) {
   const {id,next,extra}=s.cursor;
-  if(extra)s.extras[extra]=true;
+  if(extra)s.extras[extra]=skipped?'deferred':'done';
   const nextExtra=availableExtras(s,groups)[0];
   s.feedback=null;
   s.cursor=nextExtra?{kind:nextExtra.kind,id,next,extra:nextExtra.key}:afterExtras(s,id,next);

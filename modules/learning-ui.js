@@ -6,9 +6,9 @@ const words=(z,d)=>'<span lang="zh-Hans">'+esc(z)+'</span> <span lang="de">'+esc
 const msg={new:['新动词','Neu'],working:['学习中','In Arbeit'],review:['待复习','Wiederholen'],learned:['已学会','Gelernt']};
 const speaker={Service:'服务员',Gast:'顾客',A:'甲',B:'乙',Anna:'安娜',Ben:'本',Tom:'汤姆',Lina:'莉娜',Lena:'莱娜',Mia:'米娅',Max:'马克斯',Fahrgast:'乘客',Mitarbeiter:'工作人员',Kollegin:'同事',Kunde:'顾客',Verkäuferin:'售货员'};
 function action(kind,zh,de,extra='',primary=false){return '<button type="button" data-action="'+kind+'" '+extra+(primary?' class="primary"':'')+'>'+words(zh,de)+'</button>';}
-function audio(t,kind='verb') {
-  const zh=kind==='verb'?'听动词':'听句子',de=kind==='verb'?'Verb anhören':'Satz anhören';
-  return '<button type="button" class="gv-audio" data-action="audio" data-spoken="'+esc(t)+'" aria-label="'+esc(zh+' '+t+' · '+de)+'"><span aria-hidden="true">🔊</span><span class="gv-audio-label">'+words(zh,de)+'</span></button>';
+function audio(t,kind='verb',reference=false,position=0) {
+  const zh=reference?'播放第 '+position+' 句':kind==='verb'?'听动词':'听句子',de=reference?'Dialogzeile '+position+' anhören':kind==='verb'?'Verb anhören':'Satz anhören';
+  return '<button type="button" class="gv-audio" data-action="audio" data-spoken="'+esc(t)+'" aria-label="'+esc(reference?zh+' · '+de:zh+' '+t+' · '+de)+'"><span aria-hidden="true">🔊</span><span class="gv-audio-label">'+words(zh,de)+'</span></button>';
 }
 const title=(z,d)=>'<h2 tabindex="-1" data-gv-focus>'+words(z,d)+'</h2>';
 const note=(z,d)=>'<p class="hint">'+words(z,d)+'</p>';
@@ -75,6 +75,11 @@ export async function boot(legacy){
     if(kind==='resetFilters'){query={query:'',group:'',progress:''};render(false);mount.querySelector('#gv-query')?.focus();return;}
     if(kind==='legacy'){view='legacy';exerciseView=el.dataset.mode;render(true);return;}
     if(kind==='resume'){manual=null;if(s.cursor?.kind==='complete'){s.cursor={kind:'card',id:verbs[0].id};s.feedback=null;save();}go('flow',true);return;}
+    if(kind==='retryExtra'){
+      const e=availableExtras(s,groups,true).find(x=>x.key===el.dataset.extra&&s.extras[x.key]==='deferred');
+      if(e){manual={cursor:{kind:e.kind,id:e.g.verbIds[0],extra:e.key},feedback:null};go('flow',true);}
+      return;
+    }
     if(kind==='reviewJump'){
       const id=s.review.find(x=>byId.has(x));
       if(id){manual={cursor:{kind:'review',id},feedback:null};go('flow',true);}
@@ -108,13 +113,15 @@ export async function boot(legacy){
         s.cursor=c.next?{kind:'card',id:c.next}:{kind:'complete',id:c.id};s.feedback=null;
       }else advance(s,verbs,groups,v.id,false);
     }else if(kind==='extraAnswer'&&['contrast','dialogue'].includes(c.kind)){
-      const e=availableExtras(s,groups).find(x=>x.key===c.extra);
+      const e=availableExtras(s,groups,!!manual).find(x=>x.key===c.extra);
       const which=Number(el.dataset.choice);
       if(!e||!Number.isInteger(which)||which<0||which>=e.x.options.length)return;
-      s.feedback={ok:which===e.x.correct,which};
-      s.cursor={...c,kind:c.kind+'Feedback'};
+      owner.feedback={ok:which===e.x.correct,which};
+      owner.cursor={...c,kind:c.kind+'Feedback'};
     }else if(kind==='finishExtra'&&['contrast','dialogue','contrastFeedback','dialogueFeedback'].includes(c.kind)){
-      finishExtra(s,groups);
+      const skipped=!c.kind.endsWith('Feedback');
+      if(manual){s.extras[c.extra]=skipped?'deferred':'done';save();finish('practice');return;}
+      finishExtra(s,groups,skipped);
     }else return;
     save();render(true);
   }
@@ -148,10 +155,12 @@ export async function boot(legacy){
   function practice(){
     const list=[['conj','动词变位','Verbformen'],['gap','填空','Lücken'],['order','排列句子','Satzbau'],
       ['grammar','语法规则','Grammatikregeln'],['practice','语法训练','Grammatiktraining'],['test','综合测试','Abschlusstest']];
+    const deferred=availableExtras(s,groups,true).filter(x=>s.extras[x.key]==='deferred');
     return '<article class="card">'+title('专项练习','Gezielt üben')+
       note('在这里可以单独练习。综合测试只在最后显示答案。','Übe einzelne Fertigkeiten. Im Test kommen Lösungen erst am Ende.')+
       '<div class="gv-actions">'+list.map(([mode,z,d])=>action('legacy',z,d,'data-mode="'+mode+'"')).join('')+
-      (s.review.length?action('reviewJump','复习薄弱动词','Schwieriges wiederholen'):'')+'</div></article>';
+      (s.review.length?action('reviewJump','复习薄弱动词','Schwieriges wiederholen'):'')+'</div>'+
+      (deferred.length?'<h3>'+words('稍后练习','Zurückgestellte Übungen')+'</h3><div class="gv-actions">'+deferred.map(e=>action('retryExtra',e.g.zh+' · '+(e.kind==='dialogue'?'迷你对话':'辨别动词'),e.g.de+' · '+(e.kind==='dialogue'?'Dialog':'Verben unterscheiden'),'data-extra="'+esc(e.key)+'"')).join('')+'</div>':'')+'</article>';
   }
   function card(v){
     const g=groups.find(g=>g.id===v.group);
@@ -190,14 +199,18 @@ export async function boot(legacy){
       (manual?action('backList','返回动词列表','Zur Liste'):'')+'</div>';
   }
   function extra(c,fb){
-    const e=availableExtras(s,groups).find(x=>x.key===c.extra);
+    const e=availableExtras(s,groups,!!manual).find(x=>x.key===c.extra);
+    if(!e&&manual){manual=null;return practice();}
     if(!e){const {id,next}=c;s.cursor=afterExtras(s,id,next);s.feedback=null;save();return screen();}
     const d=e.kind==='dialogue', finished=c.kind.endsWith('Feedback')&&fb;
     const x=e.x;
     const options=d?x.options:x.options.map(id=>{const v=byId.get(id);return {de:v.de,zh:v.zh};});
     return '<article class="card">'+title(...(d?['迷你对话','Mini-Dialog']:['辨别容易混淆的动词','Ähnliche Verben unterscheiden']))+
       '<p>'+words(e.g.zh,e.g.de)+'</p>'+
-      (d?'<ol aria-label="对话 · Dialog">'+e.g.dialogue.map(l=>'<li class="sentence">'+(l.speaker?'<small>'+words(speaker[l.speaker]??'对话者',l.speaker)+'</small>':'')+pair(l.de,l.zh)+audio(l.de,'sentence')+'</li>').join('')+'</ol>':'')+
+      (d?note('先听对话，再回答。','Erst den Dialog hören, dann antworten.')+
+        '<ol aria-label="听对话 · Dialog hören">'+e.g.dialogue.map((l,i)=>'<li class="sentence">'+audio(l.de,'sentence',true,i+1)+'</li>').join('')+'</ol>'+
+        (finished?'<div class="tip">'+e.g.dialogue.map(l=>'<div>'+(l.speaker?'<small>'+words(speaker[l.speaker]??'对话者',l.speaker)+'</small>':'')+pair(l.de,l.zh)+'</div>').join('')+'</div>':
+         '<details><summary>'+words('切换到阅读模式（显示原文）','Zum Lesemodus wechseln (Text anzeigen)')+'</summary>'+e.g.dialogue.map(l=>pair(l.de,l.zh)).join('')+'</details>'):'')+
       '<p lang="de">'+esc(x.de)+'</p><p lang="zh-Hans">'+esc(x.zh)+'</p>'+
       options.map((o,i)=>'<button type="button" class="option'+(finished&&fb.which===i?' '+(fb.ok?'correct':'wrong'):'')+'" data-action="extraAnswer" data-choice="'+i+'" '+(finished?'disabled':'')+'><span lang="de">'+esc(o.de)+'</span>'+(d?'<span lang="zh-Hans"> · '+esc(o.zh)+'</span>':'')+'</button>').join('')+
       (finished?'<div class="feedback" role="status">'+words(fb.ok?'正确':'正确答案',fb.ok?'Richtig':'Richtige Antwort')+' <strong lang="de">'+esc(options[x.correct].de)+'</strong> <span lang="zh-Hans">'+esc(options[x.correct].zh)+'</span></div>':'')+'</article>'+
