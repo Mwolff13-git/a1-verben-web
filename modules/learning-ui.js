@@ -5,7 +5,7 @@ import {practiceCorpus,firstRound,phase,prompt,sanitizeRound,answerRound,advance
 import {cardMarkup} from './v16-card.js';
 import {roundMarkup} from './v16-round-view.js';
 import {wordTips} from './v16-wordtip.js';
-const key='a1-verben-guided-v15', roundKey='a1-verben-round-v16';
+const key='a1-verben-guided-v15', roundKey='a1-verben-round-v16', epochKey='a1-verben-navigation-epoch-v16';
 const roundModes=new Set(['task','feedback','review','reviewFeedback']);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const words=(z,d)=>'<span lang="zh-Hans">'+esc(z)+'</span> <span lang="de">'+esc(d)+'</span>';
@@ -39,19 +39,22 @@ export async function boot(legacy){
     if(guided&&s.cursor?.id===guided.id&&roundModes.has(s.cursor.kind))localStorage.setItem(roundKey,JSON.stringify(guided));
     else localStorage.removeItem(roundKey);
   }catch{}};
-  let exerciseView=null, pendingBack=0;
+  let exerciseView=null, pendingBack=0, epoch=Number(read(epochKey))||0;
   const tips=wordTips(mount), ui={esc,words,pair,title,note,action,audio};
   const rh=createRouteHistory(window,{onRestore:restore});
   function snapshot(){
     const k=manual?.cursor?.kind??s.cursor?.kind;
-    return {view,manual,routeKey:view==='legacy'?'legacy:'+exerciseView:view==='flow'?
+    return {view,manual,epoch,routeKey:view==='legacy'?'legacy:'+exerciseView:view==='flow'?
       (manual?'free:'+manual.cursor.id+':'+(k==='card'?'card':'task'):'guided'):view,
       query,listScroll,focusVerb:lastVerb,exerciseView};
   }
   function restore(data){
     clearTimeout(pendingBack);pendingBack=0;
     if(!['home','overview','practice','legacy','flow'].includes(data?.view))return;
-    legacy.stop();view=data.view;manual=data.manual&&byId.has(data.manual.cursor?.id)?data.manual:null;
+    legacy.stop();
+    if(data.epoch!==epoch){view='home';manual=null;exerciseView=null;render(true);return;}
+    view=data.view;manual=data.manual&&byId.has(data.manual.cursor?.id)?data.manual:null;
+    if(view==='flow'&&!manual&&!s.cursor)view='home';
     exerciseView=data.exerciseView;
     query={query:String(data.query?.query??'').slice(0,150),group:String(data.query?.group??''),progress:String(data.query?.progress??'')};
     listScroll=Number.isFinite(data.listScroll)?Math.max(0,data.listScroll):0;
@@ -67,7 +70,7 @@ export async function boot(legacy){
       (target??mount.querySelector('#gv-query'))?.focus({preventScroll:true});
     });
   }
-  const reset=()=>{s=blank();guided=null;manual=null;listScroll=0;lastVerb='';query={query:'',group:'',progress:''};save();go('home',true,'replace');};
+  const reset=()=>{epoch++;try{localStorage.setItem(epochKey,JSON.stringify(epoch));}catch{} s=blank();guided=null;manual=null;listScroll=0;lastVerb='';query={query:'',group:'',progress:''};save();go('home',true,'replace');};
   function launch(id){
     if(!byId.has(id)||view!=='overview')return;
     listScroll=window.scrollY;lastVerb=id;rh.replace(snapshot());
@@ -126,7 +129,7 @@ export async function boot(legacy){
     if(kind==='launch'){launch(el.dataset.verb);return;}
     if(kind==='backList'){finish();return;}
     if(kind==='resetFilters'){query={query:'',group:'',progress:''};render(false);rh.replace(snapshot());mount.querySelector('#gv-query')?.focus();return;}
-    if(kind==='legacy'){view='legacy';exerciseView=el.dataset.mode;render(true);return;}
+    if(kind==='legacy'){exerciseView=el.dataset.mode;go('legacy',true);return;}
     if(kind==='resume'){manual=null;if(s.cursor?.kind==='complete'){s.cursor={kind:'card',id:verbs[0].id};s.feedback=null;save();}go('flow',true);return;}
     if(kind==='retryExtra'){
       const e=availableExtras(s,groups,true).find(x=>x.key===el.dataset.extra&&s.extras[x.key]==='deferred');
@@ -165,7 +168,7 @@ export async function boot(legacy){
       const r=roundFor(owner,c),end=phase(r);
       if(end.kind!=='done')return;
       if(!r.settled){r.settled=true;record(s,v.id,end.still===0);}
-      if(manual){save();finish();return;}
+      if(manual){save();rh.replace(snapshot());finish();return;}
       guided=null;
       if(c.kind==='review'||c.kind==='reviewFeedback'){
         s.cursor=c.next?{kind:'card',id:c.next}:{kind:'complete',id:c.id};s.feedback=null;
