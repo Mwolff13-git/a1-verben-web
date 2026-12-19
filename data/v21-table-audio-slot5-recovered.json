@@ -1,0 +1,367 @@
+{
+  "schema": 1,
+  "slot": 5,
+  "source": "Google Gemini Batch Stimme 27; vorhandenen Auftrag einmal lesend wiederhergestellt",
+  "manifestSha256": "8fd34827739ace5c688980289d6e689fb905c6fe581a72514b8c6bba1adf14b3",
+  "audioStatus": "technical-only-unheard",
+  "items": [
+    {
+      "text": "hörst",
+      "id": "96bd34b6e884dfcfed81497b",
+      "asset": "audio/14870fdcc0069d9b4d4d9729.wav",
+      "sha256": "14870fdcc0069d9b4d4d9729ee3722b12549b106f6dc71bb601771430a44a6fc",
+      "bytes": 41360,
+      "seconds": 0.7,
+      "blob": "8925f8a917710a767411efbe410c142e11ca311b"
+    },
+    {
+      "text": "studierst",
+      "id": "96c1bca30e22b9bf3fb8833f",
+      "asset": "audio/2f1007c1dce8e4f3c7045a0e.wav",
+      "sha256": "2f1007c1dce8e4f3c7045a0ef4a6d64037da8fec5e8ebffc51db6a0f82ffc52b",
+      "bytes": 41360,
+      "seconds": 0.7,
+      "blob": "4d38d0a64845f917af7100b422aa7ee83276ed55"
+    },
+    {
+      "text": "seht",
+      "id": "971e957275b0f0b1be2a2248",
+      "asset": "audio/887bef7b2d3eb7e811742e90.wav",
+      "sha256": "887bef7b2d3eb7e811742e9090ee6ca7d308b69b78a009f5e2108d7776b8347b",
+      "bytes": 33200,
+      "seconds": 0.53,
+      "blob": "1b1c727a29cd487715685f0c8008aacffb25d8c8"
+    },
+    {
+      "text": "kauft",
+      "id": "975e970b745a1f797617c732",
+      "asset": "audio/99d845b9ae3bed70625db65a.wav",
+      "sha256": "99d845b9ae3bed70625db65a5a5f2bf3e5b4d0482d1e6c46007a67fab58388df",
+      "bytes": 43280,
+      "seconds": 0.74,
+      "blob": "6245e836a313514ce6fd234369d61da2754460e3"
+    },
+    {
+      "text": "lauft",
+      "id": "9831d103c95861b7e7311f29",
+      "asset": "audio/1499fa93f6141540b140aafd.wav",
+      "sha256": "1499fa93f6141540b140aafd317c0281167c47d879a53376963eea0df8e85b08",
+      "bytes": 37040,
+      "seconds": 0.61,
+      "blob": "5c4dd1021b0d383bfe0f318fb856dd6240dd7ddb"
+    },
+    {
+      "text": "fehlst",
+      "id": "98c71d12c9782cb490a47de9",
+      "asset": "audio/0d27e4f1755a0e933ed9a645.wav",
+      "sha256": "0d27e4f1755a0e933ed9a64516e7d08309843a963d6f7507967c332a3edf30c5",
+      "bytes": 40400,
+      "seconds": 0.68,
+      "blob": "84f6fd16d0cede048866c931bcfdfd0bcfb41f55"
+    },
+    {
+      "text": "sollst",
+      "id": "9a85a641c00a5dc8fda7b17c",
+      "asset": "audio/e4372da9cd68aee7946e3f05.wav",
+      "sha256": "e4372da9cd68aee7946e3f05af3fa0cb022f3c386cf01a2905e0440d4ddac66e",
+      "bytes": 34160,
+      "seconds": 0.55,
+      "blob": "eefade116a16b0df44f95edd24f0e7c251c31659"
+    },
+    {
+      "text": "steigt",
+      "id": "9cc482e34352bd8b4dbec50a",
+      "asset": "audio/6de3cfaef2f19229c5f58801.wav",
+      "sha256": "6de3cfaef2f19229c5f58801c23e465ee524eb1b56a6b6e15cb2339cec74892f",
+      "bytes": 39920,
+      "seconds": 0.67,
+      "blob": "e71ef16ef5b45f0ec41e2ade0917ffa3fb1e3cc2"
+    },
+    {
+      "text": "bleibst",
+      "id": "9ce10cd666355b0080b7b551",
+      "asset": "audio/9be8ec0fbe639ba5ce74b216.wav",
+      "sha256": "9be8ec0fbe639ba5ce74b216a484ffba1d2eacd00e25b5799119359efe657eb5",
+      "bytes": 36080,
+      "seconds": 0.59,
+      "blob": "851eedd4ebecd85579e3b25831eb1283d117a700"
+    },
+    {
+      "text": "verkaufst",
+      "id": "9ce136f9c7fd30c873896f75",
+      "asset": "audio/f4e0232a10313c2a01e84de2.wav",
+      "sha256": "f4e0232a10313c2a01e84de21b1a36f1443c6c694dab9924dd3cb465800cb677",
+      "bytes": 50960,
+      "seconds": 0.9,
+      "blob": "9fa6b890ce5b96ba1b92ec400da59acd3e6b1ad2"
+    },
+    {
+      "text": "bieten",
+      "id": "9d2d6285f53ab7992c1d9960",
+      "asset": "audio/2e8dbdfce03366245d1ec551.wav",
+      "sha256": "2e8dbdfce03366245d1ec551128b62d664f2d3ded469925851aad987c2fdc849",
+      "bytes": 26960,
+      "seconds": 0.4,
+      "blob": "b5a2cf2b730692343f7ef5a26e56c530aa4ac6c5"
+    },
+    {
+      "text": "schmeckst",
+      "id": "9e336b4b87346097fd41228d",
+      "asset": "audio/7e906be041cb00d0226baeee.wav",
+      "sha256": "7e906be041cb00d0226baeee7d8e5cb392a79da44ba095d4cfee93eeb9b632d9",
+      "bytes": 47120,
+      "seconds": 0.82,
+      "blob": "2b4748dce3b27e7b0ebacea3a83b7117ed1c4aad"
+    },
+    {
+      "text": "ende",
+      "id": "9e3bd28b87d4973e67e8a47c",
+      "asset": "audio/132de8eda21cec3d2d15b4b5.wav",
+      "sha256": "132de8eda21cec3d2d15b4b53d994c0dd3004eda019636232807521f6e729cf8",
+      "bytes": 25520,
+      "seconds": 0.37,
+      "blob": "3a0043fc266d13db46b1a2a95a1170e709537887"
+    },
+    {
+      "text": "bekomme",
+      "id": "9ffba80a6e97535cf44baa45",
+      "asset": "audio/59d331937841c0a7b29dfdf5.wav",
+      "sha256": "59d331937841c0a7b29dfdf527963c92683af40759aa72caefc1ab148c0218bc",
+      "bytes": 29840,
+      "seconds": 0.46,
+      "blob": "814cfc86bda15a72d0af5b53886af2a8e878b9ff"
+    },
+    {
+      "text": "fehle",
+      "id": "a0e8cda8e7c6ab24e7be5c89",
+      "asset": "audio/fd48a542ca8a92a2d820f3d4.wav",
+      "sha256": "fd48a542ca8a92a2d820f3d40711c719b0a47b805125c0f68a2ad37a57803279",
+      "bytes": 46640,
+      "seconds": 0.81,
+      "blob": "275a9cebf4f95c8f19ecc38cd7ff9b98e18d6ff2"
+    },
+    {
+      "text": "schläfst",
+      "id": "a24bd9e5a3f6e0c29f5c5789",
+      "asset": "audio/686bdc3ffca4cb8304c78559.wav",
+      "sha256": "686bdc3ffca4cb8304c785597a62ea438c2e4cf6df2febdd2fd5ba493632527b",
+      "bytes": 44720,
+      "seconds": 0.77,
+      "blob": "fd0a79944c1cf53e9ec6831c31af231fc2b481b9"
+    },
+    {
+      "text": "heiratet",
+      "id": "a303da6feef60402db7f7a53",
+      "asset": "audio/302885f6d5fd0fb290fef803.wav",
+      "sha256": "302885f6d5fd0fb290fef80386312817f166b3bf6c732a232f40376577e3bb48",
+      "bytes": 39440,
+      "seconds": 0.66,
+      "blob": "6e85eea1fd75cfe2bf0ade1e28ba40aeb139dc1b"
+    },
+    {
+      "text": "besuche",
+      "id": "a362d63b1ad2a49f81385cf7",
+      "asset": "audio/67f482f002953605ffa832ba.wav",
+      "sha256": "67f482f002953605ffa832baaab22b02e1aed46a2748c79420f88dbd0b9b53da",
+      "bytes": 46640,
+      "seconds": 0.81,
+      "blob": "5dcf4cfb33ddbd6819e931592c2a3dc3ccfc7645"
+    },
+    {
+      "text": "liebt",
+      "id": "a3d10e99bdea69055c98b153",
+      "asset": "audio/0c5e4aba77b02c907ea7829d.wav",
+      "sha256": "0c5e4aba77b02c907ea7829ddf2cf802682b901c77590286c067bf8b7a9da589",
+      "bytes": 37520,
+      "seconds": 0.62,
+      "blob": "da8b51275cd738cb2004e6c26fe2a6cd56eed675"
+    },
+    {
+      "text": "bittest",
+      "id": "a501a13826d09c650a2316e9",
+      "asset": "audio/a1b55e74747db54c47ac4621.wav",
+      "sha256": "a1b55e74747db54c47ac4621ef160978809fc117bc924014824e466258117ae2",
+      "bytes": 43280,
+      "seconds": 0.74,
+      "blob": "9430764c6885e4871c52481d140508c34ade38b2"
+    },
+    {
+      "text": "übernachtet",
+      "id": "a6cf0a22dc4fb925697c635f",
+      "asset": "audio/5e4435e03e34fa3c600175f3.wav",
+      "sha256": "5e4435e03e34fa3c600175f373285f1f34ee22fe005fd2b6b7edbf32fe43cffd",
+      "bytes": 47600,
+      "seconds": 0.83,
+      "blob": "1d352f77a83c11679b718958f78606126c29c6e9"
+    },
+    {
+      "text": "drückt",
+      "id": "a739b688c46c3eaba0c243a2",
+      "asset": "audio/0196e0aac09f0af5cc87d28b.wav",
+      "sha256": "0196e0aac09f0af5cc87d28b73cc9c1d1e1eb638f23bd7d481452c3e3fbc40f0",
+      "bytes": 27440,
+      "seconds": 0.41,
+      "blob": "6693061147bd8228e9d88a926717687fe9843c05"
+    },
+    {
+      "text": "fliegt",
+      "id": "a770daa3eedd2f1c7d4c9893",
+      "asset": "audio/04c5ceb261d342834689c864.wav",
+      "sha256": "04c5ceb261d342834689c8641ee672839d039371cda25b4c5c1a62b752048f07",
+      "bytes": 38000,
+      "seconds": 0.63,
+      "blob": "0355fb6a23a4d01e62c4a2c50e8c5542e309d7fb"
+    },
+    {
+      "text": "wisst",
+      "id": "a7fd68548afcffcd12ff8cc6",
+      "asset": "audio/ad5d782b747a1dd6328f8228.wav",
+      "sha256": "ad5d782b747a1dd6328f8228869375bbe144b8c22c477b062f3a1eb7d55d5253",
+      "bytes": 36560,
+      "seconds": 0.6,
+      "blob": "cc8689d7a17b392a470006f24332cfa4acf766df"
+    },
+    {
+      "text": "fliegst",
+      "id": "a98b73135227fad3a228819a",
+      "asset": "audio/45aeae11377fd1117686cdad.wav",
+      "sha256": "45aeae11377fd1117686cdad7e8a2549f95da18b0b810969055a7c098edbfa80",
+      "bytes": 35600,
+      "seconds": 0.58,
+      "blob": "96c1c3778b207e0fbe7989107544cec4a76a693e"
+    },
+    {
+      "text": "werde",
+      "id": "aa80127307bb8d11e67becd5",
+      "asset": "audio/8861bdcd3892ed91b7ffa26b.wav",
+      "sha256": "8861bdcd3892ed91b7ffa26b9e22ee83174f2e00cc136e2af4950682778c49e9",
+      "bytes": 31280,
+      "seconds": 0.49,
+      "blob": "8d705d2536967d11f35c862b6609e0a15eeaae11"
+    },
+    {
+      "text": "besuchst",
+      "id": "aaa9129431fb0697aa29f338",
+      "asset": "audio/43c17ac5c5bbc72765c17c87.wav",
+      "sha256": "43c17ac5c5bbc72765c17c877d013cc4fbe7d374bed9d4dbaf0cf35ee3d4ac06",
+      "bytes": 56240,
+      "seconds": 1.01,
+      "blob": "5ecd88eb177abca12f879cddcf5901d92f8f5290"
+    },
+    {
+      "text": "gratuliert",
+      "id": "ad014f40baf99145c57d1356",
+      "asset": "audio/ff3f81cb0fa5e6a13fdc5495.wav",
+      "sha256": "ff3f81cb0fa5e6a13fdc5495a4cdc954d84b5c2c2f21ad68e87ce95ed78dacdb",
+      "bytes": 38960,
+      "seconds": 0.65,
+      "blob": "3e084c31c585bb89be665b9b5e73104812af49a1"
+    },
+    {
+      "text": "macht",
+      "id": "ae960f5b5523a4d7f1af3883",
+      "asset": "audio/05b4cb8d784125872e9eed95.wav",
+      "sha256": "05b4cb8d784125872e9eed95ad8c6ca8004a8b78d3037396f32f5422e1bf3170",
+      "bytes": 27920,
+      "seconds": 0.42,
+      "blob": "573b5e4171e212ae186131133a9f8815f4e92088"
+    },
+    {
+      "text": "liegst",
+      "id": "aea313f285ea88d3f75182f2",
+      "asset": "audio/ac4cb255125bd1d3a51fe099.wav",
+      "sha256": "ac4cb255125bd1d3a51fe099028a88f32d1111d3adc87fc2c06ead885cc77f12",
+      "bytes": 40400,
+      "seconds": 0.68,
+      "blob": "5b39922152bb81f5201923785ec86cf6f61b40a3"
+    },
+    {
+      "text": "telefoniere",
+      "id": "aef3bcbc60b91055869665c0",
+      "asset": "audio/298a5f69a0df86bfae4dad6c.wav",
+      "sha256": "298a5f69a0df86bfae4dad6c09388f3cc7745a2ac7c7cb9533ed4c14432de0be",
+      "bytes": 67280,
+      "seconds": 1.24,
+      "blob": "b90545d76d4a2dedfc188cee6f464947c2992c83"
+    },
+    {
+      "text": "braucht",
+      "id": "af3425beec478b0f3abc4a88",
+      "asset": "audio/8bc0fe245ab3852ac0188789.wav",
+      "sha256": "8bc0fe245ab3852ac018878960459b81684ddf984f53ce3ae7a500f96dbb7616",
+      "bytes": 34640,
+      "seconds": 0.56,
+      "blob": "94837b7936d6053a62de0a041a89b7b9d19d5545"
+    },
+    {
+      "text": "gratulierst",
+      "id": "b0b103f5dba1bb3687498221",
+      "asset": "audio/5b59d142ab2c1d21d283a2ec.wav",
+      "sha256": "5b59d142ab2c1d21d283a2ecd15f90a69daf00067700e2760a43c6a15b3bf436",
+      "bytes": 43280,
+      "seconds": 0.74,
+      "blob": "703d904f57b82cc9c04972a1cb0b7776ee239152"
+    },
+    {
+      "text": "fange",
+      "id": "b2ac82dec6143f1f411db169",
+      "asset": "audio/8a71ac85bc4035954d820fda.wav",
+      "sha256": "8a71ac85bc4035954d820fda55516c0dac8a9cd817966e4544643559406a6b86",
+      "bytes": 35120,
+      "seconds": 0.57,
+      "blob": "68cb93fc72a15336ba177d0cfcd9ac333007ba23"
+    },
+    {
+      "text": "repariert",
+      "id": "b34d900cee0b25733b914fec",
+      "asset": "audio/ff89feb9accc451701ed6470.wav",
+      "sha256": "ff89feb9accc451701ed6470c9f1cb95599b4757dc975f9143944658e1095b12",
+      "bytes": 40400,
+      "seconds": 0.68,
+      "blob": "0e0eada597f27fdb8688fdf5e2058eada47db74c"
+    },
+    {
+      "text": "verkauft",
+      "id": "b4d06cf1a94f9745a88dce6c",
+      "asset": "audio/b02f4bb30cb200f41a209c6d.wav",
+      "sha256": "b02f4bb30cb200f41a209c6df5c0b2b2f43f3d230f20c5aa3c98fb325b5c9509",
+      "bytes": 38480,
+      "seconds": 0.64,
+      "blob": "67de65f3e634235e58560f02f7adb7408a0fe481"
+    },
+    {
+      "text": "weiß",
+      "id": "b5cfd94d3a1c0f5abdef2dc4",
+      "asset": "audio/30463ac7bfa7f20a9a2372f5.wav",
+      "sha256": "30463ac7bfa7f20a9a2372f52562f12ad4eea50acb1a95cff9e6c5722888a410",
+      "bytes": 32240,
+      "seconds": 0.51,
+      "blob": "6707cd0612651e4fdad016bc8065e91335a74969"
+    },
+    {
+      "text": "erlaubst",
+      "id": "b8bdbe5f88c84a27a8a0ff40",
+      "asset": "audio/9becdb112008dfa7bb44b148.wav",
+      "sha256": "9becdb112008dfa7bb44b148e3dc51909f1cfcd06586ff397ff940d056890054",
+      "bytes": 35600,
+      "seconds": 0.58,
+      "blob": "d74ff4a2d8d358155d8a9036645de26a41a0f132"
+    },
+    {
+      "text": "dauert",
+      "id": "b92536f48e836afa7c8396b8",
+      "asset": "audio/a2e2a116d6b18bada8a82b51.wav",
+      "sha256": "a2e2a116d6b18bada8a82b51c3a7097daaba207d1392c4b29c37cd0bf95d72e2",
+      "bytes": 31760,
+      "seconds": 0.5,
+      "blob": "e8329fa3a5cc4ee362a9bdb9c1a3dd6212a3af9b"
+    }
+  ],
+  "omitted": [
+    {
+      "id": "9f91a6606d9c69fb221073f9",
+      "text": "lache",
+      "reason": "provider_audio_exceeds_12s_limit"
+    }
+  ]
+}
