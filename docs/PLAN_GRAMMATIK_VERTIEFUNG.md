@@ -19,6 +19,16 @@
 
 A und B können inhaltlich parallel vorbereitet werden. Das Bedienmuster und die Schreibprüfung werden einmal gebaut und an beiden Paketen gemeinsam geprüft. C und D erst nach dem Pilot. Bedeutung, Formwahl, Reihenfolge und eigene Produktion sind je Thema abgedeckt, nicht zwangsläufig alle im selben Minischritt.
 
+### Paket C: Wer oder wessen? „ihr“, „ihr Bett“ und „euer Bett“
+
+Unter den Pronomen ausdrücklich auf Deutsch und vereinfachtem Chinesisch erklären und üben. Drei Kontrastsätze:
+
+- **Ihr habt geschlafen.** (你们睡了。) **Wer** hat geschlafen? **Ihr** = 你们. Hier ist „ihr“ das Subjekt: **ihr habt**.
+- **Sie hat ihr Bett gemacht.** (她整理了自己的床。) **Wer**? Sie. **Wessen** Bett? **Ihr** Bett = 她的床. Vor „Bett“ drückt „ihr“ Zugehörigkeit aus.
+- **Ihr habt euer Bett gemacht.** (你们整理了自己的床。) **Ihr** = wer; **euer** = wessen Bett, nämlich das der angesprochenen Personen.
+
+Übungsfolge: Erst „Wer?“ und „Wessen?“ zuordnen, dann in neuen Sätzen die passende Form wählen (z. B. „___ habt Besuch“ und „Das ist ___ Zimmer“, mit Kontext „Das Zimmer gehört Anna“). Danach „Anna räumt ihr Zimmer auf“ für zwei direkt angesprochene Personen umformulieren: „Ihr räumt euer Zimmer auf.“ Feedback nennt die verwechselte Rolle, nicht nur die Lösung. Der Unterschied wird über Satzfunktion und Kontext erklärt, nicht über Groß- und Kleinschreibung. Andere Bedeutungen von „ihr“ sind in diesem Minischritt nicht Prüfziel.
+
 ## 3. Übungen und Rückmeldung
 
 Je Pilot-Thema: mindestens ein Satzpaar zur Bedeutungswahl, zwei Formwahlaufgaben, ein Satzbau mit antippbaren Bausteinen und ein kurzer neuer Satz zum Selberschreiben. Beispiel: „Beginne mit *Am Dienstag*: Wir kaufen am Dienstag Brot.“ Ziel: „Am Dienstag kaufen wir Brot.“ Aufgaben wählen jeweils aus einem eindeutigen Kontext; andere richtige Satzvarianten bei offenen Aufgaben zulassen. Großschreibung und Satzzeichen nur streng bewerten, wenn sie zum Lernziel gehören. Im Zweifel Lösungsvorschlag und Selbstvergleich statt einer falschen Rotmeldung; keine KI und kein Server nötig.
