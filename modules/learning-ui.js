@@ -1,6 +1,12 @@
 import {blank,normalizeState,status,markSeen,record,queueSkip,availableExtras,advance,finishExtra,search,solution,explain,afterExtras} from './learning-model.js';
 import {corpus,spokenTexts,includeAlternates} from './verb-data.js';
-const key='a1-verben-guided-v15';
+import {createRouteHistory} from './v16-history.js';
+import {practiceCorpus,firstRound,phase,prompt,sanitizeRound,answerRound,advanceRound} from './v16-round-model.js';
+import {cardMarkup} from './v16-card.js';
+import {roundMarkup} from './v16-round-view.js';
+import {wordTips} from './v16-wordtip.js';
+const key='a1-verben-guided-v15', roundKey='a1-verben-round-v16';
+const roundModes=new Set(['task','feedback','review','reviewFeedback']);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const words=(z,d)=>'<span lang="zh-Hans">'+esc(z)+'</span> <span lang="de">'+esc(d)+'</span>';
 const msg={new:['新动词','Neu'],working:['学习中','In Arbeit'],review:['待复习','Wiederholen'],learned:['已学会','Gelernt']};
@@ -16,41 +22,89 @@ const pair=(d,z)=>'<p lang="de">'+esc(d)+'</p>'+(z?'<p class="zh gv-translation"
 const selected=(x,y)=>x===y?' selected':'';
 const scrollToTop=()=>window.scrollTo(0,0);
 function translations(mount,zh) {mount.querySelectorAll('.gv-translation').forEach(el=>{el.hidden=!zh;});}
-function read(){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
+function read(k=key){try{return JSON.parse(localStorage.getItem(k)||'null');}catch{return null;}}
 export async function boot(legacy){
-  const res=await fetch(new URL('../data/verb-expansion.json',import.meta.url));
-  if(!res.ok)throw Error('Verb-Inhalte fehlen');
+  const [res,practiceRes]=await Promise.all([fetch(new URL('../data/verb-expansion.json',import.meta.url)),fetch(new URL('../data/v16-practice.json',import.meta.url))]);
+  if(!res.ok||!practiceRes.ok)throw Error('Verb-Inhalte fehlen');
   const {verbs,groups}=corpus(legacy.base(),await res.json()), byId=new Map(verbs.map(v=>[v.id,v]));
+  const exercises=practiceCorpus(await practiceRes.json(),verbs);
   legacy.extend(verbs.slice(20));
   const mount=legacy.mount, anchors=document.createElement('nav');
   anchors.className='gv-nav';anchors.setAttribute('aria-label','主菜单 · Hauptnavigation');
   mount.before(anchors);mount.setAttribute('aria-live','off');
   const legacyTabs=document.querySelector('.tabs');if(legacyTabs)legacyTabs.hidden=true;
-  let s=normalizeState(read(),legacy.mastered(),verbs), view='home', manual=null, query={query:'',group:'',progress:''}, listScroll=0;
-  const save=()=>{try{localStorage.setItem(key,JSON.stringify(s));}catch{}};
-  let exerciseView=null;
-  const reset=()=>{s=blank();manual=null;listScroll=0;query={query:'',group:'',progress:''};save();go('home',true);};
+  let s=normalizeState(read(),legacy.mastered(),verbs), view='home', manual=null, query={query:'',group:'',progress:''}, listScroll=0,lastVerb='';
+  let guided=roundModes.has(s.cursor?.kind)?sanitizeRound(read(roundKey),s.cursor.id):null;
+  const save=()=>{try{localStorage.setItem(key,JSON.stringify(s));
+    if(guided&&s.cursor?.id===guided.id&&roundModes.has(s.cursor.kind))localStorage.setItem(roundKey,JSON.stringify(guided));
+    else localStorage.removeItem(roundKey);
+  }catch{}};
+  let exerciseView=null, pendingBack=0;
+  const tips=wordTips(mount), ui={esc,words,pair,title,note,action,audio};
+  const rh=createRouteHistory(window,{onRestore:restore});
+  function snapshot(){
+    const k=manual?.cursor?.kind??s.cursor?.kind;
+    return {view,manual,routeKey:view==='legacy'?'legacy:'+exerciseView:view==='flow'?
+      (manual?'free:'+manual.cursor.id+':'+(k==='card'?'card':'task'):'guided'):view,
+      query,listScroll,focusVerb:lastVerb,exerciseView};
+  }
+  function restore(data){
+    clearTimeout(pendingBack);pendingBack=0;
+    if(!['home','overview','practice','legacy','flow'].includes(data?.view))return;
+    legacy.stop();view=data.view;manual=data.manual&&byId.has(data.manual.cursor?.id)?data.manual:null;
+    exerciseView=data.exerciseView;
+    query={query:String(data.query?.query??'').slice(0,150),group:String(data.query?.group??''),progress:String(data.query?.progress??'')};
+    listScroll=Number.isFinite(data.listScroll)?Math.max(0,data.listScroll):0;
+    lastVerb=byId.has(data.focusVerb)?data.focusVerb:'';
+    if(view==='overview'){render(false);restoreList();}else render(true);
+  }
+  function restoreList(){
+    const scroll=listScroll, id=lastVerb;
+    requestAnimationFrame(()=>{
+      if(view!=='overview')return;
+      window.scrollTo(0,scroll);
+      const target=Array.from(mount.querySelectorAll('button[data-verb]')).find(b=>b.dataset.verb===id);
+      (target??mount.querySelector('#gv-query'))?.focus({preventScroll:true});
+    });
+  }
+  const reset=()=>{s=blank();guided=null;manual=null;listScroll=0;lastVerb='';query={query:'',group:'',progress:''};save();go('home',true,'replace');};
   function launch(id){
-    if(!byId.has(id))return;
-    listScroll=window.scrollY;
-    manual={cursor:{kind:'card',id},feedback:null};
-    go('flow',true);
+    if(!byId.has(id)||view!=='overview')return;
+    listScroll=window.scrollY;lastVerb=id;rh.replace(snapshot());
+    manual={cursor:{kind:'card',id},feedback:null,origin:'overview',navDepth:1};
+    if(!go('flow',true)){manual.navDepth=0;rh.replace(snapshot());}
+  }
+  function roundFor(owner,c){
+    if(owner===s){
+      if(!guided||guided.id!==c.id)guided=firstRound(c.id);
+      return guided;
+    }
+    if(!owner.round||owner.round.id!==c.id)owner.round=firstRound(c.id);
+    return owner.round;
   }
   function current(){
     if(manual)return manual;
     if(!s.cursor){s.cursor={kind:'card',id:verbs[0].id};save();}
     return s;
   }
-  function go(next,focus=false){legacy.stop();view=next;if(view!=='legacy')exerciseView=null;render(focus);}
+  function go(next,focus=false,mode='push'){
+    if(pendingBack){clearTimeout(pendingBack);pendingBack=0;}
+    legacy.stop();view=next;if(view!=='legacy')exerciseView=null;render(focus);
+    return mode==='replace'?rh.replace(snapshot()):rh.push(snapshot());
+  }
   function nav(){
     anchors.innerHTML=action('home','首页','Start')+action('overview','所有动词','Alle Verben')+action('practice','专项练习','Gezielt üben');
-    const b=anchors.querySelector('[data-action="'+(view==='flow'?'home':view==='legacy'?'practice':view)+'"]');
+    const b=anchors.querySelector('[data-action="'+(view==='flow'?(manual?.origin==='overview'?'overview':manual?'practice':'home'):view==='legacy'?'practice':view)+'"]');
     if(b)b.setAttribute('aria-current','page');
   }
   function finish(nextView='overview'){
-    manual=null;
-    go(nextView,false);
-    if(nextView==='overview')requestAnimationFrame(()=>window.scrollTo(0,listScroll));
+    const depth=nextView==='overview'&&manual?.origin==='overview'?manual.navDepth:0;
+    const toList=()=>{manual=null;go(nextView,false,'replace');if(nextView==='overview')restoreList();};
+    if(depth===1||depth===2){
+      if(pendingBack)return;
+      try{pendingBack=setTimeout(toList,450);window.history.go(-depth);return;}catch{clearTimeout(pendingBack);pendingBack=0;}
+    }
+    toList();
   }
   function clicked(root,event){
     const el=event.target.closest('button[data-action]');
@@ -61,10 +115,9 @@ export async function boot(legacy){
       const w=el.dataset.spoken, v=byId.get(current().cursor.id);
       if(!w||!v)return;
       legacy.play(w);
-      const h=mount.querySelector('[data-word-help]'),k=el.dataset.wordSentence;
+      const k=el.dataset.wordSentence;
       const meaning=legacy.wordMeaning(w,k)||verbs.find(x=>[x.de,...x.forms].some(f=>f.toLocaleLowerCase('de-DE')===w.toLocaleLowerCase('de-DE')))?.zh;
-      const full=v?.examples.find(([d])=>d===k)?.[1];
-      if(h){h.textContent=w+' · '+(meaning||('完整例句：'+(full||'')));h.hidden=false;}
+      tips.open(el,w,meaning);
       return;
     }
     if(kind==='home'){manual=null;go('home',true);return;}
@@ -72,7 +125,7 @@ export async function boot(legacy){
     if(kind==='practice'){manual=null;go('practice',true);return;}
     if(kind==='launch'){launch(el.dataset.verb);return;}
     if(kind==='backList'){finish();return;}
-    if(kind==='resetFilters'){query={query:'',group:'',progress:''};render(false);mount.querySelector('#gv-query')?.focus();return;}
+    if(kind==='resetFilters'){query={query:'',group:'',progress:''};render(false);rh.replace(snapshot());mount.querySelector('#gv-query')?.focus();return;}
     if(kind==='legacy'){view='legacy';exerciseView=el.dataset.mode;render(true);return;}
     if(kind==='resume'){manual=null;if(s.cursor?.kind==='complete'){s.cursor={kind:'card',id:verbs[0].id};s.feedback=null;save();}go('flow',true);return;}
     if(kind==='retryExtra'){
@@ -90,28 +143,36 @@ export async function boot(legacy){
     if(!v)return;
     if(kind==='task'&&c.kind==='card'){
       markSeen(s,v.id);owner.cursor={kind:'task',id:v.id};owner.feedback=null;
-    }else if(kind==='answer'&&['task','review'].includes(c.kind)){
-      const which=Number(el.dataset.choice);
-      if(!Number.isInteger(which)||which<0||which>=v.task.options.length)return;
-      const ok=which===v.task.correct;record(s,v.id,ok);
-      owner.feedback={ok,which};
-      owner.cursor={...c,kind:c.kind==='review'?'reviewFeedback':'feedback'};
-    }else if(kind==='reveal'&&['feedback','reviewFeedback'].includes(c.kind)&&owner.feedback&&!owner.feedback.ok){
-      owner.feedback.show=true;
-    }else if(kind==='retry'&&['feedback','reviewFeedback'].includes(c.kind)){
-      owner.cursor={...c,kind:c.kind==='feedback'?'task':'review'};
-      owner.feedback=null;
-    }else if(kind==='skip'&&['card','task','feedback','review','reviewFeedback'].includes(c.kind)){
-      if(c.kind==='feedback'&&owner.feedback?.ok)return;
-      if(manual){queueSkip(s,v.id);save();finish();return;}
+      if(owner!==s)owner.round=firstRound(v.id);
+      else if(!guided||guided.id!==v.id)guided=firstRound(v.id);
+      legacy.stop();save();render(true);
+      if(manual?.origin==='overview'&&manual.navDepth===1){
+        manual.navDepth=2;
+        if(!rh.push(snapshot())){manual.navDepth=0;rh.replace(snapshot());}
+      }else rh.replace(snapshot());
+      return;
+    }else if(kind==='roundAnswer'&&roundModes.has(c.kind)){
+      const r=roundFor(owner,c), item=prompt(r,v,exercises.get(v.id));
+      if(!answerRound(r,item,Number(el.dataset.choice)))return;
+      save();render(false);rh.replace(snapshot());
+      mount.querySelector('[data-round-feedback]')?.focus();
+      return;
+    }else if(kind==='roundNext'&&roundModes.has(c.kind)){
+      if(!advanceRound(roundFor(owner,c)))return;
+    }else if(kind==='roundPause'&&roundModes.has(c.kind)){
+      save();manual=null;go('home',true);return;
+    }else if(kind==='roundFinish'&&roundModes.has(c.kind)){
+      const r=roundFor(owner,c),end=phase(r);
+      if(end.kind!=='done')return;
+      if(!r.settled){r.settled=true;record(s,v.id,end.still===0);}
+      if(manual){save();finish();return;}
+      guided=null;
       if(c.kind==='review'||c.kind==='reviewFeedback'){
         s.cursor=c.next?{kind:'card',id:c.next}:{kind:'complete',id:c.id};s.feedback=null;
-      }else advance(s,verbs,groups,v.id,true);
-    }else if(kind==='next'&&['feedback','reviewFeedback'].includes(c.kind)){
-      if(manual){save();finish();return;}
-      if(c.kind==='reviewFeedback'){
-        s.cursor=c.next?{kind:'card',id:c.next}:{kind:'complete',id:c.id};s.feedback=null;
       }else advance(s,verbs,groups,v.id,false);
+    }else if(kind==='skip'&&c.kind==='card'){
+      if(manual){queueSkip(s,v.id);save();finish();return;}
+      guided=null;advance(s,verbs,groups,v.id,true);
     }else if(kind==='extraAnswer'&&['contrast','dialogue'].includes(c.kind)){
       const e=availableExtras(s,groups,!!manual).find(x=>x.key===c.extra);
       const which=Number(el.dataset.choice);
@@ -123,7 +184,7 @@ export async function boot(legacy){
       if(manual){s.extras[c.extra]=skipped?'deferred':'done';save();finish('practice');return;}
       finishExtra(s,groups,skipped);
     }else return;
-    legacy.stop();save();render(true);
+    legacy.stop();save();render(true);rh.replace(snapshot());
   }
   anchors.addEventListener('click',e=>clicked(anchors,e));mount.addEventListener('click',e=>clicked(mount,e));
   function overviewRows(){
@@ -135,7 +196,7 @@ export async function boot(legacy){
   function home(){
     const learned=verbs.filter(v=>status(s,v.id)==='learned').length;
     const resume=s.cursor?.kind!=='complete'&&byId.get(s.cursor?.id);
-    return '<article class="card gv-home">'+title('日常动词','Verben im Alltag')+note('先学一个动词，再做一道对应的练习。','Erst ein Verb lernen, dann genau dazu üben.')+
+    return '<article class="card gv-home">'+title('日常动词','Verben im Alltag')+note('先学一个动词，再做六道配套填空题。','Erst ein Verb lernen, dann sechs passende Lückensätze üben.')+
       '<p>'+learned+' / '+verbs.length+' '+words('已学会','gelernt')+'</p>'+
       action('resume','继续学习','Weiterlernen','',true)+(resume?'<p>'+words('继续：','Weiter mit:')+' <strong lang="de">'+esc(resume.de)+'</strong></p>':'')+
       action('practice','专项练习','Gezielt üben')+action('overview','所有动词','Alle Verben')+
@@ -162,42 +223,6 @@ export async function boot(legacy){
       (s.review.length?action('reviewJump','复习薄弱动词','Schwieriges wiederholen'):'')+'</div>'+
       (deferred.length?'<h3>'+words('稍后练习','Zurückgestellte Übungen')+'</h3><div class="gv-actions">'+deferred.map(e=>action('retryExtra',e.g.zh+' · '+(e.kind==='dialogue'?'迷你对话':'辨别动词'),e.g.de+' · '+(e.kind==='dialogue'?'Dialog':'Verben unterscheiden'),'data-extra="'+esc(e.key)+'"')).join('')+'</div>':'')+'</article>';
   }
-  function card(v){
-    const g=groups.find(g=>g.id===v.group);
-    const i=verbs.indexOf(v)+1;
-    return '<article class="card gv-card"><small>'+i+' / '+verbs.length+' · '+words(g.zh,g.de)+'</small>'+
-      '<h2 tabindex="-1" data-gv-focus lang="de">'+esc(v.de)+'</h2><p class="zh" lang="zh-Hans">'+esc(v.zh)+'</p>'+audio(v.de)+
-      (v.disambiguationZh?'<p class="zh gv-translation" lang="zh-Hans">'+esc(v.disambiguationZh)+'</p>':'')+
-      (v.frame?'<h3>'+words('常用搭配','Satzbaustein')+'</h3>'+pair(v.frame.de,v.frame.zh):'')+
-      '<h3>'+words('常用形式','Wichtige Formen')+'</h3><p lang="de">ich '+esc(v.forms[0])+' · du '+esc(v.forms[1])+'</p>'+
-      '<h3>'+words('例句','Beispiele')+'</h3>'+
-      v.examples.slice(0,2).map(([d,z])=>'<div class="sentence"><p lang="de">'+d.split(/(\s+)/).map(p=>{
-        const w=includeAlternates(p)[0];
-        return w?'<button type="button" class="word gv-word" data-action="word" data-spoken="'+esc(w)+'" data-word-sentence="'+esc(d)+'">'+esc(p)+'</button>':esc(p);
-      }).join('')+'</p><p class="zh gv-translation" lang="zh-Hans">'+esc(z)+'</p>'+audio(d,'sentence')+'</div>').join('')+
-      '<div class="word-help" data-word-help role="status" hidden></div>'+
-      '</article><div class="gv-actions">'+action('task','现在练习这个动词','Dieses Verb üben','',true)+
-      action('skip','稍后学习','Überspringen')+(manual?action('backList','返回动词列表','Zur Liste'):'')+'</div>';
-  }
-  function task(v,c,fb){
-    const reviewing=c.kind.startsWith('review'), t=v.task, done=fb&&c.kind.toLowerCase().includes('feedback');
-    const reviewText=reviewing?['复习','Wiederholen']:['练习','Üben'];
-    let feedback='';
-    if(done){
-      const f=explain(t,fb.which,v);
-      feedback='<div class="feedback" role="status"><strong>'+words(fb.ok?'正确':'还不正确',fb.ok?'Richtig':'Noch nicht richtig')+'</strong>'+
-        '<p lang="zh-Hans">'+esc(f.zh)+'</p><p lang="de">'+esc(f.de)+'</p></div>';
-      if(fb.ok||fb.show)feedback+='<div class="tip">'+pair(solution(t),t.solution?.zh)+audio(solution(t),'sentence')+'</div>';
-      else feedback+=action('reveal','查看正确句子','Lösungssatz zeigen');
-    }
-    return '<article class="card">'+title(...reviewText)+'<p class="verb" lang="de">'+esc(v.de)+'</p>'+
-      note('请选择合适的动词形式。','Wähle die passende Verbform.')+
-      '<p class="gv-task" lang="de">'+esc(t.de)+'</p>'+
-      (!done?'<details><summary>'+words('查看中文提示','Chinesische Hilfe anzeigen')+'</summary><p lang="zh-Hans">'+esc(t.zh)+'</p></details>':'')+
-      t.options.map((x,i)=>'<button type="button" class="option'+(done&&fb.which===i?' '+(fb.ok?'correct':'wrong'):'')+'" data-action="answer" data-choice="'+i+'" '+(done?'disabled':'')+' lang="de">'+esc(x)+'</button>').join('')+feedback+'</article><div class="gv-actions">'+
-      (done?(fb.ok?'':action('retry','再试一次','Noch einmal versuchen'))+action('next',manual?'返回列表':'继续',manual?'Zur Liste':'Weiter','',true):action('skip','跳过','Überspringen'))+
-      (manual?action('backList','返回动词列表','Zur Liste'):'')+'</div>';
-  }
   function extra(c,fb){
     const e=availableExtras(s,groups,!!manual).find(x=>x.key===c.extra);
     if(!e&&manual){manual=null;return practice();}
@@ -219,18 +244,21 @@ export async function boot(legacy){
   function screen(){
     const {cursor:c,feedback}=current(),v=byId.get(c.id);
     if(c.kind==='complete')return '<article class="card">'+title('本轮已完成','Lernrunde beendet')+note('可通过专项练习或动词列表继续。','Weiter über „Gezielt üben“ oder die Verbliste.')+action('home','返回首页','Zur Startseite','',true)+'</article>';
-    if(c.kind==='card')return card(v);
-    if(['task','feedback','review','reviewFeedback'].includes(c.kind))return task(v,c,feedback);
+    if(c.kind==='card')return cardMarkup(v,exercises.get(v.id),groups.find(g=>g.id===v.group),verbs.indexOf(v)+1,verbs.length,ui,!!manual,includeAlternates);
+    if(roundModes.has(c.kind)){
+      const r=roundFor(current(),c);
+      return roundMarkup(v,prompt(r,v,exercises.get(v.id)),r,ui,!!manual);
+    }
     return extra(c,feedback);
   }
   function render(focus){
-    nav();
+    tips.close();nav();
     mount.classList.toggle('gv-content',view!=='legacy');
     if(view==='legacy'){legacy.open(exerciseView);if(focus){mount.querySelector('h2')?.setAttribute('tabindex','-1');mount.querySelector('h2')?.focus();scrollToTop();}return;}
     mount.innerHTML=view==='home'?home():view==='overview'?overview():view==='practice'?practice():screen();
     if(view==='overview'){
       for(const [id,k,type] of [['gv-query','query','input'],['gv-group','group','change'],['gv-progress','progress','change']]){
-        mount.querySelector('#'+id).addEventListener(type,e=>{query[k]=e.target.value;overviewRows();});
+        mount.querySelector('#'+id).addEventListener(type,e=>{query[k]=e.target.value;overviewRows();rh.replace(snapshot());});
       }
       overviewRows();
     }
@@ -240,6 +268,6 @@ export async function boot(legacy){
   }
   window.A1Flow={isActive:()=>view!=='legacy',onZh:()=>translations(mount,legacy.zh()),reset,learned:id=>status(s,id)==='learned',
     audioInventory:()=>spokenTexts(verbs,groups,true)};
-  render(false);
+  render(false);rh.init(snapshot());
 }
 if(window.A1Legacy)boot(window.A1Legacy).catch(e=>console.error('Lernpfad nicht geladen:',e));
