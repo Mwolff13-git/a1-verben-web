@@ -19,6 +19,9 @@
 - Ein Tipp öffnet genau die ausgewählte Karte, danach folgt die passende Aufgabe. Zurück kehrt zur Liste mit derselben Suche und Filterposition zurück. Die freie Auswahl überschreibt nicht den Wiederaufnahmepunkt des geführten Lernpfads und gilt nicht automatisch als gelernt.
 - Abnahme: „付款“ und „bezahlst“ finden dieselbe Karte; Themenfilter und Zurück erhalten ihre Position. Auf dem iPhone mit großem Text sind Suche, Status und Treffer lesbar und per VoiceOver bedienbar.
 
+- **Vorhören direkt in der Liste:** Eigenes Lautsprecher-Symbol mit verständlicher DE/ZH-Beschriftung; ein Tipp spielt nur die deutsche Grundform aus der vorhandenen Google-Aufnahme. Ein Tipp auf den Namen öffnet die Lernkarte. Kein Autoplay, kein Fortschrittswechsel. Große separate Touchflächen und eindeutige VoiceOver-Namen.
+- **Ähnliche Treffer auf Chinesisch unterscheiden:** Neben der Kurzdeutung einen knappen Kontext-Hinweis pro Verb anzeigen, z. B. bei der Suche nach „去“: *gehen* „步行（去某地）“ und *fahren* „乘车（去某地）“. Die Hinweise erläutern den Unterschied im Beispiel, nicht alle möglichen Bedeutungen. Keine Merkliste in diesem Ausbau.
+
 ## Ausbau in kleinen Gruppen
 
 | Stufe | Gruppe | Neue Verben |
