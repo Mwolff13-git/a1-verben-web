@@ -109,6 +109,7 @@ window.A1Legacy={
    verbs.push([v.de,v.zh,v.forms,v.examples]);
    gapItems.push({vi,sentence:t.de,target:t.options[t.correct],full,zh:t.solution?.zh||t.zh});
  }},
+ grammarQuestions:()=>grammarQuestions.map(q=>({...q,choices:[...q.choices]})),
  mastered:()=>({...saved}),
  zh:()=>$('#showZh').checked,
  header:(n,total)=>{$('#counter').textContent=n+' / '+total;$('#bar').style.width=(n/total*100)+'%';const p=$('#taskProgress');if(p){p.setAttribute('aria-valuemax',total);p.setAttribute('aria-valuenow',n);p.setAttribute('aria-valuetext',n+' / '+total);}},
