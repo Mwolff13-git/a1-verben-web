@@ -35,3 +35,10 @@
 .gv-word[aria-expanded=true]{outline:2px solid #67dfbd;outline-offset:1px}
 .gv-word-tip{position:absolute;z-index:5;top:calc(100% + .15rem);left:0;transform:translateX(var(--gv-tip-shift,0px));width:max-content;max-width:min(16rem,80vw);white-space:normal;overflow-wrap:anywhere;background:#182b45;color:#f4fbff;border:1px solid #67dfbd;border-radius:.45rem;padding:.42rem .56rem;box-shadow:0 3px 11px #0006}
 .gv-round-progress{color:#b9d6ef;font-variant-numeric:tabular-nums}
+
+/* V17 grammar labels also retain a text distinction, not only color. */
+.gv-grammar-line{display:flex;flex-wrap:wrap;gap:.35rem;margin-block:.35rem}
+.gv-grammar{display:inline-flex;flex-wrap:wrap;gap:.33em;border:1px solid #8195b1;border-radius:.45rem;padding:.1em .4em;font-size:.88em;color:inherit}
+.gv-grammar-regular{border-color:#72cebd}.gv-grammar-irregular{border-color:#efb987}
+.gv-expressions{margin-block:1rem}.gv-expressions dt{font-weight:700}.gv-expressions dd{margin:0 0 .65rem}.gv-expressions dd p{margin:.15rem 0}
+.gv-result .gv-name{min-width:0;overflow-wrap:anywhere}
