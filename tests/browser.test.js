@@ -4,133 +4,147 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import http from 'node:http';
 import {createRequire} from 'node:module';
-const Require=createRequire(import.meta.url);
-const {chromium}=Require(process.env.PLAYWRIGHT_MODULE||'/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
-const cwd=process.cwd(), root='/a1-verben-web/';
-const audioPath='audio/12345678901234567890abcd.mp3';
-const audio404=[];
+const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
+const dir=process.cwd(),root='/a1-verben-web/';
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.mp3':'audio/mpeg'};
 const server=http.createServer(async (req,res)=>{
- const url=new URL(req.url,'http://localhost');
- let relative=url.pathname.startsWith(root)?decodeURIComponent(url.pathname.slice(root.length)):null;
- if(relative===null||relative.split('/').includes('..')){res.writeHead(404).end();return}
- if(!relative)relative='index.html';
- if(relative===audioPath){audio404.push(req.url);res.writeHead(404).end();return;}
- try{const b=await fs.readFile(path.join(cwd,relative));res.writeHead(200,{'Content-Type':(mime[path.extname(relative)]||'text/plain')+'; charset=utf-8'}).end(b);}
- catch{res.writeHead(404).end();}
+ try {
+  const url=new URL(req.url,'http://127.0.0.1');
+  if(url.pathname==='/prior'){res.writeHead(200,{'Content-Type':'text/html'}).end('<h1>Prior neutral page</h1>');return;}
+  const name=decodeURIComponent(url.pathname);
+  if(!name.startsWith(root))throw Error('route');
+  const p=path.resolve(dir,name.slice(root.length)||'index.html');
+  if(!p.startsWith(dir+path.sep))throw Error('path');
+  const b=await fs.readFile(p);res.writeHead(200,{'Content-Type':mime[path.extname(p)]||'application/octet-stream','Content-Length':b.length}).end(b);
+ }catch{res.writeHead(404).end();}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
-const origin='http://127.0.0.1:'+server.address().port+root;
-const fail=[];
-const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']});
-const main=(p,selector)=>p.locator('#content '+selector);
-const click=(p,kind)=>main(p,'[data-action="'+kind+'"]').first().click();
-const thought=p=>main(p,'h2').first().innerText();
-const goHome=async p=>{await p.goto(origin);await main(p,'[data-action=resume]').waitFor({timeout:8000});};
-async function open(width,initial=null,args={}){
+const local='http://127.0.0.1:'+server.address().port, browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM||undefined});
+const P=(p,k)=>p.locator('#content '+k);
+const go=(p,k)=>P(p,'[data-action='+k+']').first().click();
+let errors=[],external=[];
+const data=JSON.parse(await fs.readFile('data/v16-practice.json','utf8'));
+async function open(width,setup=null){
  const c=await browser.newContext({viewport:{width,height:850},hasTouch:true,isMobile:true});
  const p=await c.newPage();
- p.on('pageerror',e=>fail.push(e.message));
- if(initial) await p.addInitScript(x=>{if(!localStorage.getItem(x.key))localStorage.setItem(x.key,JSON.stringify(x.value));},initial);
- await p.route('**/audio-manifest.js',r=>r.fulfill({contentType:'text/javascript',body:args.missingFile?'window.A1_VERBEN_GOOGLE_AUDIO={"bezahlen":"'+audioPath+'"};':'window.A1_VERBEN_GOOGLE_AUDIO={};'}));
- await goHome(p);return {p,c};
+ p.on('pageerror',e=>errors.push(e.message));
+ p.on('request',r=>{if(!r.url().startsWith(local)&&!r.url().startsWith('blob:'))external.push(r.url());});
+ if(setup)await p.addInitScript(d=>{if(!localStorage.getItem(d.key))localStorage.setItem(d.key,JSON.stringify(d.value));},setup);
+ await p.addInitScript(()=>{
+  window.myPlayed=[];window.myTts=0;
+  const Native=window.Audio;
+  if(window.speechSynthesis)window.speechSynthesis.speak=()=>{window.myTts++;throw Error('unexpected device speech');};
+  window.Audio=new Proxy(Native,{construct(target,args){
+   const a=Reflect.construct(target,args),v={url:a.src};window.myPlayed.push(v);
+   for(const key of ['playing','ended','error'])a.addEventListener(key,()=>{v[key]=true;v.time=a.currentTime;v.duration=a.duration;});
+   return a;
+  }});
+ });
+ await p.goto(local+'/prior');await p.goto(local+root);await P(p,'[data-action=resume]').waitFor();
+ return {p,c};
 }
-try {
-await test('320px: Chinese heading, old progress, search, standalone audio and return position',async()=>{
- const {p,c}=await open(320,{key:'a1-verben-v2',value:{sein:true}});
- assert.equal(await p.locator('#counter').innerText(),'1 / 40');
- await click(p,'overview');
- await main(p,'#gv-query').fill('付款');
- assert.equal(await main(p,'button[data-verb=bezahlen]').count(),1);
- await main(p,'#gv-query').fill('bezahlst');
- assert.equal(await main(p,'button[data-verb=bezahlen]').count(),1);
- await main(p,'#gv-query').fill('去');
- assert.match(await main(p,'button[data-verb=gehen]').innerText(),/步行/);
- assert.match(await main(p,'button[data-verb=fahren]').innerText(),/乘车/);
- await main(p,'#gv-query').fill('oeffnen');
- assert.equal(await main(p,'button[data-verb="öffnen"]').count(),1);
- await main(p,'#gv-query').fill('bezahlst');
- const speaker=main(p,'.gv-result [data-action=audio]');
- const size=await speaker.boundingBox();assert(size.width>=44&&size.height>=44);
- await speaker.click();
- assert.match(await p.locator('#mediaStatus').innerText(),/尚不可用/);
- await main(p,'[data-verb=bezahlen]').click();
- assert.equal(await thought(p),'bezahlen');
- await click(p,'task');
- assert.equal(await main(p,'.gv-task').innerText(),'Du ___ den Kaffee.');
- assert.equal(await main(p,'[data-action=audio]').count(),0);
- await main(p,'[data-action=answer]').filter({hasText:/^bezahlt$/}).click();
- assert.match(await main(p,'.feedback').innerText(),/er\/sie\/es/);
- assert.equal(await main(p,'[data-action=audio]').count(),0);
- await click(p,'reveal');
- assert.match(await main(p,'.tip').innerText(),/bezahlst/);
- await click(p,'retry');await main(p,'[data-action=answer]').filter({hasText:/^bezahlen$/}).click();
- assert.match(await main(p,'.feedback').innerText(),/原形/);
- await click(p,'backList');
- assert.equal(await main(p,'#gv-query').inputValue(),'bezahlst');
- assert.equal(await main(p,'[data-verb=bezahlen]').count(),1);
- await p.evaluate(()=>document.documentElement.style.fontSize='200%');
- assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
- await c.close();
-});
-await test('390px: card/task checkpoint, wrong+retry, skip is not mastered, bounded recall after three',async()=>{
- const {p,c}=await open(390);
- await click(p,'resume');assert.equal(await thought(p),'sein');
- await click(p,'task');
- await goHome(p);await click(p,'resume');
- assert.match(await thought(p),/练习/);
- assert.match(await main(p,'.gv-task').innerText(),/Du ___ heute früh hier/);
- await click(p,'skip');
- assert.equal(await thought(p),'haben');
- await click(p,'task');await main(p,'[data-action=answer]').filter({hasText:/^haben$/}).click();await click(p,'next');
- assert.equal(await thought(p),'heißen');
- await click(p,'task');await main(p,'[data-action=answer]').filter({hasText:/^heißt$/}).click();await click(p,'next');
- assert.match(await thought(p),/复习/);
- const x=await p.evaluate(()=>JSON.parse(localStorage.getItem('a1-verben-guided-v15')));
- assert.equal(x.cursor.id,'sein');assert.notEqual(x.status.sein.passed,true);
- await click(p,'skip');assert.equal(await thought(p),'kommen');
- await p.reload();await main(p,'[data-action=resume]').waitFor();await click(p,'resume');assert.equal(await thought(p),'kommen');
- await c.close();
-});
-await test('390px: pilot four matched tasks, contrast, deferred dialogue/menu, generic audio and no transcript at first',async()=>{
- const {p,c}=await open(390,{key:'a1-verben-guided-v15',value:{urlVersion:1,cursor:{kind:'card',id:'bestellen'}}});
- await click(p,'resume');
- for(const [v,a] of [['bestellen','bestellst'],['bezahlen','bezahlst'],['kosten','kostet'],['suchen','suchen']]){
-   assert.equal(await thought(p),v);await click(p,'task');
-   const b=main(p,'[data-action=answer]').filter({hasText:new RegExp('^'+a+'$')});
-   if(!await b.count())await main(p,'[data-action=answer]').first().click();else await b.click();
-   await click(p,'next');
- }
- assert.match(await thought(p),/辨别/);
- await main(p,'[data-action=extraAnswer]').filter({hasText:/^bezahlen$/}).click();await click(p,'finishExtra');
- assert.match(await thought(p),/迷你对话/);
- const first=main(p,'[data-action=audio]').first();
- assert.match(await first.getAttribute('aria-label'),/^播放第 1 句/);
- assert.doesNotMatch(await first.getAttribute('aria-label'),/Guten Tag/);
- assert.equal(await main(p,'details').evaluate(x=>x.open),false);
- await click(p,'finishExtra');
- assert.equal(await thought(p),'fragen');
- await p.locator('.gv-nav [data-action=practice]').click();
- const retry=main(p,'[data-action=retryExtra]').first();assert.equal(await retry.count(),1);await retry.click();
- await main(p,'[data-action=extraAnswer]').filter({hasText:/Sechs Euro/}).click();
- assert.match(await main(p,'.feedback').innerText(),/正确/);
- await click(p,'finishExtra');assert.equal(await main(p,'[data-action=retryExtra]').count(),0);
- await c.close();
-});
-await test('No unsafe audio fallback; wrong independent test response is not revealed until end',async()=>{
- const {p,c}=await open(390,{key:'a1-verben-v2',value:{sein:true}},{missingFile:true});
- await click(p,'overview');await main(p,'#gv-query').fill('bezahlst');await click(p,'audio');
- await p.waitForFunction(()=>document.querySelector('#mediaStatus').textContent.includes('无法播放'));
- assert(audio404.includes(root+audioPath));
- await p.locator('.gv-nav [data-action=practice]').click();
- await main(p,'[data-mode=test]').click();
- const firstHead=await main(p,'small').first().innerText();assert.match(firstHead,/1 \/ 1/);
- const opts=main(p,'.option');assert((await opts.count())>=2);await opts.first().click();
- assert.match(await p.locator('#feedback').innerText(),/答案已记录/);
- assert.equal(await main(p,'.correct,.wrong,[data-spoken]').count(),0);
- await p.locator('#advance').click();
- assert.match(await thought(p),/完成/);
- await c.close();
-});
-assert.deepEqual(fail,[]);
-}finally{await browser.close();await new Promise(r=>server.close(r));}
+const nav=(p,k)=>p.locator('.gv-nav [data-action='+k+']');
+const current=async(p,k)=>assert.equal(await nav(p,k).getAttribute('aria-current'),'page');
+const byWord=(p,id)=>p.locator('button[data-verb]').filter({has:p.locator('strong', {hasText: new RegExp('^'+id+'$')})});
+async function choose(p,id){
+ await P(p,'#gv-query').fill(id);
+ const b=P(p,'button[data-verb]').filter({has:p.getByText(id,{exact:true})});
+ assert.equal(await b.count(),1);
+ await b.click();
+}
+async function assertEnded(p,leaf){
+ await p.waitForFunction(leaf=>window.myPlayed.some(v=>v.url.endsWith(leaf)&&v.ended&&v.duration>0&&v.time>=v.duration-0.1),leaf,{timeout:10000});
+}
+try{
+ await test('mobile V16: direct title audio, six rows, inline tip position and no overflow',async()=>{
+  const {p,c}=await open(320);
+  try{
+   await nav(p,'overview').click();await P(p,'#gv-query').fill('bezahlst');
+   await P(p,'button[data-verb=bezahlen]').click();await current(p,'overview');
+   assert.equal(await P(p,'.gv-conjugation tbody tr').count(),6);
+   assert.equal(await P(p,'.gv-card > .gv-audio').count(),0);
+   await P(p,'.gv-verb-head').tap();
+   if(process.env.V16_REAL_AUDIO==='1')await assertEnded(p,'eca358bc9099fd0600ad281f.mp3');
+   else await p.waitForFunction(()=>window.myPlayed.length>0);
+   await go(p,'backList');await P(p,'#gv-query').waitFor();
+   await choose(p,'aufstehen');
+   const one=P(p,'.gv-word').first();await one.tap();
+   const help=P(p,'.gv-word-tip');assert.equal(await help.count(),1);
+   assert.equal(await one.getAttribute('aria-expanded'),'true');
+   const a=await one.boundingBox(),b=await help.boundingBox();assert(a&&b&&b.y>=a.y+a.height-1&&b.y<a.y+a.height+26);
+   assert(b.x>=0&&b.x+b.width<=321);
+   await p.keyboard.press('Escape');assert.equal(await help.count(),0);
+   await p.evaluate(()=>document.documentElement.style.fontSize='200%');
+   await P(p,'.gv-word').first().tap();
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   assert.equal(await p.evaluate(()=>window.myTts),0);
+  }finally{await c.close();}
+ });
+ await test('320px: filtered free navigation, focus restoration, real back/forward and no history trap',async()=>{
+  const {p,c}=await open(320,{key:'a1-verben-v2',value:{sein:true}});
+  try{
+   assert.equal(await p.locator('#counter').innerText(),'1 / 40');
+   await nav(p,'overview').click();await P(p,'#gv-query').fill('bezahlst');
+   await P(p,'button[data-verb=bezahlen]').click();await current(p,'overview');
+   await go(p,'task');await P(p,'.gv-round-progress').waitFor();
+   await p.evaluate(()=>history.back());await P(p,'.gv-verb-head').waitFor();await current(p,'overview');
+   await p.evaluate(()=>history.back());await P(p,'#gv-query').waitFor();
+   assert.equal(await P(p,'#gv-query').inputValue(),'bezahlst');
+   await p.waitForFunction(()=>document.activeElement?.dataset.verb==='bezahlen');
+   await p.evaluate(()=>history.forward());await P(p,'.gv-verb-head').waitFor();
+   await p.evaluate(()=>history.forward());await P(p,'.gv-round-progress').waitFor();
+   await go(p,'backList');await P(p,'#gv-query').waitFor();await p.waitForFunction(()=>document.activeElement?.dataset.verb==='bezahlen');
+   assert.equal(await P(p,'#gv-query').inputValue(),'bezahlst');
+   await p.evaluate(()=>history.back());await P(p,'[data-action=resume]').waitFor();
+   await p.evaluate(()=>history.back());await p.waitForURL(local+'/prior');
+  }finally{await c.close();}
+ });
+ await test('390px guided six gaps, saved mid-round, fresh repeat and then next verb',async()=>{
+  const {p,c}=await open(390);
+  const rounds=data.verbs.sein.round;
+  try{
+   await go(p,'resume');assert.equal(await P(p,'.gv-verb-head').getAttribute('data-spoken'),'sein');
+   await go(p,'task');
+   for(let i=0;i<6;i++){
+    assert.match(await P(p,'.gv-round-progress').innerText(),new RegExp((i+1)+' von 6'));
+    assert.equal(await P(p,'.gv-task').innerText(),rounds[i].de);
+    const labels=await P(p,'[data-action=roundAnswer]').allTextContents();
+    const value=i===1?labels.find(x=>x!==rounds[i].answer):rounds[i].answer;
+    await P(p,'[data-action=roundAnswer]').filter({hasText:new RegExp('^'+value+'$')}).click();
+    assert.equal(await P(p,'[data-round-feedback]').count(),1);
+    await go(p,'roundNext');
+    if(i===2){
+     await p.reload();await P(p,'[data-action=resume]').waitFor();await go(p,'resume');
+    }
+   }
+   assert.match(await P(p,'.gv-round-progress').innerText(),/1 von 1/);
+   assert.equal(await P(p,'.gv-task').innerText(),rounds[1].retry.de);
+   assert.notEqual(rounds[1].retry.de,rounds[1].de);
+   await P(p,'[data-action=roundAnswer]').filter({hasText:new RegExp('^'+rounds[1].retry.answer+'$')}).click();
+   await go(p,'roundNext');
+   assert.match(await P(p,'.card').innerText(),/5 von 6 richtig/);
+   await go(p,'roundFinish');
+   assert.equal(await P(p,'.gv-verb-head').getAttribute('data-spoken'),'haben');
+   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('a1-verben-guided-v15')).status.sein.passed),true);
+   await go(p,'skip');assert.notEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('a1-verben-guided-v15')).status.haben.passed),true);
+  }finally{await c.close();}
+ });
+ await test('all 40 verbs reachable, all six rows, and legacy targeted practice reachable',async()=>{
+  const {p,c}=await open(390);
+  try{
+   await nav(p,'overview').click();
+   const ids=await P(p,'button[data-verb]').evaluateAll(list=>list.map(x=>x.dataset.verb));assert.equal(new Set(ids).size,40);
+   for(const id of ids){
+    await choose(p,id);
+    assert.equal(await P(p,'.gv-conjugation tbody tr').count(),6,id);
+    await go(p,'backList');await P(p,'#gv-query').waitFor();
+   }
+   await nav(p,'practice').click();
+   await P(p,'[data-action=legacy][data-mode=conj]').click();
+   assert.match(await P(p,'h2').first().innerText(),/动词变位|Konjugation|Verbformen/);
+   await p.evaluate(()=>history.back());await P(p,'[data-action=legacy][data-mode=conj]').waitFor();
+  }finally{await c.close();}
+ });
+ assert.deepEqual(errors,[]);
+ assert.deepEqual(external,[]);
+}finally{await browser.close();server.close();}
