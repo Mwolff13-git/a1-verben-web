@@ -3,7 +3,7 @@ import {corpus,spokenTexts,includeAlternates} from './verb-data.js';
 import {createRouteHistory,ROUTE_HISTORY_SLOT} from './v16-history.js';
 import {practiceCorpus,firstRound,phase,prompt,sanitizeRound,answerRound,advanceRound} from './v16-round-model.js?v=19';
 import {cardMarkup} from './v16-card.js?v=17';
-import {extendGoethe,grammarMarkup} from './v17-goethe.js';
+import {extendGoethe,grammarMarkup} from './v17-goethe.js?v=19';
 import {roundMarkup} from './v16-round-view.js?v=19';
 import {appendRules,openTraining} from './grammar-training.js?v=18';
 import {wordTips} from './v16-wordtip.js?v=18';

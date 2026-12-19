@@ -74,7 +74,7 @@ export function extendGoethe(original,meta,batches){
      const exOrder=rows.some(r=>r.person===0)?[0,2]:[0,3];
      const examples=exOrder.map(i=>[rows[i].de.replace('___',rows[i].answer),rows[i].zh]);
      const v={id,de,zh:def[1],group,grammar,reflexive:refl,separable:!!tail&&!['Rad','weh','kennen'].includes(tail),newGoethe:true,forms,showForms,
-       aliases:[de.replace(/^\(sich\) /,'')],examples,spokenLemma:de.replace(/^\(sich\) /,''),
+       aliases:[de.replace(/^\(sich\) /,'')],examples,spokenLemma:de.replace(/^\(sich\) /,'sich '),
        task:{...row,options,correct:0,hintDe:lesson[0],hintZh:lesson[1]}};
      entries.set(id,{goethe:true,rounds:rows.map(r=>({first:r,retry:r,person:r.person})),
         notes:{de:lesson[0],zh:lesson[1],highlightRows:indexes.filter(i=>showForms[i]!=='—')}});
