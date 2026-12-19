@@ -65,7 +65,7 @@
       "contrast": [
         {
           "de": "Du hast schon gegessen. Die Rechnung liegt auf dem Tisch. Was möchtest du jetzt tun?",
-          "zh": "你已经吃完了，现在想结账。哪个动词合适？",
+          "zh": "你已经吃完了。账单放在桌上。你现在想做什么？",
           "options": [
             "bestellen",
             "bezahlen"
@@ -207,7 +207,7 @@
         "options": [
           {
             "de": "Am nächsten Bahnhof.",
-            "zh": "在下一站。"
+            "zh": "在下一个火车站。"
           },
           {
             "de": "Hier.",
@@ -215,7 +215,7 @@
           },
           {
             "de": "An der letzten Haltestelle.",
-            "zh": "在终点站。"
+            "zh": "在最后一站。"
           }
         ],
         "correct": 0
@@ -1586,7 +1586,7 @@
       "examples": [
         [
           "Ich verstehe die Frage.",
-          "我听懂了这个问题。"
+          "我明白这个问题。"
         ]
       ],
       "aliases": [
