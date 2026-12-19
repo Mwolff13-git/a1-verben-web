@@ -1,0 +1,2973 @@
+{
+  "version": 1,
+  "verbs": {
+    "sein": {
+      "notes": {
+        "de": "Die Formen von sein sind unregelmäßig.",
+        "zh": "sein 的变位不规则，请记住各人称的形式。",
+        "highlights": [
+          "bin",
+          "bist",
+          "ist",
+          "sind",
+          "seid"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ heute zu Hause.",
+          "zh": "我今天在家。",
+          "answer": "bin",
+          "retry": {
+            "de": "Ich ___ morgen im Deutschkurs.",
+            "zh": "我明天在德语课上。",
+            "answer": "bin"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ heute zu Hause.",
+          "zh": "你今天在家。",
+          "answer": "bist",
+          "retry": {
+            "de": "Du ___ morgen im Deutschkurs.",
+            "zh": "你明天在德语课上。",
+            "answer": "bist"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ heute zu Hause.",
+          "zh": "林女士今天在家。",
+          "answer": "ist",
+          "retry": {
+            "de": "Mein Bruder ___ morgen im Deutschkurs.",
+            "zh": "我哥哥明天在德语课上。",
+            "answer": "ist"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ heute zu Hause.",
+          "zh": "我们今天在家。",
+          "answer": "sind",
+          "retry": {
+            "de": "Wir ___ morgen im Deutschkurs.",
+            "zh": "我们明天在德语课上。",
+            "answer": "sind"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ heute zu Hause.",
+          "zh": "你们今天在家。",
+          "answer": "seid",
+          "retry": {
+            "de": "Ihr ___ morgen im Deutschkurs.",
+            "zh": "你们明天在德语课上。",
+            "answer": "seid"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ heute zu Hause.",
+          "zh": "我的父母今天在家。",
+          "answer": "sind",
+          "retry": {
+            "de": "Sie ___ morgen im Deutschkurs.",
+            "zh": "您明天在德语课上。",
+            "answer": "sind"
+          }
+        }
+      ]
+    },
+    "haben": {
+      "notes": {
+        "de": "Bei du und er/sie/es fällt das b weg.",
+        "zh": "du 和 er/sie/es 的形式不保留 b。",
+        "highlights": [
+          "hast",
+          "hat"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ heute Zeit.",
+          "zh": "我今天有时间。",
+          "answer": "habe",
+          "retry": {
+            "de": "Ich ___ einen Termin in der Stadt.",
+            "zh": "我在城里有个预约。",
+            "answer": "habe"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ heute Zeit.",
+          "zh": "你今天有时间。",
+          "answer": "hast",
+          "retry": {
+            "de": "Du ___ einen Termin in der Stadt.",
+            "zh": "你在城里有个预约。",
+            "answer": "hast"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ heute Zeit.",
+          "zh": "林女士今天有时间。",
+          "answer": "hat",
+          "retry": {
+            "de": "Mein Bruder ___ einen Termin in der Stadt.",
+            "zh": "我哥哥在城里有个预约。",
+            "answer": "hat"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ heute Zeit.",
+          "zh": "我们今天有时间。",
+          "answer": "haben",
+          "retry": {
+            "de": "Wir ___ einen Termin in der Stadt.",
+            "zh": "我们在城里有个预约。",
+            "answer": "haben"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ heute Zeit.",
+          "zh": "你们今天有时间。",
+          "answer": "habt",
+          "retry": {
+            "de": "Ihr ___ einen Termin in der Stadt.",
+            "zh": "你们在城里有个预约。",
+            "answer": "habt"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ heute Zeit.",
+          "zh": "我的父母今天有时间。",
+          "answer": "haben",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ einen Termin in der Stadt.",
+            "zh": "学员们在城里有个预约。",
+            "answer": "haben"
+          }
+        }
+      ]
+    },
+    "heißen": {
+      "notes": {
+        "de": "Du und er/sie/es haben hier dieselbe Form: heißt.",
+        "zh": "du 和 er/sie/es 都用 heißt。",
+        "highlights": [
+          "heißt"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ mit Nachnamen Lin.",
+          "zh": "我姓林。",
+          "answer": "heiße",
+          "retry": {
+            "de": "Ich ___ mit Nachnamen Wang.",
+            "zh": "我姓王。",
+            "answer": "heiße"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ mit Nachnamen Lin.",
+          "zh": "你姓林。",
+          "answer": "heißt",
+          "retry": {
+            "de": "Du ___ mit Nachnamen Wang.",
+            "zh": "你姓王。",
+            "answer": "heißt"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ mit Nachnamen Lin.",
+          "zh": "林女士姓林。",
+          "answer": "heißt",
+          "retry": {
+            "de": "Mein Bruder ___ mit Nachnamen Wang.",
+            "zh": "我哥哥姓王。",
+            "answer": "heißt"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ mit Nachnamen Lin.",
+          "zh": "我们姓林。",
+          "answer": "heißen",
+          "retry": {
+            "de": "Wir ___ mit Nachnamen Wang.",
+            "zh": "我们姓王。",
+            "answer": "heißen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ mit Nachnamen Lin.",
+          "zh": "你们姓林。",
+          "answer": "heißt",
+          "retry": {
+            "de": "Ihr ___ mit Nachnamen Wang.",
+            "zh": "你们姓王。",
+            "answer": "heißt"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Die Geschwister ___ mit Nachnamen Lin.",
+          "zh": "两兄弟姐妹姓林。",
+          "answer": "heißen",
+          "retry": {
+            "de": "Sie ___ mit Nachnamen Wang.",
+            "zh": "您姓王。",
+            "answer": "heißen"
+          }
+        }
+      ]
+    },
+    "kommen": {
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ morgen nach Berlin.",
+          "zh": "我明天来柏林。",
+          "answer": "komme",
+          "retry": {
+            "de": "Ich ___ um acht Uhr zur Schule.",
+            "zh": "我八点来学校。",
+            "answer": "komme"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ morgen nach Berlin.",
+          "zh": "你明天来柏林。",
+          "answer": "kommst",
+          "retry": {
+            "de": "Du ___ um acht Uhr zur Schule.",
+            "zh": "你八点来学校。",
+            "answer": "kommst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ morgen nach Berlin.",
+          "zh": "林女士明天来柏林。",
+          "answer": "kommt",
+          "retry": {
+            "de": "Mein Bruder ___ um acht Uhr zur Schule.",
+            "zh": "我哥哥八点来学校。",
+            "answer": "kommt"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ morgen nach Berlin.",
+          "zh": "我们明天来柏林。",
+          "answer": "kommen",
+          "retry": {
+            "de": "Wir ___ um acht Uhr zur Schule.",
+            "zh": "我们八点来学校。",
+            "answer": "kommen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ morgen nach Berlin.",
+          "zh": "你们明天来柏林。",
+          "answer": "kommt",
+          "retry": {
+            "de": "Ihr ___ um acht Uhr zur Schule.",
+            "zh": "你们八点来学校。",
+            "answer": "kommt"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ morgen nach Berlin.",
+          "zh": "我的父母明天来柏林。",
+          "answer": "kommen",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ um acht Uhr zur Schule.",
+            "zh": "学员们八点来学校。",
+            "answer": "kommen"
+          }
+        }
+      ]
+    },
+    "wohnen": {
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ in einer kleinen Wohnung.",
+          "zh": "我住在一套小公寓里。",
+          "answer": "wohne",
+          "retry": {
+            "de": "Ich ___ in der Nähe vom Bahnhof.",
+            "zh": "我住在火车站附近。",
+            "answer": "wohne"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ in einer kleinen Wohnung.",
+          "zh": "你住在一套小公寓里。",
+          "answer": "wohnst",
+          "retry": {
+            "de": "Du ___ in der Nähe vom Bahnhof.",
+            "zh": "你住在火车站附近。",
+            "answer": "wohnst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ in einer kleinen Wohnung.",
+          "zh": "林女士住在一套小公寓里。",
+          "answer": "wohnt",
+          "retry": {
+            "de": "Mein Bruder ___ in der Nähe vom Bahnhof.",
+            "zh": "我哥哥住在火车站附近。",
+            "answer": "wohnt"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ in einer kleinen Wohnung.",
+          "zh": "我们住在一套小公寓里。",
+          "answer": "wohnen",
+          "retry": {
+            "de": "Wir ___ in der Nähe vom Bahnhof.",
+            "zh": "我们住在火车站附近。",
+            "answer": "wohnen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ in einer kleinen Wohnung.",
+          "zh": "你们住在一套小公寓里。",
+          "answer": "wohnt",
+          "retry": {
+            "de": "Ihr ___ in der Nähe vom Bahnhof.",
+            "zh": "你们住在火车站附近。",
+            "answer": "wohnt"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ in einer kleinen Wohnung.",
+          "zh": "我的父母住在一套小公寓里。",
+          "answer": "wohnen",
+          "retry": {
+            "de": "Sie ___ in der Nähe vom Bahnhof.",
+            "zh": "您住在火车站附近。",
+            "answer": "wohnen"
+          }
+        }
+      ]
+    },
+    "lernen": {
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ jeden Tag Deutsch.",
+          "zh": "我每天学德语。",
+          "answer": "lerne",
+          "retry": {
+            "de": "Ich ___ heute neue Wörter.",
+            "zh": "我今天学新单词。",
+            "answer": "lerne"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ jeden Tag Deutsch.",
+          "zh": "你每天学德语。",
+          "answer": "lernst",
+          "retry": {
+            "de": "Du ___ heute neue Wörter.",
+            "zh": "你今天学新单词。",
+            "answer": "lernst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ jeden Tag Deutsch.",
+          "zh": "林女士每天学德语。",
+          "answer": "lernt",
+          "retry": {
+            "de": "Mein Bruder ___ heute neue Wörter.",
+            "zh": "我哥哥今天学新单词。",
+            "answer": "lernt"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ jeden Tag Deutsch.",
+          "zh": "我们每天学德语。",
+          "answer": "lernen",
+          "retry": {
+            "de": "Wir ___ heute neue Wörter.",
+            "zh": "我们今天学新单词。",
+            "answer": "lernen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ jeden Tag Deutsch.",
+          "zh": "你们每天学德语。",
+          "answer": "lernt",
+          "retry": {
+            "de": "Ihr ___ heute neue Wörter.",
+            "zh": "你们今天学新单词。",
+            "answer": "lernt"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ jeden Tag Deutsch.",
+          "zh": "我的父母每天学德语。",
+          "answer": "lernen",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ heute neue Wörter.",
+            "zh": "学员们今天学新单词。",
+            "answer": "lernen"
+          }
+        }
+      ]
+    },
+    "sprechen": {
+      "notes": {
+        "de": "Bei du und er/sie/es wird e zu i.",
+        "zh": "du 和 er/sie/es 的词干 e 变成 i。",
+        "highlights": [
+          "sprich"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ ein bisschen Deutsch.",
+          "zh": "我会说一点德语。",
+          "answer": "spreche",
+          "retry": {
+            "de": "Ich ___ am Telefon mit der Lehrerin.",
+            "zh": "我在电话里和老师交谈。",
+            "answer": "spreche"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ ein bisschen Deutsch.",
+          "zh": "你会说一点德语。",
+          "answer": "sprichst",
+          "retry": {
+            "de": "Du ___ am Telefon mit der Lehrerin.",
+            "zh": "你在电话里和老师交谈。",
+            "answer": "sprichst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ ein bisschen Deutsch.",
+          "zh": "林女士会说一点德语。",
+          "answer": "spricht",
+          "retry": {
+            "de": "Mein Bruder ___ am Telefon mit der Lehrerin.",
+            "zh": "我哥哥在电话里和老师交谈。",
+            "answer": "spricht"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ ein bisschen Deutsch.",
+          "zh": "我们会说一点德语。",
+          "answer": "sprechen",
+          "retry": {
+            "de": "Wir ___ am Telefon mit der Lehrerin.",
+            "zh": "我们在电话里和老师交谈。",
+            "answer": "sprechen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ ein bisschen Deutsch.",
+          "zh": "你们会说一点德语。",
+          "answer": "sprecht",
+          "retry": {
+            "de": "Ihr ___ am Telefon mit der Lehrerin.",
+            "zh": "你们在电话里和老师交谈。",
+            "answer": "sprecht"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ ein bisschen Deutsch.",
+          "zh": "我的父母会说一点德语。",
+          "answer": "sprechen",
+          "retry": {
+            "de": "Sie ___ am Telefon mit der Lehrerin.",
+            "zh": "您在电话里和老师交谈。",
+            "answer": "sprechen"
+          }
+        }
+      ]
+    },
+    "machen": {
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ jetzt eine Pause.",
+          "zh": "我现在休息一下。",
+          "answer": "mache",
+          "retry": {
+            "de": "Ich ___ am Abend die Hausaufgaben.",
+            "zh": "我晚上做作业。",
+            "answer": "mache"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ jetzt eine Pause.",
+          "zh": "你现在休息一下。",
+          "answer": "machst",
+          "retry": {
+            "de": "Du ___ am Abend die Hausaufgaben.",
+            "zh": "你晚上做作业。",
+            "answer": "machst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ jetzt eine Pause.",
+          "zh": "林女士现在休息一下。",
+          "answer": "macht",
+          "retry": {
+            "de": "Mein Bruder ___ am Abend die Hausaufgaben.",
+            "zh": "我哥哥晚上做作业。",
+            "answer": "macht"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ jetzt eine Pause.",
+          "zh": "我们现在休息一下。",
+          "answer": "machen",
+          "retry": {
+            "de": "Wir ___ am Abend die Hausaufgaben.",
+            "zh": "我们晚上做作业。",
+            "answer": "machen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ jetzt eine Pause.",
+          "zh": "你们现在休息一下。",
+          "answer": "macht",
+          "retry": {
+            "de": "Ihr ___ am Abend die Hausaufgaben.",
+            "zh": "你们晚上做作业。",
+            "answer": "macht"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ jetzt eine Pause.",
+          "zh": "我的父母现在休息一下。",
+          "answer": "machen",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ am Abend die Hausaufgaben.",
+            "zh": "学员们晚上做作业。",
+            "answer": "machen"
+          }
+        }
+      ]
+    },
+    "gehen": {
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ heute zum Markt.",
+          "zh": "我今天去市场。",
+          "answer": "gehe",
+          "retry": {
+            "de": "Ich ___ zu Fuß nach Hause.",
+            "zh": "我步行回家。",
+            "answer": "gehe"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ heute zum Markt.",
+          "zh": "你今天去市场。",
+          "answer": "gehst",
+          "retry": {
+            "de": "Du ___ zu Fuß nach Hause.",
+            "zh": "你步行回家。",
+            "answer": "gehst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ heute zum Markt.",
+          "zh": "林女士今天去市场。",
+          "answer": "geht",
+          "retry": {
+            "de": "Mein Bruder ___ zu Fuß nach Hause.",
+            "zh": "我哥哥步行回家。",
+            "answer": "geht"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ heute zum Markt.",
+          "zh": "我们今天去市场。",
+          "answer": "gehen",
+          "retry": {
+            "de": "Wir ___ zu Fuß nach Hause.",
+            "zh": "我们步行回家。",
+            "answer": "gehen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ heute zum Markt.",
+          "zh": "你们今天去市场。",
+          "answer": "geht",
+          "retry": {
+            "de": "Ihr ___ zu Fuß nach Hause.",
+            "zh": "你们步行回家。",
+            "answer": "geht"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ heute zum Markt.",
+          "zh": "我的父母今天去市场。",
+          "answer": "gehen",
+          "retry": {
+            "de": "Sie ___ zu Fuß nach Hause.",
+            "zh": "您步行回家。",
+            "answer": "gehen"
+          }
+        }
+      ]
+    },
+    "fahren": {
+      "notes": {
+        "de": "Bei du und er/sie/es wird a zu ä.",
+        "zh": "du 和 er/sie/es 的词干 a 变成 ä。",
+        "highlights": [
+          "fähr"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ morgen mit dem Bus in die Stadt.",
+          "zh": "我明天坐公交车进城。",
+          "answer": "fahre",
+          "retry": {
+            "de": "Ich ___ heute mit dem Zug nach Bonn.",
+            "zh": "我今天坐火车去波恩。",
+            "answer": "fahre"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ morgen mit dem Bus in die Stadt.",
+          "zh": "你明天坐公交车进城。",
+          "answer": "fährst",
+          "retry": {
+            "de": "Du ___ heute mit dem Zug nach Bonn.",
+            "zh": "你今天坐火车去波恩。",
+            "answer": "fährst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ morgen mit dem Bus in die Stadt.",
+          "zh": "林女士明天坐公交车进城。",
+          "answer": "fährt",
+          "retry": {
+            "de": "Mein Bruder ___ heute mit dem Zug nach Bonn.",
+            "zh": "我哥哥今天坐火车去波恩。",
+            "answer": "fährt"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ morgen mit dem Bus in die Stadt.",
+          "zh": "我们明天坐公交车进城。",
+          "answer": "fahren",
+          "retry": {
+            "de": "Wir ___ heute mit dem Zug nach Bonn.",
+            "zh": "我们今天坐火车去波恩。",
+            "answer": "fahren"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ morgen mit dem Bus in die Stadt.",
+          "zh": "你们明天坐公交车进城。",
+          "answer": "fahrt",
+          "retry": {
+            "de": "Ihr ___ heute mit dem Zug nach Bonn.",
+            "zh": "你们今天坐火车去波恩。",
+            "answer": "fahrt"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ morgen mit dem Bus in die Stadt.",
+          "zh": "我的父母明天坐公交车进城。",
+          "answer": "fahren",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ heute mit dem Zug nach Bonn.",
+            "zh": "学员们今天坐火车去波恩。",
+            "answer": "fahren"
+          }
+        }
+      ]
+    },
+    "essen": {
+      "notes": {
+        "de": "Du und er/sie/es haben dieselbe Form: isst.",
+        "zh": "du 和 er/sie/es 都用 isst。",
+        "highlights": [
+          "isst"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ zum Mittag Reis.",
+          "zh": "我午饭吃米饭。",
+          "answer": "esse",
+          "retry": {
+            "de": "Ich ___ heute eine Suppe.",
+            "zh": "我今天喝汤。",
+            "answer": "esse"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ zum Mittag Reis.",
+          "zh": "你午饭吃米饭。",
+          "answer": "isst",
+          "retry": {
+            "de": "Du ___ heute eine Suppe.",
+            "zh": "你今天喝汤。",
+            "answer": "isst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ zum Mittag Reis.",
+          "zh": "林女士午饭吃米饭。",
+          "answer": "isst",
+          "retry": {
+            "de": "Mein Bruder ___ heute eine Suppe.",
+            "zh": "我哥哥今天喝汤。",
+            "answer": "isst"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ zum Mittag Reis.",
+          "zh": "我们午饭吃米饭。",
+          "answer": "essen",
+          "retry": {
+            "de": "Wir ___ heute eine Suppe.",
+            "zh": "我们今天喝汤。",
+            "answer": "essen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ zum Mittag Reis.",
+          "zh": "你们午饭吃米饭。",
+          "answer": "esst",
+          "retry": {
+            "de": "Ihr ___ heute eine Suppe.",
+            "zh": "你们今天喝汤。",
+            "answer": "esst"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ zum Mittag Reis.",
+          "zh": "我的父母午饭吃米饭。",
+          "answer": "essen",
+          "retry": {
+            "de": "Sie ___ heute eine Suppe.",
+            "zh": "您今天喝汤。",
+            "answer": "essen"
+          }
+        }
+      ]
+    },
+    "trinken": {
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ zum Frühstück Tee.",
+          "zh": "我早餐喝茶。",
+          "answer": "trinke",
+          "retry": {
+            "de": "Ich ___ nach dem Sport Wasser.",
+            "zh": "我运动后喝水。",
+            "answer": "trinke"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ zum Frühstück Tee.",
+          "zh": "你早餐喝茶。",
+          "answer": "trinkst",
+          "retry": {
+            "de": "Du ___ nach dem Sport Wasser.",
+            "zh": "你运动后喝水。",
+            "answer": "trinkst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ zum Frühstück Tee.",
+          "zh": "林女士早餐喝茶。",
+          "answer": "trinkt",
+          "retry": {
+            "de": "Mein Bruder ___ nach dem Sport Wasser.",
+            "zh": "我哥哥运动后喝水。",
+            "answer": "trinkt"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ zum Frühstück Tee.",
+          "zh": "我们早餐喝茶。",
+          "answer": "trinken",
+          "retry": {
+            "de": "Wir ___ nach dem Sport Wasser.",
+            "zh": "我们运动后喝水。",
+            "answer": "trinken"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ zum Frühstück Tee.",
+          "zh": "你们早餐喝茶。",
+          "answer": "trinkt",
+          "retry": {
+            "de": "Ihr ___ nach dem Sport Wasser.",
+            "zh": "你们运动后喝水。",
+            "answer": "trinkt"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ zum Frühstück Tee.",
+          "zh": "我的父母早餐喝茶。",
+          "answer": "trinken",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ nach dem Sport Wasser.",
+            "zh": "学员们运动后喝水。",
+            "answer": "trinken"
+          }
+        }
+      ]
+    },
+    "kaufen": {
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ frisches Brot.",
+          "zh": "我买新鲜面包。",
+          "answer": "kaufe",
+          "retry": {
+            "de": "Ich ___ morgen ein Busticket.",
+            "zh": "我明天买一张公交车票。",
+            "answer": "kaufe"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ frisches Brot.",
+          "zh": "你买新鲜面包。",
+          "answer": "kaufst",
+          "retry": {
+            "de": "Du ___ morgen ein Busticket.",
+            "zh": "你明天买一张公交车票。",
+            "answer": "kaufst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ frisches Brot.",
+          "zh": "林女士买新鲜面包。",
+          "answer": "kauft",
+          "retry": {
+            "de": "Mein Bruder ___ morgen ein Busticket.",
+            "zh": "我哥哥明天买一张公交车票。",
+            "answer": "kauft"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ frisches Brot.",
+          "zh": "我们买新鲜面包。",
+          "answer": "kaufen",
+          "retry": {
+            "de": "Wir ___ morgen ein Busticket.",
+            "zh": "我们明天买一张公交车票。",
+            "answer": "kaufen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ frisches Brot.",
+          "zh": "你们买新鲜面包。",
+          "answer": "kauft",
+          "retry": {
+            "de": "Ihr ___ morgen ein Busticket.",
+            "zh": "你们明天买一张公交车票。",
+            "answer": "kauft"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ frisches Brot.",
+          "zh": "我的父母买新鲜面包。",
+          "answer": "kaufen",
+          "retry": {
+            "de": "Sie ___ morgen ein Busticket.",
+            "zh": "您明天买一张公交车票。",
+            "answer": "kaufen"
+          }
+        }
+      ]
+    },
+    "brauchen": {
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ eine Fahrkarte.",
+          "zh": "我需要一张车票。",
+          "answer": "brauche",
+          "retry": {
+            "de": "Ich ___ heute Hilfe.",
+            "zh": "我今天需要帮助。",
+            "answer": "brauche"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ eine Fahrkarte.",
+          "zh": "你需要一张车票。",
+          "answer": "brauchst",
+          "retry": {
+            "de": "Du ___ heute Hilfe.",
+            "zh": "你今天需要帮助。",
+            "answer": "brauchst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ eine Fahrkarte.",
+          "zh": "林女士需要一张车票。",
+          "answer": "braucht",
+          "retry": {
+            "de": "Mein Bruder ___ heute Hilfe.",
+            "zh": "我哥哥今天需要帮助。",
+            "answer": "braucht"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ eine Fahrkarte.",
+          "zh": "我们需要一张车票。",
+          "answer": "brauchen",
+          "retry": {
+            "de": "Wir ___ heute Hilfe.",
+            "zh": "我们今天需要帮助。",
+            "answer": "brauchen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ eine Fahrkarte.",
+          "zh": "你们需要一张车票。",
+          "answer": "braucht",
+          "retry": {
+            "de": "Ihr ___ heute Hilfe.",
+            "zh": "你们今天需要帮助。",
+            "answer": "braucht"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ eine Fahrkarte.",
+          "zh": "我的父母需要一张车票。",
+          "answer": "brauchen",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ heute Hilfe.",
+            "zh": "学员们今天需要帮助。",
+            "answer": "brauchen"
+          }
+        }
+      ]
+    },
+    "möchten": {
+      "notes": {
+        "de": "Möchten drückt einen Wunsch aus; der zweite Infinitiv steht am Satzende.",
+        "zh": "möchten 表示愿望；另一个动词的不定式放在句末。",
+        "highlights": [
+          "möchte",
+          "möchtest"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ gern einen Kaffee bestellen.",
+          "zh": "我想点一杯咖啡。",
+          "answer": "möchte",
+          "retry": {
+            "de": "Ich ___ morgen einen Termin machen.",
+            "zh": "我想约明天的时间。",
+            "answer": "möchte"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ gern einen Kaffee bestellen.",
+          "zh": "你想点一杯咖啡。",
+          "answer": "möchtest",
+          "retry": {
+            "de": "Du ___ morgen einen Termin machen.",
+            "zh": "你想约明天的时间。",
+            "answer": "möchtest"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ gern einen Kaffee bestellen.",
+          "zh": "林女士想点一杯咖啡。",
+          "answer": "möchte",
+          "retry": {
+            "de": "Mein Bruder ___ morgen einen Termin machen.",
+            "zh": "我哥哥想约明天的时间。",
+            "answer": "möchte"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ gern einen Kaffee bestellen.",
+          "zh": "我们想点一杯咖啡。",
+          "answer": "möchten",
+          "retry": {
+            "de": "Wir ___ morgen einen Termin machen.",
+            "zh": "我们想约明天的时间。",
+            "answer": "möchten"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ gern einen Kaffee bestellen.",
+          "zh": "你们想点一杯咖啡。",
+          "answer": "möchtet",
+          "retry": {
+            "de": "Ihr ___ morgen einen Termin machen.",
+            "zh": "你们想约明天的时间。",
+            "answer": "möchtet"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ gern einen Kaffee bestellen.",
+          "zh": "我的父母想点一杯咖啡。",
+          "answer": "möchten",
+          "retry": {
+            "de": "Sie ___ morgen einen Termin machen.",
+            "zh": "您想约明天的时间。",
+            "answer": "möchten"
+          }
+        }
+      ]
+    },
+    "können": {
+      "notes": {
+        "de": "Im Singular heißt es kann, kannst, kann.",
+        "zh": "单数形式是 kann、kannst、kann。",
+        "highlights": [
+          "kann"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ gut schwimmen.",
+          "zh": "我会游泳，游得不错。",
+          "answer": "kann",
+          "retry": {
+            "de": "Ich ___ morgen früher kommen.",
+            "zh": "我明天能早点来。",
+            "answer": "kann"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ gut schwimmen.",
+          "zh": "你会游泳，游得不错。",
+          "answer": "kannst",
+          "retry": {
+            "de": "Du ___ morgen früher kommen.",
+            "zh": "你明天能早点来。",
+            "answer": "kannst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ gut schwimmen.",
+          "zh": "林女士会游泳，游得不错。",
+          "answer": "kann",
+          "retry": {
+            "de": "Mein Bruder ___ morgen früher kommen.",
+            "zh": "我哥哥明天能早点来。",
+            "answer": "kann"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ gut schwimmen.",
+          "zh": "我们会游泳，游得不错。",
+          "answer": "können",
+          "retry": {
+            "de": "Wir ___ morgen früher kommen.",
+            "zh": "我们明天能早点来。",
+            "answer": "können"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ gut schwimmen.",
+          "zh": "你们会游泳，游得不错。",
+          "answer": "könnt",
+          "retry": {
+            "de": "Ihr ___ morgen früher kommen.",
+            "zh": "你们明天能早点来。",
+            "answer": "könnt"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ gut schwimmen.",
+          "zh": "我的父母会游泳，游得不错。",
+          "answer": "können",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ morgen früher kommen.",
+            "zh": "学员们明天能早点来。",
+            "answer": "können"
+          }
+        }
+      ]
+    },
+    "müssen": {
+      "notes": {
+        "de": "Im Singular heißt es muss, musst, muss.",
+        "zh": "单数形式是 muss、musst、muss。",
+        "highlights": [
+          "muss"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ heute noch arbeiten.",
+          "zh": "我今天还得工作。",
+          "answer": "muss",
+          "retry": {
+            "de": "Ich ___ den Bus um acht Uhr nehmen.",
+            "zh": "我得坐八点的公交车。",
+            "answer": "muss"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ heute noch arbeiten.",
+          "zh": "你今天还得工作。",
+          "answer": "musst",
+          "retry": {
+            "de": "Du ___ den Bus um acht Uhr nehmen.",
+            "zh": "你得坐八点的公交车。",
+            "answer": "musst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ heute noch arbeiten.",
+          "zh": "林女士今天还得工作。",
+          "answer": "muss",
+          "retry": {
+            "de": "Mein Bruder ___ den Bus um acht Uhr nehmen.",
+            "zh": "我哥哥得坐八点的公交车。",
+            "answer": "muss"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ heute noch arbeiten.",
+          "zh": "我们今天还得工作。",
+          "answer": "müssen",
+          "retry": {
+            "de": "Wir ___ den Bus um acht Uhr nehmen.",
+            "zh": "我们得坐八点的公交车。",
+            "answer": "müssen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ heute noch arbeiten.",
+          "zh": "你们今天还得工作。",
+          "answer": "müsst",
+          "retry": {
+            "de": "Ihr ___ den Bus um acht Uhr nehmen.",
+            "zh": "你们得坐八点的公交车。",
+            "answer": "müsst"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ heute noch arbeiten.",
+          "zh": "我的父母今天还得工作。",
+          "answer": "müssen",
+          "retry": {
+            "de": "Sie ___ den Bus um acht Uhr nehmen.",
+            "zh": "您得坐八点的公交车。",
+            "answer": "müssen"
+          }
+        }
+      ]
+    },
+    "arbeiten": {
+      "notes": {
+        "de": "Du arbeite-st und er arbeite-t haben ein zusätzliches e.",
+        "zh": "du arbeitest 与 er arbeitet 的变位中都多一个 e。",
+        "highlights": [
+          "arbeitest",
+          "arbeitet"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ in einem Hotel.",
+          "zh": "我在一家酒店工作。",
+          "answer": "arbeite",
+          "retry": {
+            "de": "Ich ___ heute bis fünf Uhr.",
+            "zh": "我今天工作到五点。",
+            "answer": "arbeite"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ in einem Hotel.",
+          "zh": "你在一家酒店工作。",
+          "answer": "arbeitest",
+          "retry": {
+            "de": "Du ___ heute bis fünf Uhr.",
+            "zh": "你今天工作到五点。",
+            "answer": "arbeitest"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ in einem Hotel.",
+          "zh": "林女士在一家酒店工作。",
+          "answer": "arbeitet",
+          "retry": {
+            "de": "Mein Bruder ___ heute bis fünf Uhr.",
+            "zh": "我哥哥今天工作到五点。",
+            "answer": "arbeitet"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ in einem Hotel.",
+          "zh": "我们在一家酒店工作。",
+          "answer": "arbeiten",
+          "retry": {
+            "de": "Wir ___ heute bis fünf Uhr.",
+            "zh": "我们今天工作到五点。",
+            "answer": "arbeiten"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ in einem Hotel.",
+          "zh": "你们在一家酒店工作。",
+          "answer": "arbeitet",
+          "retry": {
+            "de": "Ihr ___ heute bis fünf Uhr.",
+            "zh": "你们今天工作到五点。",
+            "answer": "arbeitet"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ in einem Hotel.",
+          "zh": "我的父母在一家酒店工作。",
+          "answer": "arbeiten",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ heute bis fünf Uhr.",
+            "zh": "学员们今天工作到五点。",
+            "answer": "arbeiten"
+          }
+        }
+      ]
+    },
+    "lesen": {
+      "notes": {
+        "de": "Bei du und er/sie/es wird e zu ie.",
+        "zh": "du 和 er/sie/es 的词干 e 变成 ie。",
+        "highlights": [
+          "lies"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ morgens die Zeitung.",
+          "zh": "我早上看报纸。",
+          "answer": "lese",
+          "retry": {
+            "de": "Ich ___ heute eine kurze Nachricht.",
+            "zh": "我今天读一条简短的消息。",
+            "answer": "lese"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ morgens die Zeitung.",
+          "zh": "你早上看报纸。",
+          "answer": "liest",
+          "retry": {
+            "de": "Du ___ heute eine kurze Nachricht.",
+            "zh": "你今天读一条简短的消息。",
+            "answer": "liest"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ morgens die Zeitung.",
+          "zh": "林女士早上看报纸。",
+          "answer": "liest",
+          "retry": {
+            "de": "Mein Bruder ___ heute eine kurze Nachricht.",
+            "zh": "我哥哥今天读一条简短的消息。",
+            "answer": "liest"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ morgens die Zeitung.",
+          "zh": "我们早上看报纸。",
+          "answer": "lesen",
+          "retry": {
+            "de": "Wir ___ heute eine kurze Nachricht.",
+            "zh": "我们今天读一条简短的消息。",
+            "answer": "lesen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ morgens die Zeitung.",
+          "zh": "你们早上看报纸。",
+          "answer": "lest",
+          "retry": {
+            "de": "Ihr ___ heute eine kurze Nachricht.",
+            "zh": "你们今天读一条简短的消息。",
+            "answer": "lest"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ morgens die Zeitung.",
+          "zh": "我的父母早上看报纸。",
+          "answer": "lesen",
+          "retry": {
+            "de": "Sie ___ heute eine kurze Nachricht.",
+            "zh": "您今天读一条简短的消息。",
+            "answer": "lesen"
+          }
+        }
+      ]
+    },
+    "schreiben": {
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ eine Nachricht an die Lehrerin.",
+          "zh": "我给老师写一条消息。",
+          "answer": "schreibe",
+          "retry": {
+            "de": "Ich ___ heute eine E-Mail.",
+            "zh": "我今天写一封电子邮件。",
+            "answer": "schreibe"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ eine Nachricht an die Lehrerin.",
+          "zh": "你给老师写一条消息。",
+          "answer": "schreibst",
+          "retry": {
+            "de": "Du ___ heute eine E-Mail.",
+            "zh": "你今天写一封电子邮件。",
+            "answer": "schreibst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ eine Nachricht an die Lehrerin.",
+          "zh": "林女士给老师写一条消息。",
+          "answer": "schreibt",
+          "retry": {
+            "de": "Mein Bruder ___ heute eine E-Mail.",
+            "zh": "我哥哥今天写一封电子邮件。",
+            "answer": "schreibt"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ eine Nachricht an die Lehrerin.",
+          "zh": "我们给老师写一条消息。",
+          "answer": "schreiben",
+          "retry": {
+            "de": "Wir ___ heute eine E-Mail.",
+            "zh": "我们今天写一封电子邮件。",
+            "answer": "schreiben"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ eine Nachricht an die Lehrerin.",
+          "zh": "你们给老师写一条消息。",
+          "answer": "schreibt",
+          "retry": {
+            "de": "Ihr ___ heute eine E-Mail.",
+            "zh": "你们今天写一封电子邮件。",
+            "answer": "schreibt"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ eine Nachricht an die Lehrerin.",
+          "zh": "我的父母给老师写一条消息。",
+          "answer": "schreiben",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ heute eine E-Mail.",
+            "zh": "学员们今天写一封电子邮件。",
+            "answer": "schreiben"
+          }
+        }
+      ]
+    },
+    "bestellen": {
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ eine Suppe.",
+          "zh": "我点一份汤。",
+          "answer": "bestelle",
+          "retry": {
+            "de": "Ich ___ zum Mittag einen Salat.",
+            "zh": "我午饭点一份沙拉。",
+            "answer": "bestelle"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ eine Suppe.",
+          "zh": "你点一份汤。",
+          "answer": "bestellst",
+          "retry": {
+            "de": "Du ___ zum Mittag einen Salat.",
+            "zh": "你午饭点一份沙拉。",
+            "answer": "bestellst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ eine Suppe.",
+          "zh": "林女士点一份汤。",
+          "answer": "bestellt",
+          "retry": {
+            "de": "Mein Bruder ___ zum Mittag einen Salat.",
+            "zh": "我哥哥午饭点一份沙拉。",
+            "answer": "bestellt"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ eine Suppe.",
+          "zh": "我们点一份汤。",
+          "answer": "bestellen",
+          "retry": {
+            "de": "Wir ___ zum Mittag einen Salat.",
+            "zh": "我们午饭点一份沙拉。",
+            "answer": "bestellen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ eine Suppe.",
+          "zh": "你们点一份汤。",
+          "answer": "bestellt",
+          "retry": {
+            "de": "Ihr ___ zum Mittag einen Salat.",
+            "zh": "你们午饭点一份沙拉。",
+            "answer": "bestellt"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ eine Suppe.",
+          "zh": "我的父母点一份汤。",
+          "answer": "bestellen",
+          "retry": {
+            "de": "Sie ___ zum Mittag einen Salat.",
+            "zh": "您午饭点一份沙拉。",
+            "answer": "bestellen"
+          }
+        }
+      ]
+    },
+    "bezahlen": {
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ an der Kasse.",
+          "zh": "我在收银台付款。",
+          "answer": "bezahle",
+          "retry": {
+            "de": "Ich ___ die Fahrkarte mit Karte.",
+            "zh": "我刷卡付车票钱。",
+            "answer": "bezahle"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ an der Kasse.",
+          "zh": "你在收银台付款。",
+          "answer": "bezahlst",
+          "retry": {
+            "de": "Du ___ die Fahrkarte mit Karte.",
+            "zh": "你刷卡付车票钱。",
+            "answer": "bezahlst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ an der Kasse.",
+          "zh": "林女士在收银台付款。",
+          "answer": "bezahlt",
+          "retry": {
+            "de": "Mein Bruder ___ die Fahrkarte mit Karte.",
+            "zh": "我哥哥刷卡付车票钱。",
+            "answer": "bezahlt"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ an der Kasse.",
+          "zh": "我们在收银台付款。",
+          "answer": "bezahlen",
+          "retry": {
+            "de": "Wir ___ die Fahrkarte mit Karte.",
+            "zh": "我们刷卡付车票钱。",
+            "answer": "bezahlen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ an der Kasse.",
+          "zh": "你们在收银台付款。",
+          "answer": "bezahlt",
+          "retry": {
+            "de": "Ihr ___ die Fahrkarte mit Karte.",
+            "zh": "你们刷卡付车票钱。",
+            "answer": "bezahlt"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ an der Kasse.",
+          "zh": "我的父母在收银台付款。",
+          "answer": "bezahlen",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ die Fahrkarte mit Karte.",
+            "zh": "学员们刷卡付车票钱。",
+            "answer": "bezahlen"
+          }
+        }
+      ]
+    },
+    "kosten": {
+      "notes": {
+        "de": "Kosten bedeutet je nach Satz „einen Preis haben“ oder „probieren“.",
+        "zh": "kosten 根据句子可表示“价格是……”或“品尝”。",
+        "highlights": []
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ die Suppe.",
+          "zh": "我尝一下汤。",
+          "answer": "koste",
+          "retry": {
+            "de": "Ich ___ den Kuchen.",
+            "zh": "我尝一下蛋糕。",
+            "answer": "koste"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ die Suppe.",
+          "zh": "你尝一下汤。",
+          "answer": "kostest",
+          "retry": {
+            "de": "Du ___ den Kuchen.",
+            "zh": "你尝一下蛋糕。",
+            "answer": "kostest"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Die Fahrkarte ___ drei Euro.",
+          "zh": "车票三欧元。",
+          "answer": "kostet",
+          "retry": {
+            "de": "Das Buch ___ vier Euro.",
+            "zh": "这本书四欧元。",
+            "answer": "kostet"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ die Suppe.",
+          "zh": "我们尝一下汤。",
+          "answer": "kosten",
+          "retry": {
+            "de": "Wir ___ den Kuchen.",
+            "zh": "我们尝一下蛋糕。",
+            "answer": "kosten"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ die Suppe.",
+          "zh": "你们尝一下汤。",
+          "answer": "kostet",
+          "retry": {
+            "de": "Ihr ___ den Kuchen.",
+            "zh": "你们尝一下蛋糕。",
+            "answer": "kostet"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ die Suppe.",
+          "zh": "我的父母尝一下汤。",
+          "answer": "kosten",
+          "retry": {
+            "de": "Sie ___ den Kuchen.",
+            "zh": "您尝一下蛋糕。",
+            "answer": "kosten"
+          }
+        }
+      ]
+    },
+    "suchen": {
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ den Schlüssel.",
+          "zh": "我找钥匙。",
+          "answer": "suche",
+          "retry": {
+            "de": "Ich ___ den Weg zum Bahnhof.",
+            "zh": "我找去火车站的路。",
+            "answer": "suche"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ den Schlüssel.",
+          "zh": "你找钥匙。",
+          "answer": "suchst",
+          "retry": {
+            "de": "Du ___ den Weg zum Bahnhof.",
+            "zh": "你找去火车站的路。",
+            "answer": "suchst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ den Schlüssel.",
+          "zh": "林女士找钥匙。",
+          "answer": "sucht",
+          "retry": {
+            "de": "Mein Bruder ___ den Weg zum Bahnhof.",
+            "zh": "我哥哥找去火车站的路。",
+            "answer": "sucht"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ den Schlüssel.",
+          "zh": "我们找钥匙。",
+          "answer": "suchen",
+          "retry": {
+            "de": "Wir ___ den Weg zum Bahnhof.",
+            "zh": "我们找去火车站的路。",
+            "answer": "suchen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ den Schlüssel.",
+          "zh": "你们找钥匙。",
+          "answer": "sucht",
+          "retry": {
+            "de": "Ihr ___ den Weg zum Bahnhof.",
+            "zh": "你们找去火车站的路。",
+            "answer": "sucht"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ den Schlüssel.",
+          "zh": "我的父母找钥匙。",
+          "answer": "suchen",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ den Weg zum Bahnhof.",
+            "zh": "学员们找去火车站的路。",
+            "answer": "suchen"
+          }
+        }
+      ]
+    },
+    "fragen": {
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ nach dem Preis.",
+          "zh": "我询问价格。",
+          "answer": "frage",
+          "retry": {
+            "de": "Ich ___ im Kurs nach der Bedeutung.",
+            "zh": "我在课上问是什么意思。",
+            "answer": "frage"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ nach dem Preis.",
+          "zh": "你询问价格。",
+          "answer": "fragst",
+          "retry": {
+            "de": "Du ___ im Kurs nach der Bedeutung.",
+            "zh": "你在课上问是什么意思。",
+            "answer": "fragst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ nach dem Preis.",
+          "zh": "林女士询问价格。",
+          "answer": "fragt",
+          "retry": {
+            "de": "Mein Bruder ___ im Kurs nach der Bedeutung.",
+            "zh": "我哥哥在课上问是什么意思。",
+            "answer": "fragt"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ nach dem Preis.",
+          "zh": "我们询问价格。",
+          "answer": "fragen",
+          "retry": {
+            "de": "Wir ___ im Kurs nach der Bedeutung.",
+            "zh": "我们在课上问是什么意思。",
+            "answer": "fragen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ nach dem Preis.",
+          "zh": "你们询问价格。",
+          "answer": "fragt",
+          "retry": {
+            "de": "Ihr ___ im Kurs nach der Bedeutung.",
+            "zh": "你们在课上问是什么意思。",
+            "answer": "fragt"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ nach dem Preis.",
+          "zh": "我的父母询问价格。",
+          "answer": "fragen",
+          "retry": {
+            "de": "Sie ___ im Kurs nach der Bedeutung.",
+            "zh": "您在课上问是什么意思。",
+            "answer": "fragen"
+          }
+        }
+      ]
+    },
+    "antworten": {
+      "notes": {
+        "de": "Du antwortest und er antwortet haben ein zusätzliches e.",
+        "zh": "du antwortest 与 er antwortet 的变位中都多一个 e。",
+        "highlights": [
+          "antwortest",
+          "antwortet"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ auf die Frage.",
+          "zh": "我回答问题。",
+          "answer": "antworte",
+          "retry": {
+            "de": "Ich ___ morgen auf die E-Mail.",
+            "zh": "我明天回复邮件。",
+            "answer": "antworte"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ auf die Frage.",
+          "zh": "你回答问题。",
+          "answer": "antwortest",
+          "retry": {
+            "de": "Du ___ morgen auf die E-Mail.",
+            "zh": "你明天回复邮件。",
+            "answer": "antwortest"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ auf die Frage.",
+          "zh": "林女士回答问题。",
+          "answer": "antwortet",
+          "retry": {
+            "de": "Mein Bruder ___ morgen auf die E-Mail.",
+            "zh": "我哥哥明天回复邮件。",
+            "answer": "antwortet"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ auf die Frage.",
+          "zh": "我们回答问题。",
+          "answer": "antworten",
+          "retry": {
+            "de": "Wir ___ morgen auf die E-Mail.",
+            "zh": "我们明天回复邮件。",
+            "answer": "antworten"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ auf die Frage.",
+          "zh": "你们回答问题。",
+          "answer": "antwortet",
+          "retry": {
+            "de": "Ihr ___ morgen auf die E-Mail.",
+            "zh": "你们明天回复邮件。",
+            "answer": "antwortet"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ auf die Frage.",
+          "zh": "我的父母回答问题。",
+          "answer": "antworten",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ morgen auf die E-Mail.",
+            "zh": "学员们明天回复邮件。",
+            "answer": "antworten"
+          }
+        }
+      ]
+    },
+    "warten": {
+      "notes": {
+        "de": "Bei du und er/sie/es steht ein e vor der Endung.",
+        "zh": "du 和 er/sie/es 的形式在词尾前多一个 e。",
+        "highlights": [
+          "wartest",
+          "wartet"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ an der Haltestelle.",
+          "zh": "我在公交站等车。",
+          "answer": "warte",
+          "retry": {
+            "de": "Ich ___ vor der Praxis auf den Arzt.",
+            "zh": "我在诊所门口等医生。",
+            "answer": "warte"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ an der Haltestelle.",
+          "zh": "你在公交站等车。",
+          "answer": "wartest",
+          "retry": {
+            "de": "Du ___ vor der Praxis auf den Arzt.",
+            "zh": "你在诊所门口等医生。",
+            "answer": "wartest"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ an der Haltestelle.",
+          "zh": "林女士在公交站等车。",
+          "answer": "wartet",
+          "retry": {
+            "de": "Mein Bruder ___ vor der Praxis auf den Arzt.",
+            "zh": "我哥哥在诊所门口等医生。",
+            "answer": "wartet"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ an der Haltestelle.",
+          "zh": "我们在公交站等车。",
+          "answer": "warten",
+          "retry": {
+            "de": "Wir ___ vor der Praxis auf den Arzt.",
+            "zh": "我们在诊所门口等医生。",
+            "answer": "warten"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ an der Haltestelle.",
+          "zh": "你们在公交站等车。",
+          "answer": "wartet",
+          "retry": {
+            "de": "Ihr ___ vor der Praxis auf den Arzt.",
+            "zh": "你们在诊所门口等医生。",
+            "answer": "wartet"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ an der Haltestelle.",
+          "zh": "我的父母在公交站等车。",
+          "answer": "warten",
+          "retry": {
+            "de": "Sie ___ vor der Praxis auf den Arzt.",
+            "zh": "您在诊所门口等医生。",
+            "answer": "warten"
+          }
+        }
+      ]
+    },
+    "anrufen": {
+      "notes": {
+        "de": "Im Hauptsatz steht „an“ am Satzende.",
+        "zh": "在主句中，可分前缀 an 放在句末。",
+        "highlights": [
+          " an"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ die Praxis an.",
+          "zh": "我给诊所打电话。",
+          "answer": "rufe",
+          "retry": {
+            "de": "Ich ___ am Abend die Lehrerin an.",
+            "zh": "我晚上给老师打电话。",
+            "answer": "rufe"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ die Praxis an.",
+          "zh": "你给诊所打电话。",
+          "answer": "rufst",
+          "retry": {
+            "de": "Du ___ am Abend die Lehrerin an.",
+            "zh": "你晚上给老师打电话。",
+            "answer": "rufst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ die Praxis an.",
+          "zh": "林女士给诊所打电话。",
+          "answer": "ruft",
+          "retry": {
+            "de": "Mein Bruder ___ am Abend die Lehrerin an.",
+            "zh": "我哥哥晚上给老师打电话。",
+            "answer": "ruft"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ die Praxis an.",
+          "zh": "我们给诊所打电话。",
+          "answer": "rufen",
+          "retry": {
+            "de": "Wir ___ am Abend die Lehrerin an.",
+            "zh": "我们晚上给老师打电话。",
+            "answer": "rufen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ die Praxis an.",
+          "zh": "你们给诊所打电话。",
+          "answer": "ruft",
+          "retry": {
+            "de": "Ihr ___ am Abend die Lehrerin an.",
+            "zh": "你们晚上给老师打电话。",
+            "answer": "ruft"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ die Praxis an.",
+          "zh": "我的父母给诊所打电话。",
+          "answer": "rufen",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ am Abend die Lehrerin an.",
+            "zh": "学员们晚上给老师打电话。",
+            "answer": "rufen"
+          }
+        }
+      ]
+    },
+    "finden": {
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ den Schlüssel in der Tasche.",
+          "zh": "我在包里找到钥匙。",
+          "answer": "finde",
+          "retry": {
+            "de": "Ich ___ die Busnummer auf dem Schild.",
+            "zh": "我在牌子上找到公交线路号。",
+            "answer": "finde"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ den Schlüssel in der Tasche.",
+          "zh": "你在包里找到钥匙。",
+          "answer": "findest",
+          "retry": {
+            "de": "Du ___ die Busnummer auf dem Schild.",
+            "zh": "你在牌子上找到公交线路号。",
+            "answer": "findest"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ den Schlüssel in der Tasche.",
+          "zh": "林女士在包里找到钥匙。",
+          "answer": "findet",
+          "retry": {
+            "de": "Mein Bruder ___ die Busnummer auf dem Schild.",
+            "zh": "我哥哥在牌子上找到公交线路号。",
+            "answer": "findet"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ den Schlüssel in der Tasche.",
+          "zh": "我们在包里找到钥匙。",
+          "answer": "finden",
+          "retry": {
+            "de": "Wir ___ die Busnummer auf dem Schild.",
+            "zh": "我们在牌子上找到公交线路号。",
+            "answer": "finden"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ den Schlüssel in der Tasche.",
+          "zh": "你们在包里找到钥匙。",
+          "answer": "findet",
+          "retry": {
+            "de": "Ihr ___ die Busnummer auf dem Schild.",
+            "zh": "你们在牌子上找到公交线路号。",
+            "answer": "findet"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ den Schlüssel in der Tasche.",
+          "zh": "我的父母在包里找到钥匙。",
+          "answer": "finden",
+          "retry": {
+            "de": "Sie ___ die Busnummer auf dem Schild.",
+            "zh": "您在牌子上找到公交线路号。",
+            "answer": "finden"
+          }
+        }
+      ]
+    },
+    "abfahren": {
+      "notes": {
+        "de": "Im Hauptsatz steht „ab“ am Satzende.",
+        "zh": "在主句中，可分前缀 ab 放在句末。",
+        "highlights": [
+          " ab"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ morgen um acht Uhr ab.",
+          "zh": "我明天八点出发。",
+          "answer": "fahre",
+          "retry": {
+            "de": "Ich ___ pünktlich am Bahnhof ab.",
+            "zh": "我准时从火车站出发。",
+            "answer": "fahre"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ morgen um acht Uhr ab.",
+          "zh": "你明天八点出发。",
+          "answer": "fährst",
+          "retry": {
+            "de": "Du ___ pünktlich am Bahnhof ab.",
+            "zh": "你准时从火车站出发。",
+            "answer": "fährst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ morgen um acht Uhr ab.",
+          "zh": "林女士明天八点出发。",
+          "answer": "fährt",
+          "retry": {
+            "de": "Mein Bruder ___ pünktlich am Bahnhof ab.",
+            "zh": "我哥哥准时从火车站出发。",
+            "answer": "fährt"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ morgen um acht Uhr ab.",
+          "zh": "我们明天八点出发。",
+          "answer": "fahren",
+          "retry": {
+            "de": "Wir ___ pünktlich am Bahnhof ab.",
+            "zh": "我们准时从火车站出发。",
+            "answer": "fahren"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ morgen um acht Uhr ab.",
+          "zh": "你们明天八点出发。",
+          "answer": "fahrt",
+          "retry": {
+            "de": "Ihr ___ pünktlich am Bahnhof ab.",
+            "zh": "你们准时从火车站出发。",
+            "answer": "fahrt"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ morgen um acht Uhr ab.",
+          "zh": "我的父母明天八点出发。",
+          "answer": "fahren",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ pünktlich am Bahnhof ab.",
+            "zh": "学员们准时从火车站出发。",
+            "answer": "fahren"
+          }
+        }
+      ]
+    },
+    "einsteigen": {
+      "notes": {
+        "de": "Im Hauptsatz steht „ein“ am Satzende.",
+        "zh": "在主句中，可分前缀 ein 放在句末。",
+        "highlights": [
+          " ein"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ am Bahnhof ein.",
+          "zh": "我在火车站上车。",
+          "answer": "steige",
+          "retry": {
+            "de": "Ich ___ vorne in den Bus ein.",
+            "zh": "我从公交车前门上车。",
+            "answer": "steige"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ am Bahnhof ein.",
+          "zh": "你在火车站上车。",
+          "answer": "steigst",
+          "retry": {
+            "de": "Du ___ vorne in den Bus ein.",
+            "zh": "你从公交车前门上车。",
+            "answer": "steigst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ am Bahnhof ein.",
+          "zh": "林女士在火车站上车。",
+          "answer": "steigt",
+          "retry": {
+            "de": "Mein Bruder ___ vorne in den Bus ein.",
+            "zh": "我哥哥从公交车前门上车。",
+            "answer": "steigt"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ am Bahnhof ein.",
+          "zh": "我们在火车站上车。",
+          "answer": "steigen",
+          "retry": {
+            "de": "Wir ___ vorne in den Bus ein.",
+            "zh": "我们从公交车前门上车。",
+            "answer": "steigen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ am Bahnhof ein.",
+          "zh": "你们在火车站上车。",
+          "answer": "steigt",
+          "retry": {
+            "de": "Ihr ___ vorne in den Bus ein.",
+            "zh": "你们从公交车前门上车。",
+            "answer": "steigt"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ am Bahnhof ein.",
+          "zh": "我的父母在火车站上车。",
+          "answer": "steigen",
+          "retry": {
+            "de": "Sie ___ vorne in den Bus ein.",
+            "zh": "您从公交车前门上车。",
+            "answer": "steigen"
+          }
+        }
+      ]
+    },
+    "aussteigen": {
+      "notes": {
+        "de": "Im Hauptsatz steht „aus“ am Satzende.",
+        "zh": "在主句中，可分前缀 aus 放在句末。",
+        "highlights": [
+          " aus"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ an der nächsten Haltestelle aus.",
+          "zh": "我在下一站下车。",
+          "answer": "steige",
+          "retry": {
+            "de": "Ich ___ am Rathaus aus.",
+            "zh": "我在市政厅站下车。",
+            "answer": "steige"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ an der nächsten Haltestelle aus.",
+          "zh": "你在下一站下车。",
+          "answer": "steigst",
+          "retry": {
+            "de": "Du ___ am Rathaus aus.",
+            "zh": "你在市政厅站下车。",
+            "answer": "steigst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ an der nächsten Haltestelle aus.",
+          "zh": "林女士在下一站下车。",
+          "answer": "steigt",
+          "retry": {
+            "de": "Mein Bruder ___ am Rathaus aus.",
+            "zh": "我哥哥在市政厅站下车。",
+            "answer": "steigt"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ an der nächsten Haltestelle aus.",
+          "zh": "我们在下一站下车。",
+          "answer": "steigen",
+          "retry": {
+            "de": "Wir ___ am Rathaus aus.",
+            "zh": "我们在市政厅站下车。",
+            "answer": "steigen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ an der nächsten Haltestelle aus.",
+          "zh": "你们在下一站下车。",
+          "answer": "steigt",
+          "retry": {
+            "de": "Ihr ___ am Rathaus aus.",
+            "zh": "你们在市政厅站下车。",
+            "answer": "steigt"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ an der nächsten Haltestelle aus.",
+          "zh": "我的父母在下一站下车。",
+          "answer": "steigen",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ am Rathaus aus.",
+            "zh": "学员们在市政厅站下车。",
+            "answer": "steigen"
+          }
+        }
+      ]
+    },
+    "helfen": {
+      "notes": {
+        "de": "Bei du und er/sie/es wird e zu i.",
+        "zh": "du 和 er/sie/es 的词干 e 变成 i。",
+        "highlights": [
+          "hilf"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ beim Deutschlernen.",
+          "zh": "我帮忙学德语。",
+          "answer": "helfe",
+          "retry": {
+            "de": "Ich ___ im Laden beim Tragen.",
+            "zh": "我在商店帮忙搬东西。",
+            "answer": "helfe"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ beim Deutschlernen.",
+          "zh": "你帮忙学德语。",
+          "answer": "hilfst",
+          "retry": {
+            "de": "Du ___ im Laden beim Tragen.",
+            "zh": "你在商店帮忙搬东西。",
+            "answer": "hilfst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ beim Deutschlernen.",
+          "zh": "林女士帮忙学德语。",
+          "answer": "hilft",
+          "retry": {
+            "de": "Mein Bruder ___ im Laden beim Tragen.",
+            "zh": "我哥哥在商店帮忙搬东西。",
+            "answer": "hilft"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ beim Deutschlernen.",
+          "zh": "我们帮忙学德语。",
+          "answer": "helfen",
+          "retry": {
+            "de": "Wir ___ im Laden beim Tragen.",
+            "zh": "我们在商店帮忙搬东西。",
+            "answer": "helfen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ beim Deutschlernen.",
+          "zh": "你们帮忙学德语。",
+          "answer": "helft",
+          "retry": {
+            "de": "Ihr ___ im Laden beim Tragen.",
+            "zh": "你们在商店帮忙搬东西。",
+            "answer": "helft"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ beim Deutschlernen.",
+          "zh": "我的父母帮忙学德语。",
+          "answer": "helfen",
+          "retry": {
+            "de": "Sie ___ im Laden beim Tragen.",
+            "zh": "您在商店帮忙搬东西。",
+            "answer": "helfen"
+          }
+        }
+      ]
+    },
+    "geben": {
+      "notes": {
+        "de": "Bei du und er/sie/es wird e zu i.",
+        "zh": "du 和 er/sie/es 的词干 e 变成 i。",
+        "highlights": [
+          "gib"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ dem Kind ein Glas Wasser.",
+          "zh": "我给孩子一杯水。",
+          "answer": "gebe",
+          "retry": {
+            "de": "Ich ___ der Lehrerin den Zettel.",
+            "zh": "我把纸条给老师。",
+            "answer": "gebe"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ dem Kind ein Glas Wasser.",
+          "zh": "你给孩子一杯水。",
+          "answer": "gibst",
+          "retry": {
+            "de": "Du ___ der Lehrerin den Zettel.",
+            "zh": "你把纸条给老师。",
+            "answer": "gibst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ dem Kind ein Glas Wasser.",
+          "zh": "林女士给孩子一杯水。",
+          "answer": "gibt",
+          "retry": {
+            "de": "Mein Bruder ___ der Lehrerin den Zettel.",
+            "zh": "我哥哥把纸条给老师。",
+            "answer": "gibt"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ dem Kind ein Glas Wasser.",
+          "zh": "我们给孩子一杯水。",
+          "answer": "geben",
+          "retry": {
+            "de": "Wir ___ der Lehrerin den Zettel.",
+            "zh": "我们把纸条给老师。",
+            "answer": "geben"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ dem Kind ein Glas Wasser.",
+          "zh": "你们给孩子一杯水。",
+          "answer": "gebt",
+          "retry": {
+            "de": "Ihr ___ der Lehrerin den Zettel.",
+            "zh": "你们把纸条给老师。",
+            "answer": "gebt"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ dem Kind ein Glas Wasser.",
+          "zh": "我的父母给孩子一杯水。",
+          "answer": "geben",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ der Lehrerin den Zettel.",
+            "zh": "学员们把纸条给老师。",
+            "answer": "geben"
+          }
+        }
+      ]
+    },
+    "nehmen": {
+      "notes": {
+        "de": "Bei du und er/sie/es heißt der Stamm nimm-.",
+        "zh": "du 和 er/sie/es 的词干变为 nimm-。",
+        "highlights": [
+          "nimm"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ den nächsten Bus.",
+          "zh": "我坐下一班公交车。",
+          "answer": "nehme",
+          "retry": {
+            "de": "Ich ___ heute den Zug um neun Uhr.",
+            "zh": "我今天坐九点的火车。",
+            "answer": "nehme"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ den nächsten Bus.",
+          "zh": "你坐下一班公交车。",
+          "answer": "nimmst",
+          "retry": {
+            "de": "Du ___ heute den Zug um neun Uhr.",
+            "zh": "你今天坐九点的火车。",
+            "answer": "nimmst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ den nächsten Bus.",
+          "zh": "林女士坐下一班公交车。",
+          "answer": "nimmt",
+          "retry": {
+            "de": "Mein Bruder ___ heute den Zug um neun Uhr.",
+            "zh": "我哥哥今天坐九点的火车。",
+            "answer": "nimmt"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ den nächsten Bus.",
+          "zh": "我们坐下一班公交车。",
+          "answer": "nehmen",
+          "retry": {
+            "de": "Wir ___ heute den Zug um neun Uhr.",
+            "zh": "我们今天坐九点的火车。",
+            "answer": "nehmen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ den nächsten Bus.",
+          "zh": "你们坐下一班公交车。",
+          "answer": "nehmt",
+          "retry": {
+            "de": "Ihr ___ heute den Zug um neun Uhr.",
+            "zh": "你们今天坐九点的火车。",
+            "answer": "nehmt"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ den nächsten Bus.",
+          "zh": "我的父母坐下一班公交车。",
+          "answer": "nehmen",
+          "retry": {
+            "de": "Sie ___ heute den Zug um neun Uhr.",
+            "zh": "您今天坐九点的火车。",
+            "answer": "nehmen"
+          }
+        }
+      ]
+    },
+    "verstehen": {
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ die Ansage am Bahnhof.",
+          "zh": "我听懂火车站的广播。",
+          "answer": "verstehe",
+          "retry": {
+            "de": "Ich ___ die Frage im Kurs.",
+            "zh": "我听懂课上的问题。",
+            "answer": "verstehe"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ die Ansage am Bahnhof.",
+          "zh": "你听懂火车站的广播。",
+          "answer": "verstehst",
+          "retry": {
+            "de": "Du ___ die Frage im Kurs.",
+            "zh": "你听懂课上的问题。",
+            "answer": "verstehst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ die Ansage am Bahnhof.",
+          "zh": "林女士听懂火车站的广播。",
+          "answer": "versteht",
+          "retry": {
+            "de": "Mein Bruder ___ die Frage im Kurs.",
+            "zh": "我哥哥听懂课上的问题。",
+            "answer": "versteht"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ die Ansage am Bahnhof.",
+          "zh": "我们听懂火车站的广播。",
+          "answer": "verstehen",
+          "retry": {
+            "de": "Wir ___ die Frage im Kurs.",
+            "zh": "我们听懂课上的问题。",
+            "answer": "verstehen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ die Ansage am Bahnhof.",
+          "zh": "你们听懂火车站的广播。",
+          "answer": "versteht",
+          "retry": {
+            "de": "Ihr ___ die Frage im Kurs.",
+            "zh": "你们听懂课上的问题。",
+            "answer": "versteht"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ die Ansage am Bahnhof.",
+          "zh": "我的父母听懂火车站的广播。",
+          "answer": "verstehen",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ die Frage im Kurs.",
+            "zh": "学员们听懂课上的问题。",
+            "answer": "verstehen"
+          }
+        }
+      ]
+    },
+    "aufstehen": {
+      "notes": {
+        "de": "Im Hauptsatz steht „auf“ am Satzende.",
+        "zh": "在主句中，可分前缀 auf 放在句末。",
+        "highlights": [
+          " auf"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ morgen früh auf.",
+          "zh": "我明天早起。",
+          "answer": "stehe",
+          "retry": {
+            "de": "Ich ___ um sechs Uhr auf.",
+            "zh": "我六点起床。",
+            "answer": "stehe"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ morgen früh auf.",
+          "zh": "你明天早起。",
+          "answer": "stehst",
+          "retry": {
+            "de": "Du ___ um sechs Uhr auf.",
+            "zh": "你六点起床。",
+            "answer": "stehst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ morgen früh auf.",
+          "zh": "林女士明天早起。",
+          "answer": "steht",
+          "retry": {
+            "de": "Mein Bruder ___ um sechs Uhr auf.",
+            "zh": "我哥哥六点起床。",
+            "answer": "steht"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ morgen früh auf.",
+          "zh": "我们明天早起。",
+          "answer": "stehen",
+          "retry": {
+            "de": "Wir ___ um sechs Uhr auf.",
+            "zh": "我们六点起床。",
+            "answer": "stehen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ morgen früh auf.",
+          "zh": "你们明天早起。",
+          "answer": "steht",
+          "retry": {
+            "de": "Ihr ___ um sechs Uhr auf.",
+            "zh": "你们六点起床。",
+            "answer": "steht"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ morgen früh auf.",
+          "zh": "我的父母明天早起。",
+          "answer": "stehen",
+          "retry": {
+            "de": "Sie ___ um sechs Uhr auf.",
+            "zh": "您六点起床。",
+            "answer": "stehen"
+          }
+        }
+      ]
+    },
+    "öffnen": {
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ das Fenster.",
+          "zh": "我打开窗户。",
+          "answer": "öffne",
+          "retry": {
+            "de": "Ich ___ die Tür für den Gast.",
+            "zh": "我为客人开门。",
+            "answer": "öffne"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ das Fenster.",
+          "zh": "你打开窗户。",
+          "answer": "öffnest",
+          "retry": {
+            "de": "Du ___ die Tür für den Gast.",
+            "zh": "你为客人开门。",
+            "answer": "öffnest"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ das Fenster.",
+          "zh": "林女士打开窗户。",
+          "answer": "öffnet",
+          "retry": {
+            "de": "Mein Bruder ___ die Tür für den Gast.",
+            "zh": "我哥哥为客人开门。",
+            "answer": "öffnet"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ das Fenster.",
+          "zh": "我们打开窗户。",
+          "answer": "öffnen",
+          "retry": {
+            "de": "Wir ___ die Tür für den Gast.",
+            "zh": "我们为客人开门。",
+            "answer": "öffnen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ das Fenster.",
+          "zh": "你们打开窗户。",
+          "answer": "öffnet",
+          "retry": {
+            "de": "Ihr ___ die Tür für den Gast.",
+            "zh": "你们为客人开门。",
+            "answer": "öffnet"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ das Fenster.",
+          "zh": "我的父母打开窗户。",
+          "answer": "öffnen",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ die Tür für den Gast.",
+            "zh": "学员们为客人开门。",
+            "answer": "öffnen"
+          }
+        }
+      ]
+    },
+    "schließen": {
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ am Abend das Fenster.",
+          "zh": "我晚上关窗。",
+          "answer": "schließe",
+          "retry": {
+            "de": "Ich ___ nach dem Kurs die Tür.",
+            "zh": "我下课后关门。",
+            "answer": "schließe"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ am Abend das Fenster.",
+          "zh": "你晚上关窗。",
+          "answer": "schließt",
+          "retry": {
+            "de": "Du ___ nach dem Kurs die Tür.",
+            "zh": "你下课后关门。",
+            "answer": "schließt"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ am Abend das Fenster.",
+          "zh": "林女士晚上关窗。",
+          "answer": "schließt",
+          "retry": {
+            "de": "Mein Bruder ___ nach dem Kurs die Tür.",
+            "zh": "我哥哥下课后关门。",
+            "answer": "schließt"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ am Abend das Fenster.",
+          "zh": "我们晚上关窗。",
+          "answer": "schließen",
+          "retry": {
+            "de": "Wir ___ nach dem Kurs die Tür.",
+            "zh": "我们下课后关门。",
+            "answer": "schließen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ am Abend das Fenster.",
+          "zh": "你们晚上关窗。",
+          "answer": "schließt",
+          "retry": {
+            "de": "Ihr ___ nach dem Kurs die Tür.",
+            "zh": "你们下课后关门。",
+            "answer": "schließt"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ am Abend das Fenster.",
+          "zh": "我的父母晚上关窗。",
+          "answer": "schließen",
+          "retry": {
+            "de": "Sie ___ nach dem Kurs die Tür.",
+            "zh": "您下课后关门。",
+            "answer": "schließen"
+          }
+        }
+      ]
+    },
+    "einkaufen": {
+      "notes": {
+        "de": "Im Hauptsatz steht „ein“ am Satzende.",
+        "zh": "在主句中，可分前缀 ein 放在句末。",
+        "highlights": [
+          " ein"
+        ]
+      },
+      "round": [
+        {
+          "person": 0,
+          "de": "Ich ___ heute im Supermarkt ein.",
+          "zh": "我今天去超市购物。",
+          "answer": "kaufe",
+          "retry": {
+            "de": "Ich ___ morgen auf dem Markt ein.",
+            "zh": "我明天去市场买东西。",
+            "answer": "kaufe"
+          }
+        },
+        {
+          "person": 1,
+          "de": "Du ___ heute im Supermarkt ein.",
+          "zh": "你今天去超市购物。",
+          "answer": "kaufst",
+          "retry": {
+            "de": "Du ___ morgen auf dem Markt ein.",
+            "zh": "你明天去市场买东西。",
+            "answer": "kaufst"
+          }
+        },
+        {
+          "person": 2,
+          "de": "Frau Lin ___ heute im Supermarkt ein.",
+          "zh": "林女士今天去超市购物。",
+          "answer": "kauft",
+          "retry": {
+            "de": "Mein Bruder ___ morgen auf dem Markt ein.",
+            "zh": "我哥哥明天去市场买东西。",
+            "answer": "kauft"
+          }
+        },
+        {
+          "person": 3,
+          "de": "Wir ___ heute im Supermarkt ein.",
+          "zh": "我们今天去超市购物。",
+          "answer": "kaufen",
+          "retry": {
+            "de": "Wir ___ morgen auf dem Markt ein.",
+            "zh": "我们明天去市场买东西。",
+            "answer": "kaufen"
+          }
+        },
+        {
+          "person": 4,
+          "de": "Ihr ___ heute im Supermarkt ein.",
+          "zh": "你们今天去超市购物。",
+          "answer": "kauft",
+          "retry": {
+            "de": "Ihr ___ morgen auf dem Markt ein.",
+            "zh": "你们明天去市场买东西。",
+            "answer": "kauft"
+          }
+        },
+        {
+          "person": 5,
+          "de": "Meine Eltern ___ heute im Supermarkt ein.",
+          "zh": "我的父母今天去超市购物。",
+          "answer": "kaufen",
+          "retry": {
+            "de": "Die Kursteilnehmenden ___ morgen auf dem Markt ein.",
+            "zh": "学员们明天去市场买东西。",
+            "answer": "kaufen"
+          }
+        }
+      ]
+    }
+  }
+}
