@@ -1,3 +1,4 @@
+import {newGoetheRetry} from './v19-form-feedback.js?v=19';
 /** Six present-tense prompts, then one fresh attempt per missed form. */
 export const persons=Object.freeze(['ich','du','er/sie/es','wir','ihr','sie/Sie']);
 const text=x=>typeof x==='string'&&x.trim()===x&&x.length>0&&x.length<=300;
@@ -82,7 +83,8 @@ export function prompt(r,v,entry){
   const order=mix((seedOK(r.seed)?r.seed:idSeed(v.id))^idSeed(v.id)^Math.imul(stage.person+1,salt));
   for(let i=0;i<Math.min(2,pool.length);i++)options.push(pool[(order+i)%pool.length]);
   const shift=(order>>>16)%options.length;
-  return {...stage,...row,reused:entry.goethe===true,options:options.slice(shift).concat(options.slice(0,shift))};
+  const transfer=entry.goethe===true&&stage.kind==='retry'?newGoetheRetry(v,row):null;
+  return {...stage,...row,...transfer,reused:entry.goethe===true&&stage.kind==='retry'&&!transfer,options:options.slice(shift).concat(options.slice(0,shift))};
 }
 export function answerRound(r,item,index){
   if(!r||r.settled||r.feedback||item.kind==='done'||!Number.isInteger(index)||index<0||index>=item.options.length)return false;
