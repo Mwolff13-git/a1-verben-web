@@ -1,11 +1,15 @@
 import {blank,normalizeState,status,markSeen,record,queueSkip,availableExtras,advance,finishExtra,search,solution,explain,afterExtras} from './learning-model.js?v=17';
 import {corpus,spokenTexts,includeAlternates} from './verb-data.js';
-import {createRouteHistory} from './v16-history.js';
+import {createRouteHistory,ROUTE_HISTORY_SLOT} from './v16-history.js';
 import {practiceCorpus,firstRound,phase,prompt,sanitizeRound,answerRound,advanceRound} from './v16-round-model.js?v=17';
 import {cardMarkup} from './v16-card.js?v=17';
 import {extendGoethe,grammarMarkup} from './v17-goethe.js';
 import {roundMarkup} from './v16-round-view.js?v=17';
-import {wordTips} from './v16-wordtip.js';
+import {wordTips} from './v16-wordtip.js?v=18';
+import {attachBackup} from './v18-backup.js?v=18';
+import {createProgressTransfer} from './v18-progress-store.js?v=18';
+import {createSatzumbau,applySatzumbau,satzumbauMarkup} from './v18-satzumbau.js?v=18';
+import {MIXED_KEY,blankMixed,validateMixed,nextMixed,scoreMixedMain} from './v18-mixed.js?v=18';
 const key='a1-verben-guided-v15', roundKey='a1-verben-round-v16', epochKey='a1-verben-navigation-epoch-v16';
 const roundModes=new Set(['task','feedback','review','reviewFeedback']);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -41,9 +45,16 @@ export async function boot(legacy){
   const legacyTabs=document.querySelector('.tabs');if(legacyTabs)legacyTabs.hidden=true;
   let s=normalizeState(read(),legacy.mastered(),verbs), view='home', manual=null, query={query:'',group:'',progress:'',grammar:''}, listScroll=0,lastVerb='';
   let guided=roundModes.has(s.cursor?.kind)?sanitizeRound(read(roundKey),s.cursor.id):null;
+  const mixedIds=[...byId.keys()];
+  let mixed=validateMixed(read(MIXED_KEY),mixedIds)??blankMixed(), mixedRoute=false;
+  function newMixedCard(){
+    return nextMixed(mixed,mixedIds,{review:s.review,freshPriority:verbs.filter(v=>status(s,v.id)==='new').map(v=>v.id)});
+  }
   const save=()=>{try{localStorage.setItem(key,JSON.stringify(s));
     if(guided&&s.cursor?.id===guided.id&&roundModes.has(s.cursor.kind))localStorage.setItem(roundKey,JSON.stringify(guided));
     else localStorage.removeItem(roundKey);
+    if(mixed.turn||mixed.normalScored.length)localStorage.setItem(MIXED_KEY,JSON.stringify(mixed));
+    else localStorage.removeItem(MIXED_KEY);
   }catch{}};
   let exerciseView=null, pendingBack=0, epoch=Number(read(epochKey))||0;
   const tips=wordTips(mount), ui={esc,words,pair,title,note,action,audio,
@@ -52,16 +63,18 @@ export async function boot(legacy){
   function snapshot(){
     const k=manual?.cursor?.kind??s.cursor?.kind;
     return {view,manual,epoch,routeKey:view==='legacy'?'legacy:'+exerciseView:view==='flow'?
-      (manual?'free:'+manual.cursor.id+':'+(k==='card'?'card':'task'):'guided'):view,
+      (mixedRoute?'mixed':manual?'free:'+manual.cursor.id+':'+(k==='card'?'card':'task'):'guided'):view,
       query,listScroll,focusVerb:lastVerb,exerciseView};
   }
   function restore(data){
     clearTimeout(pendingBack);pendingBack=0;
     if(!['home','overview','practice','legacy','flow'].includes(data?.view))return;
     legacy.stop();
-    if(data.epoch!==epoch){view='home';manual=null;exerciseView=null;render(true);return;}
+    if(data.epoch!==epoch){view='home';mixedRoute=false;manual=null;exerciseView=null;render(true);return;}
     view=data.view;manual=data.manual&&byId.has(data.manual.cursor?.id)?data.manual:null;
-    if(view==='flow'&&!manual&&!s.cursor)view='home';
+    mixedRoute=view==='flow'&&data.routeKey==='mixed';
+    if(mixedRoute){manual=null;if(!mixed.cursor){mixedRoute=false;view='home';}}
+    else if(view==='flow'&&!manual&&!s.cursor)view='home';
     exerciseView=data.exerciseView;
     query={query:String(data.query?.query??'').slice(0,150),group:String(data.query?.group??''),progress:String(data.query?.progress??''),grammar:['regular','irregular'].includes(data.query?.grammar)?data.query.grammar:''};
     listScroll=Number.isFinite(data.listScroll)?Math.max(0,data.listScroll):0;
@@ -77,7 +90,18 @@ export async function boot(legacy){
       (target??mount.querySelector('#gv-query'))?.focus({preventScroll:true});
     });
   }
-  const reset=()=>{epoch++;try{localStorage.setItem(epochKey,JSON.stringify(epoch));}catch{} s=blank();guided=null;manual=null;listScroll=0;lastVerb='';query={query:'',group:'',progress:'',grammar:''};save();go('home',true,'replace');};
+  const transformRounds=new Map();
+  const transformKey=r=>[epoch,mixedRoute?'mixed':manual?'manual':'guided',r.id,r.seed].join(':');
+  const transformState=(v,r)=>{
+    if(phase(r).kind!=='done')return null;
+    const k=transformKey(r);
+    if(!transformRounds.has(k)){
+      if(transformRounds.size>=500)transformRounds.delete(transformRounds.keys().next().value);
+      transformRounds.set(k,createSatzumbau(v));
+    }
+    return transformRounds.get(k);
+  };
+  const reset=()=>{transformRounds.clear();epoch++;try{localStorage.setItem(epochKey,JSON.stringify(epoch));}catch{} s=blank();guided=null;mixed=blankMixed();mixedRoute=false;manual=null;listScroll=0;lastVerb='';query={query:'',group:'',progress:'',grammar:''};save();go('home',true,'replace');};
   function launch(id){
     if(!byId.has(id)||view!=='overview')return;
     listScroll=window.scrollY;lastVerb=id;rh.replace(snapshot());
@@ -93,13 +117,14 @@ export async function boot(legacy){
     return owner.round;
   }
   function current(){
+    if(mixedRoute)return mixed;
     if(manual)return manual;
     if(!s.cursor){s.cursor={kind:'card',id:verbs[0].id};save();}
     return s;
   }
   function go(next,focus=false,mode='push'){
     if(pendingBack){clearTimeout(pendingBack);pendingBack=0;}
-    legacy.stop();view=next;if(view!=='legacy')exerciseView=null;render(focus);
+    legacy.stop();view=next;if(view!=='flow')mixedRoute=false;if(view!=='legacy')exerciseView=null;render(focus);
     return mode==='replace'?rh.replace(snapshot()):rh.push(snapshot());
   }
   function nav(){
@@ -137,7 +162,11 @@ export async function boot(legacy){
     if(kind==='backList'){finish();return;}
     if(kind==='resetFilters'){query={query:'',group:'',progress:'',grammar:''};render(false);rh.replace(snapshot());mount.querySelector('#gv-query')?.focus();return;}
     if(kind==='legacy'){exerciseView=el.dataset.mode;go('legacy',true);return;}
-    if(kind==='resume'){manual=null;if(s.cursor?.kind==='complete'){s.cursor={kind:'card',id:(verbs.find(v=>!s.done[v.id]&&status(s,v.id)!=='learned')||verbs[0]).id};s.feedback=null;save();}go('flow',true);return;}
+    if(kind==='resume'){mixedRoute=false;manual=null;if(s.cursor?.kind==='complete'){s.cursor={kind:'card',id:(verbs.find(v=>!s.done[v.id]&&status(s,v.id)!=='learned')||verbs[0]).id};s.feedback=null;save();}go('flow',true);return;}
+    if(kind==='resumeMixed'){
+      if(!mixed.cursor&&!newMixedCard())return;
+      manual=null;mixedRoute=true;save();go('flow',true);return;
+    }
     if(kind==='retryExtra'){
       const e=availableExtras(s,groups,true).find(x=>x.key===el.dataset.extra&&s.extras[x.key]==='deferred');
       if(e){manual={cursor:{kind:e.kind,id:e.g.verbIds[0],extra:e.key},feedback:null};go('flow',true);}
@@ -151,6 +180,21 @@ export async function boot(legacy){
     if(view!=='flow')return;
     const owner=current(),c=owner.cursor,v=byId.get(c.id);
     if(!v)return;
+    if(kind.startsWith('umbau')&&roundModes.has(c.kind)){
+      const r=roundFor(owner,c),prior=transformState(v,r);
+      if(!prior)return;
+      const next=applySatzumbau(prior,kind,el.dataset.choice);
+      if(next===prior)return;
+      transformRounds.set(transformKey(r),next);
+      const ended=next.status==='finished'||next.status==='skipped';
+      render(ended);
+      if(!ended){
+        const nextTarget=next.status==='correct'||next.status==='wrong'?mount.querySelector('[data-umbau-feedback]'):
+          mount.querySelector('[data-umbau-token]:not([disabled])')||mount.querySelector('[data-action=umbauCheck]');
+        nextTarget?.focus({preventScroll:true});
+      }
+      return;
+    }
     if(kind==='task'&&c.kind==='card'){
       markSeen(s,v.id);owner.cursor={kind:'task',id:v.id};owner.feedback=null;
       if(owner!==s)owner.round=firstRound(v.id);
@@ -168,7 +212,10 @@ export async function boot(legacy){
       mount.querySelector('[data-round-feedback]')?.focus();
       return;
     }else if(kind==='roundNext'&&roundModes.has(c.kind)){
-      if(!advanceRound(roundFor(owner,c)))return;
+      const r=roundFor(owner,c), completingMain=r.main.length===5;
+      if(!advanceRound(r))return;
+      if(completingMain&&owner===mixed)scoreMixedMain(mixed,c.id,r.main,'mixed');
+      if(completingMain&&owner===s&&c.kind==='task')scoreMixedMain(mixed,c.id,r.main,'normal');
     }else if(kind==='roundPause'&&roundModes.has(c.kind)){
       save();manual=null;go('home',true);return;
     }else if(kind==='roundFinish'&&roundModes.has(c.kind)){
@@ -176,13 +223,17 @@ export async function boot(legacy){
       if(end.kind!=='done')return;
       if(!r.settled){r.settled=true;record(s,v.id,end.still===0);}
       if(manual){save();rh.replace(snapshot());finish();return;}
+      if(owner===mixed)newMixedCard();
+      else {
       guided=null;
       if(c.kind==='review'||c.kind==='reviewFeedback'){
         s.cursor=c.next?{kind:'card',id:c.next}:{kind:'complete',id:c.id};s.feedback=null;
       }else advance(s,verbs,groups,v.id,false);
+      }
     }else if(kind==='skip'&&c.kind==='card'){
       if(manual){queueSkip(s,v.id);save();finish();return;}
-      guided=null;advance(s,verbs,groups,v.id,true);
+      if(owner===mixed){queueSkip(s,v.id);newMixedCard();}
+      else {guided=null;advance(s,verbs,groups,v.id,true);}
     }else if(kind==='extraAnswer'&&['contrast','dialogue'].includes(c.kind)){
       const e=availableExtras(s,groups,!!manual).find(x=>x.key===c.extra);
       const which=Number(el.dataset.choice);
@@ -209,6 +260,8 @@ export async function boot(legacy){
     return '<article class="card gv-home">'+title('日常动词','Verben im Alltag')+note('先学一个动词，再做六道配套填空题。','Erst ein Verb lernen, dann sechs passende Lückensätze üben.')+
       '<p>'+learned+' / '+verbs.length+' '+words('已学会','gelernt')+'</p>'+
       action('resume','继续学习','Weiterlernen','',true)+(resume?'<p>'+words('继续：','Weiter mit:')+' <strong lang="de">'+esc(resume.de)+'</strong></p>':'')+
+      '<div class="gv-actions"><button type="button" data-action="resumeMixed"><span lang="de">Gemischt lernen</span> · <span lang="zh-Hans">随机学习</span></button>'+ 
+      (mixed.cursor?'<p>'+words('随机学习继续：','Gemischt weiter mit:')+' <strong lang="de">'+esc(byId.get(mixed.cursor.id).de)+'</strong></p>':'')+'</div>'+
       action('practice','专项练习','Gezielt üben')+action('overview','所有动词','Alle Verben')+
       (s.review.length?action('reviewJump','复习薄弱动词','Schwieriges wiederholen'):'')+'</article>';
   }
@@ -254,10 +307,12 @@ export async function boot(legacy){
   function screen(){
     const {cursor:c,feedback}=current(),v=byId.get(c.id);
     if(c.kind==='complete')return '<article class="card">'+title('本轮已完成','Lernrunde beendet')+note('可通过专项练习或动词列表继续。','Weiter über „Gezielt üben“ oder die Verbliste.')+action('home','返回首页','Zur Startseite','',true)+'</article>';
-    if(c.kind==='card')return cardMarkup(v,exercises.get(v.id),groups.find(g=>g.id===v.group),verbs.indexOf(v)+1,verbs.length,ui,!!manual,includeAlternates);
+    const mixedLabel=mixedRoute?'<p class="hint"><span lang="de">Gemischt lernen</span> · <span lang="zh-Hans">随机学习</span></p>':'';
+    if(c.kind==='card')return mixedLabel+cardMarkup(v,exercises.get(v.id),groups.find(g=>g.id===v.group),verbs.indexOf(v)+1,verbs.length,ui,!!manual,includeAlternates);
     if(roundModes.has(c.kind)){
       const r=roundFor(current(),c);
-      return roundMarkup(v,prompt(r,v,exercises.get(v.id)),r,ui,!!manual);
+      const bonus=satzumbauMarkup(transformState(v,r),ui,!!manual);
+      return mixedLabel+(bonus||roundMarkup(v,prompt(r,v,exercises.get(v.id)),r,ui,!!manual));
     }
     return extra(c,feedback);
   }
@@ -276,8 +331,20 @@ export async function boot(legacy){
     legacy.header(view==='flow'&&current().cursor.kind!=='complete'?verbs.findIndex(v=>v.id===current().cursor.id)+1:verbs.filter(v=>status(s,v.id)==='learned').length,verbs.length);
     if(focus){scrollToTop();mount.querySelector('[data-gv-focus]')?.focus();}
   }
+  const backupSlot=document.createElement('div');
+  backupSlot.className='gv-learner-backup';
+  const toolbar=document.getElementById('reset')?.closest('.toolbar');
+  if(toolbar)toolbar.after(backupSlot);else anchors.before(backupSlot);
+  const transfer=createProgressTransfer({storage:localStorage,verbs,groups,exercises,live:()=>({
+    guided:s,round:guided&&s.cursor?.id===guided.id&&roundModes.has(s.cursor.kind)?guided:null,mixed
+  })});
+  attachBackup({mount:backupSlot,...transfer,after:()=>setTimeout(()=>window.location.reload(),120)});
   window.A1Flow={isActive:()=>view!=='legacy',onZh:()=>translations(mount,legacy.zh()),reset,learned:id=>status(s,id)==='learned',
     audioInventory:()=>spokenTexts(verbs,groups,true)};
-  render(false);rh.init(snapshot());document.querySelector('#jsWarning')?.setAttribute('hidden','');
+  const previous=window.history.state?.[ROUTE_HISTORY_SLOT];
+  if(previous?.version===1&&previous.page===window.location.href&&previous.snapshot?.routeKey==='mixed'&&
+     previous.snapshot.view==='flow'&&previous.snapshot.epoch===epoch&&mixed.cursor)restore(previous.snapshot);
+  else render(false);
+  rh.init(snapshot());document.querySelector('#jsWarning')?.setAttribute('hidden','');
 }
 if(window.A1Legacy)boot(window.A1Legacy).catch(e=>console.error('Lernpfad nicht geladen:',e));

@@ -1,3 +1,6 @@
+import {contextualIPA} from './v18-word-ipa.js';
+import {contextualGloss} from './v18-word-gloss.js';
+
 /** One anchored, non-modal word hint at a time. */
 export function wordTips(mount){
   let current=null;
@@ -13,9 +16,21 @@ export function wordTips(mount){
     const holder=button.closest('.gv-tip-shell');
     if(!holder||!mount.contains(holder))return false;
     const tip=document.createElement('span');tip.className='gv-word-tip';tip.id='gv-word-tip-current';tip.setAttribute('role','status');
-    const zh=document.createElement('span');zh.lang='zh-Hans';zh.textContent=meaning||'暂无这个词的单独释义';
-    const de=document.createElement('strong');de.lang='de';de.textContent=spoken;
-    tip.append(de,document.createTextNode(' · '),zh);holder.append(tip);
+    const sentence=button.dataset.wordSentence;
+    const zh=document.createElement('span');zh.lang='zh-Hans';
+    zh.textContent=contextualGloss(spoken,sentence)||meaning||'暂无这个词在本句中的释义';
+    const de=document.createElement('strong');de.lang='de';de.textContent=button.textContent||spoken;
+    const pronunciation=document.createElement('span');
+    const ipa=contextualIPA(spoken,sentence);
+    if(ipa){
+      pronunciation.lang='de-fonipa';
+      pronunciation.textContent='/'+ipa+'/';
+    }else{
+      pronunciation.lang='zh-Hans';
+      pronunciation.textContent='暂无音标';
+    }
+    tip.append(de,document.createTextNode(' · '),pronunciation,document.createTextNode(' · '),zh);
+    holder.append(tip);
     button.setAttribute('aria-expanded','true');button.setAttribute('aria-controls',tip.id);
     current={button,tip,holder};
     adjust();

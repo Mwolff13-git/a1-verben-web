@@ -42,3 +42,5 @@
 .gv-grammar-regular{border-color:#72cebd}.gv-grammar-irregular{border-color:#efb987}
 .gv-expressions{margin-block:1rem}.gv-expressions dt{font-weight:700}.gv-expressions dd{margin:0 0 .65rem}.gv-expressions dd p{margin:.15rem 0}
 .gv-result .gv-name{min-width:0;overflow-wrap:anywhere}
+
+.gv-learner-backup { margin-block: .5rem .8rem; }
