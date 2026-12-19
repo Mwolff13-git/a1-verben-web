@@ -144,6 +144,17 @@ try{
    await p.evaluate(()=>history.back());await P(p,'[data-action=legacy][data-mode=conj]').waitFor();
   }finally{await c.close();}
  });
+ await test('if V16 cannot load, Safari and WeChat fallback stays visible',async()=>{
+  const c=await browser.newContext({viewport:{width:320,height:850},isMobile:true,hasTouch:true});
+  try{
+   const p=await c.newPage();
+   await p.route('**/data/v16-practice.json',route=>route.fulfill({status:503,body:'not ready'}));
+   await p.goto(local+root);
+   await p.locator('#jsWarning:visible').waitFor();
+   assert.match(await p.locator('#jsWarning').innerText(),/Safari/);
+   assert.equal(await P(p,'[data-action=resume]').count(),0);
+  }finally{await c.close();}
+ });
  assert.deepEqual(errors,[]);
  assert.deepEqual(external,[]);
 }finally{await browser.close();server.close();}
