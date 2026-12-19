@@ -49,11 +49,38 @@ test('only incorrect forms get one new item, retained position and no duplicate 
  assert.deepEqual(phase(r),{kind:'done',correct:4,reviewed:1,still:1});
 });
 test('corrupt rounds, duplicate text and incorrect forms cannot migrate silently',()=>{
- assert.deepEqual(sanitizeRound({id:'sein',main:[true],retry:[true],settled:true},'sein'),firstRound('sein'));
+ const corrupt=sanitizeRound({id:'sein',main:[true],retry:[true],settled:true},'sein');
+ assert.deepEqual(corrupt,firstRound('sein',corrupt.seed));
  const copy=structuredClone(data);
  copy.verbs.sein.round[0].answer='bist';
  assert.throws(()=>practiceCorpus(copy,verbs),/Invalid V16 item sein/);
  const dup=structuredClone(data);
  dup.verbs.sein.round[0].retry.de=dup.verbs.sein.round[0].de;
  assert.throws(()=>practiceCorpus(dup,verbs),/Duplicate V16 prompt sein/);
+});
+
+test('no universal correct button sequence, and order survives restore and retry',()=>{
+ const sequences=new Set(), retrySequences=new Set();
+ let oldPositionsScore=0;
+ for(const [j,v] of verbs.entries()){
+  const entry=entries.get(v.id),r=firstRound(v.id,j*997+731),seq=[],re=[];
+  for(let i=0;i<6;i++){
+   const item=prompt(r,v,entry),idx=item.options.indexOf(item.answer);
+   oldPositionsScore+=Number(idx===[0,2,1,0,2,1][i]);
+   seq.push(idx);
+   assert.deepEqual(prompt(sanitizeRound(JSON.parse(JSON.stringify(r)),v.id),v,entry).options,item.options);
+   assert(answerRound(r,item,(idx+1)%item.options.length));assert(advanceRound(r));
+  }
+  for(let i=0;i<6;i++){
+   const item=prompt(r,v,entry),idx=item.options.indexOf(item.answer);
+   assert.equal(item.person,i);
+   assert.notEqual(item.de,entry.rounds[i].first.de);
+   assert.deepEqual(prompt(sanitizeRound(structuredClone(r),v.id),v,entry).options,item.options);
+   re.push(idx);assert(answerRound(r,item,idx));assert(advanceRound(r));
+  }
+  sequences.add(seq.join(''));retrySequences.add(re.join(''));
+ }
+ assert(sequences.size>15);assert(retrySequences.size>15);assert(oldPositionsScore<140);
+ const previous={id:'sein',main:[true],retry:[],feedback:null,settled:false};
+ assert.equal(sanitizeRound(previous,'sein').seed,sanitizeRound(previous,'sein').seed);
 });
