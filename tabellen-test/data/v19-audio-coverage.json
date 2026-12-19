@@ -1,0 +1,509 @@
+{
+  "version": 19,
+  "baseline": "e3f51e80f884ecf4cbc0f0348f0d834b24513acf",
+  "headwords": 152,
+  "added": {
+    "reused": 8,
+    "generated": 62
+  },
+  "missing": [],
+  "generated": [
+    {
+      "lemma": "(sich) ausziehen",
+      "spoken": "sich ausziehen",
+      "path": "audio/0823130dc7b0d7a91dd2f47c.wav",
+      "sha256": "0823130dc7b0d7a91dd2f47c21c86aadf8d6674169e7a9bfc9f619a08a7cdf7c",
+      "bytes": 59600,
+      "seconds": 1.08
+    },
+    {
+      "lemma": "(sich) duschen",
+      "spoken": "sich duschen",
+      "path": "audio/24631b3097d5a15878521828.wav",
+      "sha256": "24631b3097d5a1587852182860a54925091f7e71ecd29323b773e58d4087d8dd",
+      "bytes": 51920,
+      "seconds": 0.92
+    },
+    {
+      "lemma": "(sich) freuen",
+      "spoken": "sich freuen",
+      "path": "audio/f4b0ad974020e3a833fb9a1c.wav",
+      "sha256": "f4b0ad974020e3a833fb9a1c4ff47efc2c3cdf82f0241fa5d6bf4b8751cc5c92",
+      "bytes": 44720,
+      "seconds": 0.77
+    },
+    {
+      "lemma": "(sich) waschen",
+      "spoken": "sich waschen",
+      "path": "audio/c4f125f7292517b9c547b7d3.wav",
+      "sha256": "c4f125f7292517b9c547b7d3f42d3f4098e724405bb9211e662d0c755d708ce7",
+      "bytes": 46640,
+      "seconds": 0.81
+    },
+    {
+      "lemma": "abfliegen",
+      "spoken": "abfliegen",
+      "path": "audio/0132c178cc67d71e0873c71d.wav",
+      "sha256": "0132c178cc67d71e0873c71d1a6310ff4bf54f6e42c4c5901b1091f1f6ff54d5",
+      "bytes": 37040,
+      "seconds": 0.61
+    },
+    {
+      "lemma": "anbieten",
+      "spoken": "anbieten",
+      "path": "audio/45027506f54add5ff0e48fbc.wav",
+      "sha256": "45027506f54add5ff0e48fbc5553cd941a0793945dc60490e9cb9d03134c96b1",
+      "bytes": 38480,
+      "seconds": 0.64
+    },
+    {
+      "lemma": "anklicken",
+      "spoken": "anklicken",
+      "path": "audio/a5088221d79f4f595832c450.wav",
+      "sha256": "a5088221d79f4f595832c450615bcb8303becd1a2102999ddeaccc32bf8f93bd",
+      "bytes": 43280,
+      "seconds": 0.74
+    },
+    {
+      "lemma": "anmachen",
+      "spoken": "anmachen",
+      "path": "audio/1a07df87d99cbf6d0cc6929e.wav",
+      "sha256": "1a07df87d99cbf6d0cc6929e10d5f10911ce41d5586466af8894cf1a484d1054",
+      "bytes": 38000,
+      "seconds": 0.63
+    },
+    {
+      "lemma": "ausmachen",
+      "spoken": "ausmachen",
+      "path": "audio/f78edba56f793867a5a73637.wav",
+      "sha256": "f78edba56f793867a5a7363714b316d2a29ae8e75b727fd51ee93645f0b77086",
+      "bytes": 49040,
+      "seconds": 0.86
+    },
+    {
+      "lemma": "aussehen",
+      "spoken": "aussehen",
+      "path": "audio/83c09dc1c2c813d582230913.wav",
+      "sha256": "83c09dc1c2c813d582230913db63c785ff827901afadec61438d7be629306355",
+      "bytes": 35120,
+      "seconds": 0.57
+    },
+    {
+      "lemma": "baden",
+      "spoken": "baden",
+      "path": "audio/f0b50d4c8be6d0b2d382f23f.wav",
+      "sha256": "f0b50d4c8be6d0b2d382f23f9a8deda836667f989b713fd3d1cc8fa60a757c13",
+      "bytes": 29360,
+      "seconds": 0.45
+    },
+    {
+      "lemma": "bedeuten",
+      "spoken": "bedeuten",
+      "path": "audio/92001d8b57e72e8bee12005c.wav",
+      "sha256": "92001d8b57e72e8bee12005c88eb88803719cf51afa5df7f33c82490795e0765",
+      "bytes": 38000,
+      "seconds": 0.63
+    },
+    {
+      "lemma": "bekommen",
+      "spoken": "bekommen",
+      "path": "audio/64f197331954be8736822d6d.wav",
+      "sha256": "64f197331954be8736822d6d0298a00fd8dd63e0b7e5a3352e43ffeb1503247b",
+      "bytes": 33680,
+      "seconds": 0.54
+    },
+    {
+      "lemma": "benutzen",
+      "spoken": "benutzen",
+      "path": "audio/cd64de7273b07edb4893c50e.wav",
+      "sha256": "cd64de7273b07edb4893c50eb508d0e9669d13a59e27b5c3a46da982696d563f",
+      "bytes": 39440,
+      "seconds": 0.66
+    },
+    {
+      "lemma": "danken",
+      "spoken": "danken",
+      "path": "audio/3a9bc1a050945dc0d3a0f681.wav",
+      "sha256": "3a9bc1a050945dc0d3a0f681bf81cced94a802cd75f145c0e4995a1039dbe337",
+      "bytes": 29360,
+      "seconds": 0.45
+    },
+    {
+      "lemma": "drucken",
+      "spoken": "drucken",
+      "path": "audio/09dcfd275b4bdab3879c441a.wav",
+      "sha256": "09dcfd275b4bdab3879c441a2d47f66f785eb800135047f3a49161da11c47c16",
+      "bytes": 32720,
+      "seconds": 0.52
+    },
+    {
+      "lemma": "drücken",
+      "spoken": "drücken",
+      "path": "audio/a7e1fac2bcc4194b5cb3b350.wav",
+      "sha256": "a7e1fac2bcc4194b5cb3b35068bb91db6ce74f46324c085f866c897e493fc2ac",
+      "bytes": 28880,
+      "seconds": 0.44
+    },
+    {
+      "lemma": "empfehlen",
+      "spoken": "empfehlen",
+      "path": "audio/81db204fe14d1e63666acadf.wav",
+      "sha256": "81db204fe14d1e63666acadf1994bc11fc41b6768f5b7b669b06aa6c54e28c5e",
+      "bytes": 38960,
+      "seconds": 0.65
+    },
+    {
+      "lemma": "enden",
+      "spoken": "enden",
+      "path": "audio/f1478063fb9db532521ddf9c.wav",
+      "sha256": "f1478063fb9db532521ddf9cd365a78bfe0304d789730d9e7708eae2c3e6dcf1",
+      "bytes": 34160,
+      "seconds": 0.55
+    },
+    {
+      "lemma": "erklären",
+      "spoken": "erklären",
+      "path": "audio/53e89bb58fe9eef3a0e0f6e2.wav",
+      "sha256": "53e89bb58fe9eef3a0e0f6e20543496eacf801143da7ea8f5a1d32269918eabb",
+      "bytes": 40880,
+      "seconds": 0.69
+    },
+    {
+      "lemma": "erlauben",
+      "spoken": "erlauben",
+      "path": "audio/b06236bd8b2137f3ebdcaa62.wav",
+      "sha256": "b06236bd8b2137f3ebdcaa628bd22cf027fa5680ea50d14d279915c458971752",
+      "bytes": 35120,
+      "seconds": 0.57
+    },
+    {
+      "lemma": "erzählen",
+      "spoken": "erzählen",
+      "path": "audio/306d73b04316011e1052096e.wav",
+      "sha256": "306d73b04316011e1052096e9643a64533e2c2157d96070b4af5879c386a403c",
+      "bytes": 39440,
+      "seconds": 0.66
+    },
+    {
+      "lemma": "fernsehen",
+      "spoken": "fernsehen",
+      "path": "audio/c5c31da4842047c21fb1a8b7.wav",
+      "sha256": "c5c31da4842047c21fb1a8b7c9a719453bb3028a9a9199569c46a84c1af6616b",
+      "bytes": 40400,
+      "seconds": 0.68
+    },
+    {
+      "lemma": "fliegen",
+      "spoken": "fliegen",
+      "path": "audio/8e9523822e3b45bb4ef424a0.wav",
+      "sha256": "8e9523822e3b45bb4ef424a0dd82ceacd9242b7fc1c9b5f47ac949f5616464ac",
+      "bytes": 35120,
+      "seconds": 0.57
+    },
+    {
+      "lemma": "gefallen",
+      "spoken": "gefallen",
+      "path": "audio/ceff228118e1c212f0b308b8.wav",
+      "sha256": "ceff228118e1c212f0b308b849613625ebf6935be8d1baa5165cfddafdabbaa6",
+      "bytes": 39920,
+      "seconds": 0.67
+    },
+    {
+      "lemma": "gewinnen",
+      "spoken": "gewinnen",
+      "path": "audio/fb867abbfe0e65d45e4d6568.wav",
+      "sha256": "fb867abbfe0e65d45e4d65684cebf955dee014721ce458d0d2e03c75714c9972",
+      "bytes": 29360,
+      "seconds": 0.45
+    },
+    {
+      "lemma": "glauben",
+      "spoken": "glauben",
+      "path": "audio/05946d392a0da476777f7203.wav",
+      "sha256": "05946d392a0da476777f7203c5ac8de229e7f15b3556c557d543c4161c2045af",
+      "bytes": 34160,
+      "seconds": 0.55
+    },
+    {
+      "lemma": "grillen",
+      "spoken": "grillen",
+      "path": "audio/bf033a9b92e0bf543817453f.wav",
+      "sha256": "bf033a9b92e0bf543817453ff8c0c89aa76e8923a171ee60dc4705ecfc5d41e8",
+      "bytes": 31280,
+      "seconds": 0.49
+    },
+    {
+      "lemma": "halten",
+      "spoken": "halten",
+      "path": "audio/bd33e114a50f56d746d99d02.wav",
+      "sha256": "bd33e114a50f56d746d99d0233ee53e48f3e83f591c75a6bb01cd319c96f86bd",
+      "bytes": 32240,
+      "seconds": 0.51
+    },
+    {
+      "lemma": "heiraten",
+      "spoken": "heiraten",
+      "path": "audio/7265934727fba700ce0c2618.wav",
+      "sha256": "7265934727fba700ce0c2618bdd69eb7dcee7bf089422e220ce682f3944031ac",
+      "bytes": 41360,
+      "seconds": 0.7
+    },
+    {
+      "lemma": "holen",
+      "spoken": "holen",
+      "path": "audio/a4ee56b34e7bf979409842c2.wav",
+      "sha256": "a4ee56b34e7bf979409842c2857ebf963dd32137440c829d02ddee3a247d250d",
+      "bytes": 33680,
+      "seconds": 0.54
+    },
+    {
+      "lemma": "kennenlernen",
+      "spoken": "kennenlernen",
+      "path": "audio/e08e01352caa195ac48f2e47.wav",
+      "sha256": "e08e01352caa195ac48f2e47f4b4017e3d02b2cf5d2ed542dafd7e97531a0eef",
+      "bytes": 45200,
+      "seconds": 0.78
+    },
+    {
+      "lemma": "kriegen",
+      "spoken": "kriegen",
+      "path": "audio/00bc83e1f49ed3b93be90312.wav",
+      "sha256": "00bc83e1f49ed3b93be9031285e11b60011561037f730a50293ed210de7c4a86",
+      "bytes": 28400,
+      "seconds": 0.43
+    },
+    {
+      "lemma": "lachen",
+      "spoken": "lachen",
+      "path": "audio/15b29f1e425ad913d5164bd4.wav",
+      "sha256": "15b29f1e425ad913d5164bd483375907fad0c76199b858357bcfdb7d129fb7f7",
+      "bytes": 29360,
+      "seconds": 0.45
+    },
+    {
+      "lemma": "laufen",
+      "spoken": "laufen",
+      "path": "audio/9c1b9fea0c6f80231ed2c066.wav",
+      "sha256": "9c1b9fea0c6f80231ed2c06634735f8dd3fcac2c0c275183ae254825a3674ba3",
+      "bytes": 40400,
+      "seconds": 0.68
+    },
+    {
+      "lemma": "leben",
+      "spoken": "leben",
+      "path": "audio/5b0a1e159bd44943abe4a1d5.wav",
+      "sha256": "5b0a1e159bd44943abe4a1d5a3341bd2c050bd16772c9d81642debf37374e071",
+      "bytes": 32240,
+      "seconds": 0.51
+    },
+    {
+      "lemma": "legen",
+      "spoken": "legen",
+      "path": "audio/66b10134119b1c42981f1933.wav",
+      "sha256": "66b10134119b1c42981f19338bd0ab9e427f53694ce497eff13661e3b4742d8c",
+      "bytes": 28400,
+      "seconds": 0.43
+    },
+    {
+      "lemma": "lieben",
+      "spoken": "lieben",
+      "path": "audio/741e0c99bdd060730fd826eb.wav",
+      "sha256": "741e0c99bdd060730fd826eb466eb01eb91ceb3d602c883afc708761de6ea96d",
+      "bytes": 29840,
+      "seconds": 0.46
+    },
+    {
+      "lemma": "liegen",
+      "spoken": "liegen",
+      "path": "audio/062bc230e13638ea48be1eb3.wav",
+      "sha256": "062bc230e13638ea48be1eb3a1b64832ea8ca7690d4c4db1e648c78dd4e8d064",
+      "bytes": 36560,
+      "seconds": 0.6
+    },
+    {
+      "lemma": "mieten",
+      "spoken": "mieten",
+      "path": "audio/28ff18871b9c2e744a15c65b.wav",
+      "sha256": "28ff18871b9c2e744a15c65b79468f8501f39b2d037baefb95baccc759847e16",
+      "bytes": 33200,
+      "seconds": 0.53
+    },
+    {
+      "lemma": "mitkommen",
+      "spoken": "mitkommen",
+      "path": "audio/0b90c675cf7561030d61e115.wav",
+      "sha256": "0b90c675cf7561030d61e1153ef2760713defc1ed8fb0308b75fb6ce54cddf65",
+      "bytes": 31760,
+      "seconds": 0.5
+    },
+    {
+      "lemma": "mitnehmen",
+      "spoken": "mitnehmen",
+      "path": "audio/4c6e73676a2f6f8ae6320170.wav",
+      "sha256": "4c6e73676a2f6f8ae6320170f5000625bbe0bb41e6c791fc97a93702de1f89bb",
+      "bytes": 40880,
+      "seconds": 0.69
+    },
+    {
+      "lemma": "mögen",
+      "spoken": "mögen",
+      "path": "audio/47a71a27e9c5c7edf8b0c149.wav",
+      "sha256": "47a71a27e9c5c7edf8b0c1494bfe0b47fa6fbc5c784e19087d769af917428ca1",
+      "bytes": 33680,
+      "seconds": 0.54
+    },
+    {
+      "lemma": "rauchen",
+      "spoken": "rauchen",
+      "path": "audio/bd6a75c1a961673f971c6fd1.wav",
+      "sha256": "bd6a75c1a961673f971c6fd14e12fd8a3df8c32a52fea734276630a63a7952cc",
+      "bytes": 35600,
+      "seconds": 0.58
+    },
+    {
+      "lemma": "regnen",
+      "spoken": "regnen",
+      "path": "audio/23766e69ae3b1b281d49b7eb.wav",
+      "sha256": "23766e69ae3b1b281d49b7ebc1192fa1010e38bbe4272105610a9eb9b5f427ca",
+      "bytes": 45680,
+      "seconds": 0.79
+    },
+    {
+      "lemma": "reisen",
+      "spoken": "reisen",
+      "path": "audio/c57f0ed18ca75bab3353bfd0.wav",
+      "sha256": "c57f0ed18ca75bab3353bfd055b59044f53b3aeb12e18695c05847c178044d54",
+      "bytes": 35600,
+      "seconds": 0.58
+    },
+    {
+      "lemma": "riechen",
+      "spoken": "riechen",
+      "path": "audio/c294572c43df56999056a665.wav",
+      "sha256": "c294572c43df56999056a665766b3032c4d978e46c5fc51d29f9b5e3eef67d4e",
+      "bytes": 34160,
+      "seconds": 0.55
+    },
+    {
+      "lemma": "scheinen",
+      "spoken": "scheinen",
+      "path": "audio/e34dcff7605a2ee4074c21a9.wav",
+      "sha256": "e34dcff7605a2ee4074c21a94e732ff6038e065807392b62c5067a77660728bd",
+      "bytes": 40880,
+      "seconds": 0.69
+    },
+    {
+      "lemma": "sich kümmern",
+      "spoken": "sich kümmern",
+      "path": "audio/4b6c25766f077083302dd085.wav",
+      "sha256": "4b6c25766f077083302dd085da0158c73e0459038ebced22fc22c59c8e395ee0",
+      "bytes": 40400,
+      "seconds": 0.68
+    },
+    {
+      "lemma": "sitzen",
+      "spoken": "sitzen",
+      "path": "audio/5c5330b4aaffdd3907ff8a64.wav",
+      "sha256": "5c5330b4aaffdd3907ff8a645857e8f76554aabf6bd368afad5fd6e9078c816a",
+      "bytes": 38480,
+      "seconds": 0.64
+    },
+    {
+      "lemma": "stehen",
+      "spoken": "stehen",
+      "path": "audio/093d5f4230bbd16c31e06625.wav",
+      "sha256": "093d5f4230bbd16c31e06625889f6cd968ad255dc371508fa1d9fd97785e42a1",
+      "bytes": 33680,
+      "seconds": 0.54
+    },
+    {
+      "lemma": "studieren",
+      "spoken": "studieren",
+      "path": "audio/a7ddaa62c92fffb9ee3c8904.wav",
+      "sha256": "a7ddaa62c92fffb9ee3c8904618ab510382ba1a3000501d8092acb602a0da872",
+      "bytes": 42320,
+      "seconds": 0.72
+    },
+    {
+      "lemma": "telefonieren",
+      "spoken": "telefonieren",
+      "path": "audio/c4480351d6cfbe9afb424cff.wav",
+      "sha256": "c4480351d6cfbe9afb424cffad0e933c225a8549beb450c336f6d5ef25a11f94",
+      "bytes": 48560,
+      "seconds": 0.85
+    },
+    {
+      "lemma": "übernachten",
+      "spoken": "übernachten",
+      "path": "audio/91c8f694b1189dfddf7364cb.wav",
+      "sha256": "91c8f694b1189dfddf7364cb3c493cdcee7937d1a2ccea333e87dbe3efc84e8c",
+      "bytes": 37520,
+      "seconds": 0.62
+    },
+    {
+      "lemma": "überweisen",
+      "spoken": "überweisen",
+      "path": "audio/1af2d901443562f0bf6ddbe8.wav",
+      "sha256": "1af2d901443562f0bf6ddbe82092b7940e7a74b450855388331086a0b77422be",
+      "bytes": 41840,
+      "seconds": 0.71
+    },
+    {
+      "lemma": "verdienen",
+      "spoken": "verdienen",
+      "path": "audio/b498e590925008a998f4bbc5.wav",
+      "sha256": "b498e590925008a998f4bbc55822ac9af602eb7a4829f25d36e2614516a06d4f",
+      "bytes": 43280,
+      "seconds": 0.74
+    },
+    {
+      "lemma": "verkaufen",
+      "spoken": "verkaufen",
+      "path": "audio/14a7a3a63085c103e4d73f7c.wav",
+      "sha256": "14a7a3a63085c103e4d73f7c8354d9e4a5eba25285f8fe450daf9c5d7d9b6c87",
+      "bytes": 41840,
+      "seconds": 0.71
+    },
+    {
+      "lemma": "vermieten",
+      "spoken": "vermieten",
+      "path": "audio/89b5211081b1193e173cee2c.wav",
+      "sha256": "89b5211081b1193e173cee2c0ce9cae1fcfe41ff57d78abb6c49035b421de292",
+      "bytes": 38000,
+      "seconds": 0.63
+    },
+    {
+      "lemma": "weh tun",
+      "spoken": "weh tun",
+      "path": "audio/0d4951d0943b54d92ddee128.wav",
+      "sha256": "0d4951d0943b54d92ddee12892e84ab83362a12a133c11e598c3a2519b8b4583",
+      "bytes": 35600,
+      "seconds": 0.58
+    },
+    {
+      "lemma": "werden",
+      "spoken": "werden",
+      "path": "audio/c13e82dfd4348b5707037af9.wav",
+      "sha256": "c13e82dfd4348b5707037af90f0031f3ef586664a3c0cdf773bab60353a68db6",
+      "bytes": 32240,
+      "seconds": 0.51
+    },
+    {
+      "lemma": "wissen",
+      "spoken": "wissen",
+      "path": "audio/a1f8f3a06c5e425b05180d10.wav",
+      "sha256": "a1f8f3a06c5e425b05180d10e1dbd3e5367695712981809ccc7817fc470396a9",
+      "bytes": 31760,
+      "seconds": 0.5
+    },
+    {
+      "lemma": "wollen",
+      "spoken": "wollen",
+      "path": "audio/ed4e82d7bdc9dd12ad6f8b28.wav",
+      "sha256": "ed4e82d7bdc9dd12ad6f8b28a70926617e7f7492bc4c5fab8aac1f8284d83cda",
+      "bytes": 31760,
+      "seconds": 0.5
+    }
+  ],
+  "note": "Neue deutsche Lautbeispiele: Google Gemini Batch, Stimme 27, WAV. Technisch geprüft; keine pauschale manuelle Ausspracheprüfung. Die separaten Suchausdrücke unter „sein“ zählen nicht als zusätzliche Verben."
+}
