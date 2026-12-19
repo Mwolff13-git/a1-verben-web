@@ -89,9 +89,9 @@ export function search(verbs,s,{query='',group='',progress=''}={}){
 }
 export function solution(t){return typeof t.solution==='object'?t.solution.de:(t.solution||t.de.replace(/_{2,}/,t.options[t.correct]));}
 export function explain(t,which,verb){
+  if(which===t.correct)return {de:t.hintDe,zh:t.hintZh};
   const f=t.feedback?.[which];
   if(f?.de&&f?.zh)return f;
-  if(which===t.correct)return {de:t.hintDe,zh:t.hintZh};
   const picked=t.options[which],people=['ich','du','er/sie/es','wir','ihr','sie/Sie'];
   const matches=verb.forms.flatMap((x,i)=>norm(x)===norm(picked)?[people[i]]:[]);
   if(norm(picked)===norm(verb.de))return {de:'„'+picked+'“ ist hier die Grundform. '+t.hintDe,zh:'“'+picked+'”在这里是动词原形。'+t.hintZh};

@@ -41,7 +41,7 @@ export async function boot(legacy){
     if(!s.cursor){s.cursor={kind:'card',id:verbs[0].id};save();}
     return s;
   }
-  function go(next,focus=false){view=next;if(view!=='legacy')exerciseView=null;render(focus);}
+  function go(next,focus=false){legacy.stop();view=next;if(view!=='legacy')exerciseView=null;render(focus);}
   function nav(){
     anchors.innerHTML=action('home','首页','Start')+action('overview','所有动词','Alle Verben')+action('practice','专项练习','Gezielt üben');
     const b=anchors.querySelector('[data-action="'+(view==='flow'?'home':view==='legacy'?'practice':view)+'"]');
@@ -123,7 +123,7 @@ export async function boot(legacy){
       if(manual){s.extras[c.extra]=skipped?'deferred':'done';save();finish('practice');return;}
       finishExtra(s,groups,skipped);
     }else return;
-    save();render(true);
+    legacy.stop();save();render(true);
   }
   anchors.addEventListener('click',e=>clicked(anchors,e));mount.addEventListener('click',e=>clicked(mount,e));
   function overviewRows(){

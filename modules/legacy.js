@@ -111,8 +111,9 @@ window.A1Legacy={
  }},
  mastered:()=>({...saved}),
  zh:()=>$('#showZh').checked,
- header:(n,total)=>{$('#counter').textContent=n+' / '+total;$('#bar').style.width=(n/total*100)+'%';},
+ header:(n,total)=>{$('#counter').textContent=n+' / '+total;$('#bar').style.width=(n/total*100)+'%';const p=$('#taskProgress');if(p){p.setAttribute('aria-valuemax',total);p.setAttribute('aria-valuenow',n);p.setAttribute('aria-valuetext',n+' / '+total);}},
  open:mode=>{tab=mode;if(tab==='test')startTest();if(tab==='practice'){practiceIndex=0;practiceCorrect=0;practiceWrong=[];practiceFinished=false;}render();},
  play:speak,
+ stop:()=>{googlePlayer?.stop();mediaStatus.textContent='';},
  wordMeaning:(w,sentence)=>wordInSentence[sentence]?.[w.toLocaleLowerCase('de-DE')]||wordZh[w.toLocaleLowerCase('de-DE')]
 };
