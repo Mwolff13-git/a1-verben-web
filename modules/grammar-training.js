@@ -3,7 +3,7 @@ import {topics} from './grammar-topics.js';
 const labels=['规则动词','不规则动词','陈述句','一般疑问句','特殊疑问句','否定','情态动词','礼貌表达愿望'];
 export function groupQuestions(original){
   return [...Array.from(new Set(original.map(q=>q.topic)),(de,i)=>({
-    id:'v17-'+(i+1),de,zh:labels[i],items:original.flatMap((q,j)=>q.topic===de?[{...q,id:'v17-item-'+(j+1),correct:q.choices.indexOf(q.answer)}]:[])
+    id:'v17-'+(i+1),de,zh:labels[i],items:original.flatMap((q,j)=>q.topic===de?[{...q,...(q.topic==='Ja/Nein-Frage'?{de:'Bilde eine neutrale Ja/Nein-Frage, bei der das konjugierte Verb zuerst steht.',cn:'哪一句是动词放在句首的一般疑问句？'}:{}),id:'v17-item-'+(j+1),correct:q.choices.indexOf(q.answer)}]:[])
   })),...topics];
 }
 const pair=(de,zh)=>'<span lang="de">'+de+'</span> · <span lang="zh-Hans">'+zh+'</span>';
