@@ -38,6 +38,7 @@ test('all 912 missed forms get a different bilingual prompt, same target, choice
    assert.equal(item.de.split('___').length,2);
    assert.match(item.zh,/\p{Script=Han}/u);
    assert.equal(item.options.filter(x=>x===item.answer).length,1);
+   if(entry.goethe)assert.deepEqual(item.options,prompt(run,verb,{...entry,goethe:false}).options);
    assert.ok(answerRound(run,item,item.options.indexOf(item.answer)));
    const revived=sanitizeRound(JSON.parse(JSON.stringify(run)),verb.id);
    assert.deepEqual(prompt(revived,verb,entry),item);

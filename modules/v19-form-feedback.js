@@ -32,10 +32,10 @@ drucken|die Speisekarte auf Papier|把菜单打印在纸上
 drücken|auf den gelben Knopf|按黄色按钮
 dürfen|im Hof spielen|可以在院子里玩
 (sich) duschen|% nach dem Schwimmen|游泳后洗澡
-einladen|die Nachbarn zum Kaffee ein|邀请邻居来喝咖啡
+einladen|die Freunde zur Hochzeit ein|邀请朋友来参加婚礼
 empfehlen|den kleinen Park am Bahnhof|推荐火车站旁边的小公园
 enden|mit einer kurzen Frage|以一个简短的问题结束
-entschuldigen|% für den Fehler|为这个错误道歉
+entschuldigen|% für die Verspätung|为迟到道歉
 erklären|den Kindern das Spiel|给孩子们解释这个游戏
 erlauben|den Gästen eine Pause|允许客人休息一下
 erzählen|eine Geschichte über Berlin|讲一个关于柏林的故事
@@ -55,12 +55,12 @@ halten|vor dem Eingang|在入口前停下
 heiraten|im Mai in Köln|五月在科隆结婚
 holen|noch eine Tasse aus der Küche|再从厨房拿一只杯子
 hören|am Abend Musik|晚上听音乐
-kennen|den neuen Lehrer|认识这位新老师
+kennen|den Koch aus dem Restaurant|认识那家餐厅的厨师
 kennenlernen|beim Kurs viele Leute kennen|在课上认识许多人
 kochen|am Mittwoch Reis|星期三煮米饭
 kriegen|morgen eine Antwort|明天收到回复
 sich kümmern|% um die Katze|照顾这只猫
-lachen|über den Witz|听了这个笑话就笑了
+lachen|über den lustigen Film|被这部有趣的电影逗笑
 laufen|morgens zum Bäcker|早上跑去面包店
 leben|seit einem Jahr in Bonn|在波恩生活一年了
 legen|das Handy auf den Tisch|把手机放在桌上
@@ -73,7 +73,7 @@ mitmachen|beim Quiz im Kurs mit|参加课上的小测验
 mitnehmen|den Regenschirm ins Büro mit|带雨伞去办公室
 mögen|frisches Brot|喜欢新鲜面包
 Rad fahren|am Wochenende Rad|周末骑自行车
-rauchen|nicht im Haus|不在屋里抽烟
+rauchen|nur vor dem Bahnhof|只在火车站外抽烟
 regnen|oft im November|十一月经常下雨
 reisen|im April nach Bremen|四月去不来梅旅行
 reparieren|am Freitag das Radio|星期五修理收音机
@@ -99,7 +99,7 @@ tun|etwas für die Schule|为学校做点事
 überweisen|das Geld an die Schule|把钱汇给学校
 umziehen|nächsten Mai nach Leipzig um|明年五月搬到莱比锡
 unterschreiben|den Brief am Ende|在信的末尾签名
-verdienen|im Sommer etwas Geld|夏天挣一点钱
+verdienen|beim Bäcker etwas Geld|在面包店挣一点钱
 verkaufen|im Laden frische Äpfel|在店里卖新鲜苹果
 vermieten|ein Zimmer in der Stadt|在市区出租一个房间
 (sich) vorstellen|% mit Vornamen vor|用名字自我介绍
