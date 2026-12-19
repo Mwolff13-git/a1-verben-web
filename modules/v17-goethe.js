@@ -53,7 +53,7 @@ export function extendGoethe(original,meta,batches){
        const source=marked?line.slice(0,-2):line;
        assert((source.match(/~/g)||[]).length===1&&/[.?!]$/u.test(source),'Lücke '+de+' '+i);
        const first=source.replace('~','___'), f=forms[person];
-       if(tail)assert(new RegExp('\\b'+tail+'[.!?]$','u').test(first),'Verbzusatz '+de);
+       if(tail)assert(new RegExp('\\b'+tail+'(?:, oder)?[.!?]$','u').test(first),'Verbzusatz '+de);
        if(restricted[id])assert(restricted[id].includes(person),'Unübliche Person '+de);
        const at=first.indexOf('___'),answer=at===0?prefix(f,f[0].toUpperCase()):f;
        return {de:first,zh:finish(zh[i]),answer,person};
@@ -77,7 +77,7 @@ export function extendGoethe(original,meta,batches){
        aliases:[de.replace(/^\(sich\) /,'')],examples,spokenLemma:de.replace(/^\(sich\) /,''),
        task:{...row,options,correct:0,hintDe:lesson[0],hintZh:lesson[1]}};
      entries.set(id,{goethe:true,rounds:rows.map(r=>({first:r,retry:r,person:r.person})),
-        notes:{de:lesson[0],zh:lesson[1],highlights:indexes.filter(i=>showForms[i]!=='—').map(i=>forms[i])}});
+        notes:{de:lesson[0],zh:lesson[1],highlightRows:indexes.filter(i=>showForms[i]!=='—')}});
      return v;
    });
  });
