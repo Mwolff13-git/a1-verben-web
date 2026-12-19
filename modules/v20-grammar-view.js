@@ -2,7 +2,7 @@
 import {begin,item,ready,act} from './v20-grammar-model.js?v=20';
 
 const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pair=(o,hide=false)=>'<span lang="de">'+E(o?.de)+'</span>'+(o?.zh?' <span lang="zh-Hans"'+(hide?' class="gv-translation"':'')+'>· '+E(o.zh)+'</span>':'');
+const pair=(o,hide=false)=>'<span lang="de">'+E(o?.de)+'</span>'+(o?.zh?' <span lang="zh-Hans"'+(hide?' class="zh gv-translation"':'')+'>· '+E(o.zh)+'</span>':'');
 const bi=(de,zh)=>pair({de,zh});
 const p=(o,hide=false)=>o?'<p>'+pair(o,hide)+'</p>':'';
 const b=(de,zh,key,attrs='')=>'<button type="button" data-v20="'+E(key)+'" '+attrs+'>'+bi(de,zh)+'</button>';
@@ -16,7 +16,7 @@ const head=(de,zh,kind='h2')=>'<'+kind+' class="gv20-head" tabindex="-1">'+bi(de
 
 export function ruleMarkup(t) {
   return '<div class="gv20-content">'+p(t.lead)+
-    '<div class="gv20-contrast">'+t.contrast.map(x=>'<div><p lang="de">'+fmt(x.de,x.focus)+'</p><p lang="zh-Hans" class="gv-translation">'+fmt(x.zh,x.focusZh)+'</p></div>').join('')+'</div>'+
+    '<div class="gv20-contrast">'+t.contrast.map(x=>'<div><p lang="de">'+fmt(x.de,x.focus)+'</p><p lang="zh-Hans" class="zh gv-translation">'+fmt(x.zh,x.focusZh)+'</p></div>').join('')+'</div>'+
     p(t.summary)+'<details><summary>'+bi('Warum?','为什么？')+'</summary>'+p(t.why)+
     '<p><strong>'+bi('Achtung:','注意：')+'</strong> '+pair(t.trap)+'</p></details></div>';
 }
