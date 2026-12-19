@@ -9,7 +9,8 @@ export function cardMarkup(v,entry,g,i,total,ui,manual,includeAlternates){
     const i=f.indexOf(chosen);
     return esc(f.slice(0,i))+'<mark>'+esc(chosen)+'</mark>'+esc(f.slice(i+chosen.length));
   };
-  const rows=persons.map((p,i)=>'<tr><th scope="row" lang="de">'+esc(p)+'</th><td lang="de">'+annotate((v.showForms||v.forms)[i])+'</td></tr>').join('');
+  const annotateNew=(v,i)=>'<mark>'+esc(v.forms[i])+'</mark>'+esc((v.showForms||v.forms)[i].slice(v.forms[i].length));
+  const rows=persons.map((p,i)=>'<tr><th scope="row" lang="de">'+esc(p)+'</th><td lang="de">'+(notes?.highlightRows?.includes(i)?annotateNew(v,i):annotate((v.showForms||v.forms)[i]))+'</td></tr>').join('');
   return '<article class="card gv-card"><small>'+i+' / '+total+' · '+words(g.zh,g.de)+'</small>'+
     '<h2 lang="de">'+(hasAudio(v.spokenLemma||v.de)?'<button type="button" class="gv-verb-head" data-gv-focus data-action="audio" data-spoken="'+esc(v.spokenLemma||v.de)+'" aria-label="'+esc('听动词 '+v.de+' · '+v.de+' anhören')+'">'+
       esc(v.de)+' <span aria-hidden="true">🔊</span></button>':'<span tabindex="-1" data-gv-focus>'+esc(v.de)+'</span>')+'</h2><p class="zh" lang="zh-Hans">'+esc(v.zh)+'</p>'+
