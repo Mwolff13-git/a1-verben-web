@@ -17,23 +17,27 @@ export function wordTips(mount){
     const de=document.createElement('strong');de.lang='de';de.textContent=spoken;
     tip.append(de,document.createTextNode(' · '),zh);holder.append(tip);
     button.setAttribute('aria-expanded','true');button.setAttribute('aria-controls',tip.id);
-    current={button,tip};
-    const adjust=()=>{
-      if(current?.tip!==tip||!tip.isConnected)return;
-      tip.style.setProperty('--gv-tip-shift','0px');
-      const box=tip.getBoundingClientRect(), parent=holder.closest('.gv-card')?.getBoundingClientRect();
-      const left=Math.max(8,(parent?.left??0)+12), right=Math.min(window.innerWidth-8,(parent?.right??window.innerWidth)-12);
-      const limit=right-left;
-      if(limit>0)tip.style.maxWidth=limit+'px';
-      const placed=tip.getBoundingClientRect();
-      let shift=0;
-      if(placed.right>right)shift-=placed.right-right;
-      if(placed.left+shift<left)shift+=left-(placed.left+shift);
-      tip.style.setProperty('--gv-tip-shift',shift+'px');
-    };
+    current={button,tip,holder};
     adjust();
     return true;
   };
+  function adjust(){
+    if(!current?.tip.isConnected)return;
+    const {tip,holder}=current,viewport=window.visualViewport;
+    const leftBound=viewport?.offsetLeft??0, width=viewport?.width??window.innerWidth;
+    tip.style.setProperty('--gv-tip-shift','0px');
+    const parent=holder.closest('.gv-card')?.getBoundingClientRect();
+    const left=Math.max(leftBound+8,(parent?.left??0)+12),right=Math.min(leftBound+width-8,(parent?.right??window.innerWidth)-12);
+    if(right>left)tip.style.maxWidth=(right-left)+'px';
+    const placed=tip.getBoundingClientRect();
+    let shift=0;
+    if(placed.right>right)shift-=placed.right-right;
+    if(placed.left+shift<left)shift+=left-(placed.left+shift);
+    tip.style.setProperty('--gv-tip-shift',shift+'px');
+  }
+  window.addEventListener('resize',adjust,{passive:true});
+  window.visualViewport?.addEventListener('resize',adjust,{passive:true});
+  window.visualViewport?.addEventListener('scroll',adjust,{passive:true});
   mount.addEventListener('keydown',e=>{if(e.key==='Escape'&&current){e.preventDefault();close();}});
   mount.addEventListener('click',e=>{if(current&&!e.target.closest('.gv-tip-shell'))close();});
   return {open,close};
