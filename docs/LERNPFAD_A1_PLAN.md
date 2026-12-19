@@ -11,6 +11,14 @@
 5. Maximal **eine kurze Wiederholungsfrage nach drei neu bearbeiteten Verben**, nur zu bereits eingeführtem Stoff. Keine unmittelbare Verdoppelung der gerade gestellten Aufgabe; gleiche Eingaben führen zur gleichen Auswahl.
 6. **Zwei Haupteinstiege**: Weiterlernen · 继续学习 sowie Gezielt üben · 专项练习. Bestehende Modi und Abschlusstest bleiben unter Gezielt üben. Im Test keine Lösung, kein Lösungsaudio und keine auflösende Übersetzung vor der Abgabe; Auswertung am Ende.
 
+## Einzelne Verben finden und auswählen
+
+- Von der Startseite aus direkt **„Alle Verben · 所有动词“** öffnen. „Weiterlernen“ und „Gezielt üben“ bleiben die beiden hervorgehobenen Einstiege.
+- Standardansicht als alphabetische, gut scannbare Liste: deutsche Grundform, kurze chinesische Bedeutung, höchstens ein Klartext-Status (neu, in Arbeit, wiederholen, gelernt). Umschaltung nach Alltagsthema; Fortschrittsfilter optional statt Pflicht. Kein endloses Wischen durch Lernkarten.
+- Eine Suche für Deutsch und vereinfachtes Chinesisch: `bezahlen`, `bezahlst` und `付款` führen zur selben Verb-ID. Deutsche Eingaben mit Umlaut oder üblicher Ersatzschreibweise funktionieren; kein Treffer zeigt einen zweisprachigen Hinweis und eine Möglichkeit zum Zurücksetzen.
+- Ein Tipp öffnet genau die ausgewählte Karte, danach folgt die passende Aufgabe. Zurück kehrt zur Liste mit derselben Suche und Filterposition zurück. Die freie Auswahl überschreibt nicht den Wiederaufnahmepunkt des geführten Lernpfads und gilt nicht automatisch als gelernt.
+- Abnahme: „付款“ und „bezahlst“ finden dieselbe Karte; Themenfilter und Zurück erhalten ihre Position. Auf dem iPhone mit großem Text sind Suche, Status und Treffer lesbar und per VoiceOver bedienbar.
+
 ## Ausbau in kleinen Gruppen
 
 | Stufe | Gruppe | Neue Verben |
