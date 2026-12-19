@@ -1,3 +1,4 @@
+import {appendRules,openTraining} from './grammar-training.js';
 import {blank,normalizeState,status,markSeen,record,queueSkip,availableExtras,advance,finishExtra,search,solution,explain,afterExtras} from './learning-model.js?v=17';
 import {corpus,spokenTexts,includeAlternates} from './verb-data.js';
 import {createRouteHistory} from './v16-history.js';
@@ -264,7 +265,16 @@ export async function boot(legacy){
   function render(focus){
     tips.close();nav();
     mount.classList.toggle('gv-content',view!=='legacy');
-    if(view==='legacy'){legacy.open(exerciseView);if(focus){mount.querySelector('h2')?.setAttribute('tabindex','-1');mount.querySelector('h2')?.focus();scrollToTop();}return;}
+    if(view==='legacy'){
+      if(exerciseView==='practice' || exerciseView?.startsWith('grammar:')){
+        legacy.open('grammar');
+        openTraining(mount,legacy.grammarQuestions(),exerciseView.split(':')[1],legacy.zh,()=>{exerciseView='practice-v17';go('legacy',true);},focus);
+        if(focus)scrollToTop();return;
+      }
+      legacy.open(exerciseView==='practice-v17'?'practice':exerciseView);
+      if(exerciseView==='grammar')appendRules(mount,id=>{exerciseView='grammar:'+id;go('legacy',true);});
+      if(focus){mount.querySelector('h2')?.setAttribute('tabindex','-1');mount.querySelector('h2')?.focus();scrollToTop();}return;
+    }
     mount.innerHTML=view==='home'?home():view==='overview'?overview():view==='practice'?practice():screen();
     if(view==='overview'){
       for(const [id,k,type] of [['gv-query','query','input'],['gv-group','group','change'],['gv-progress','progress','change'],['gv-grammar','grammar','change']]){
