@@ -45,7 +45,6 @@ async function open(width,setup=null){
 }
 const nav=(p,k)=>p.locator('.gv-nav [data-action='+k+']');
 const current=async(p,k)=>assert.equal(await nav(p,k).getAttribute('aria-current'),'page');
-const byWord=(p,id)=>p.locator('button[data-verb]').filter({has:p.locator('strong', {hasText: new RegExp('^'+id+'$')})});
 async function choose(p,id){
  await P(p,'#gv-query').fill(id);
  const b=P(p,'button[data-verb]').filter({has:p.getByText(id,{exact:true})});
@@ -141,7 +140,7 @@ try{
    }
    await nav(p,'practice').click();
    await P(p,'[data-action=legacy][data-mode=conj]').click();
-   assert.match(await P(p,'h2').first().innerText(),/动词变位|Konjugation|Verbformen/);
+   assert.match(await P(p,'.card').first().innerText(),/动词变位|Konjugation|Verbformen/);
    await p.evaluate(()=>history.back());await P(p,'[data-action=legacy][data-mode=conj]').waitFor();
   }finally{await c.close();}
  });
