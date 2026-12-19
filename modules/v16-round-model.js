@@ -38,7 +38,20 @@ export function practiceCorpus(payload,verbs){
     return [v.id,{rounds,notes:notes&&text(notes.de)&&text(notes.zh)?{de:notes.de,zh:notes.zh,highlights:Array.isArray(notes.highlights)?notes.highlights.filter(text).slice(0,12):[]}:null}];
   }));
 }
-export function firstRound(id){return {id,main:[],retry:[],feedback:null,settled:false};}
+function mix(x){
+  x=Math.imul(x^(x>>>16),0x45d9f3b);
+  x=Math.imul(x^(x>>>16),0x45d9f3b);
+  return (x^(x>>>16))>>>0;
+}
+function idSeed(id){
+  let x=2166136261;
+  for(const ch of String(id))x=Math.imul(x^ch.codePointAt(0),16777619);
+  return x>>>0;
+}
+const seedOK=n=>Number.isInteger(n)&&n>=0&&n<=0xffffffff;
+export function firstRound(id,seed=Math.floor(Math.random()*0x100000000)){
+  return {id,seed:seedOK(seed)?seed:idSeed(id),main:[],retry:[],feedback:null,settled:false};
+}
 export function phase(r){
   if(r.main.length<6)return {kind:'main',person:r.main.length,count:r.main.length+1,total:6};
   const miss=r.main.flatMap((ok,i)=>ok?[]:[i]);
@@ -49,7 +62,7 @@ export function sanitizeRound(raw,id){
   if(raw?.id!==id||!Array.isArray(raw.main)||raw.main.length>6||!raw.main.every(x=>typeof x==='boolean')||
      !Array.isArray(raw.retry)||raw.retry.length>raw.main.filter(x=>!x).length||
      !raw.retry.every(x=>typeof x==='boolean')||(raw.main.length<6&&raw.retry.length))return firstRound(id);
-  const out={id,main:[...raw.main],retry:[...raw.retry],settled:raw.settled===true,feedback:null};
+  const out={id,seed:seedOK(raw.seed)?raw.seed:idSeed(id),main:[...raw.main],retry:[...raw.retry],settled:raw.settled===true,feedback:null};
   if(phase(out).kind!=='done')out.settled=false;
   if(!out.settled&&phase(out).kind!=='done'&&text(raw.feedback?.choice))out.feedback={choice:raw.feedback.choice,ok:raw.feedback.ok===true};
   return out;
@@ -63,9 +76,12 @@ export function prompt(r,v,entry){
   const unique=new Map();
   for(const f of [row.answer,...forms])if(!unique.has(fold(f)))unique.set(fold(f),f);
   const pool=[...unique.values()].slice(1), options=[row.answer];
-  const n=stage.person+(stage.kind==='retry'?2:0);
-  for(let i=0;i<Math.min(2,pool.length);i++)options.push(pool[(n+i)%pool.length]);
-  const shift=n%options.length;
+  // New rounds get one local seed; only the seed, verb and question/phase
+  // affect layout. Repaints, focus, Back and reload don't reshuffle an item.
+  const salt=stage.kind==='retry'?0xa5611c7d:0x27d4eb2f;
+  const order=mix((seedOK(r.seed)?r.seed:idSeed(v.id))^idSeed(v.id)^Math.imul(stage.person+1,salt));
+  for(let i=0;i<Math.min(2,pool.length);i++)options.push(pool[(order+i)%pool.length]);
+  const shift=(order>>>16)%options.length;
   return {...stage,...row,options:options.slice(shift).concat(options.slice(0,shift))};
 }
 export function answerRound(r,item,index){
