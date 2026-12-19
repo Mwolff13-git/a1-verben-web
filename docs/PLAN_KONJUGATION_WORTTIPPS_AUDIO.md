@@ -1,0 +1,10 @@
+# Plan: Antippbare Wörter und Google-Audio in Konjugationstabellen
+
+**Separater Auftrag. Nur geplant; kein Code, keine Audio-Erzeugung.**
+
+- Jedes sichtbare Wort einzeln antippbar, in beiden Spalten: `ihr`, `trefft`, `euch`. Auch in `er/sie/es` und `sie/Sie` ist jede Form ein eigener Tipp; die Schrägstriche trennen nur. Bei trennbaren Verben wird auch die abgetrennte Vorsilbe als eigener Bestandteil behandelt.
+- Tippen zeigt den chinesischen Worttipp direkt am Wort und startet, falls vorhanden, die Aufnahme der **genau angezeigten Form**. Bei `triffst` niemals ersatzweise `treffen` abspielen. IPA nur aus passenden, geprüften Wortformen. Beispiel `sie/Sie`: gleicher Laut, aber „sie“ in dieser Zeile bedeutet „他们／她们“, „Sie“ bedeutet die höfliche Anrede „您／您们“; die Tabellenzeile steuert den Worttipp. Bei `sich` und ähnlichen Formen die Rolle im Satz erklären, nicht mechanisch übersetzen.
+- Optional am Zeilenende ein eigener Lautsprecher für die ganze Form, z. B. **„du triffst dich“**. Das ist separat von den Worttipps; komplette Zeilen zuerst nur als Pilot für reflexive, trennbare und unregelmäßige Verben. Keine zusammengestückelten Einzelclips als natürlich gesprochene Zeile ausgeben.
+- Vorhandene statische Google-Aufnahmen aus der Webseite und den passenden App-Materialien zuerst zuordnen, exakt deduplizieren und nur bestätigte Lücken über Google-Stimme 27 im Batch ergänzen. Plan für Wörter und optionale Zeilen getrennt zählen. Kein automatischer Browser-TTS-Ersatz, keine Einzelanfragen als Fallback. Ein Wort ohne Aufnahme bleibt antippbar und verständlich gekennzeichnet.
+- Bestehende Worttipp-/Audio-Bausteine wiederverwenden. Tabellenstruktur, Hervorhebung der Stammwechsel und sichtbare Tastaturfokussierung behalten. Schnell aufeinanderfolgende Tipps beenden den vorherigen Ton. Freie Übungen und Grammatik-Vertiefung nicht mitändern.
+- Abnahme: zunächst `(sich) treffen`, `anrufen`, `sein`; Pronomen, Form, Reflexiv/Vorsilbe, beide `sie/Sie`-Tipps, 320 px und große Schrift, Safari/WeChat mit direkter Tipp-Wiedergabe, danach Bestand aller Tabellen zählen. Stimmenproben bis zum natürlichen Wortende prüfen.
