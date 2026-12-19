@@ -26,14 +26,14 @@ function translations(mount,zh) {mount.querySelectorAll('.gv-translation').forEa
 function read(k=key){try{return JSON.parse(localStorage.getItem(k)||'null');}catch{return null;}}
 export async function boot(legacy){
   const names=['verb-expansion.json','v16-practice.json','v17-catalogue.json',...[1,2,3,4].map(i=>'v17-source/batch-'+i+'.txt')];
-  const [exp,practice,meta,...batches]=await Promise.all(names.map(async(name,i)=>{
+  const [exp,legacyPractice,meta,...batches]=await Promise.all(names.map(async(name,i)=>{
     const response=await fetch(new URL('../data/'+name,import.meta.url));
     if(!response.ok)throw Error('Verb-Inhalte fehlen: '+name);
     return i<3?response.json():response.text();
   }));
   const original=corpus(legacy.base(),exp);
   const {verbs,groups,entries}=extendGoethe(original,meta,batches), byId=new Map(verbs.map(v=>[v.id,v]));
-  const exercises=new Map([...practiceCorpus(practice,original.verbs),...entries]);
+  const exercises=new Map([...practiceCorpus(legacyPractice,original.verbs),...entries]);
   legacy.extend(original.verbs.slice(20));
   const mount=legacy.mount, anchors=document.createElement('nav');
   anchors.className='gv-nav';anchors.setAttribute('aria-label','主菜单 · Hauptnavigation');
