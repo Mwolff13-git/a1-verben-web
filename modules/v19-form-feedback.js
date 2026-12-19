@@ -60,7 +60,7 @@ kennenlernen|beim Kurs viele Leute kennen|在课上认识许多人
 kochen|am Mittwoch Reis|星期三煮米饭
 kriegen|morgen eine Antwort|明天收到回复
 sich kümmern|% um die Katze|照顾这只猫
-lachen|über den lustigen Film|被这部有趣的电影逗笑
+lachen|vor Freude|高兴得笑起来
 laufen|morgens zum Bäcker|早上跑去面包店
 leben|seit einem Jahr in Bonn|在波恩生活一年了
 legen|das Handy auf den Tisch|把手机放在桌上
