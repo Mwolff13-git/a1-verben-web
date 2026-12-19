@@ -22,14 +22,17 @@
 - **Vorhören direkt in der Liste:** Eigenes Lautsprecher-Symbol mit verständlicher DE/ZH-Beschriftung; ein Tipp spielt nur die deutsche Grundform aus der vorhandenen Google-Aufnahme. Ein Tipp auf den Namen öffnet die Lernkarte. Kein Autoplay, kein Fortschrittswechsel. Große separate Touchflächen und eindeutige VoiceOver-Namen.
 - **Ähnliche Treffer auf Chinesisch unterscheiden:** Neben der Kurzdeutung einen knappen Kontext-Hinweis pro Verb anzeigen, z. B. bei der Suche nach „去“: *gehen* „步行（去某地）“ und *fahren* „乘车（去某地）“. Die Hinweise erläutern den Unterschied im Beispiel, nicht alle möglichen Bedeutungen. Keine Merkliste in diesem Ausbau.
 
-## Ausbau in kleinen Gruppen
+## Ausbau: 20 zusätzliche Verben, 40 insgesamt
+
+Die 20 bestehenden Verben bleiben erhalten. Fünf neue Vierergruppen sind fest eingeplant. Erst den ersten Block prüfen, dann die übrigen vier in derselben Struktur einbauen.
 
 | Stufe | Gruppe | Neue Verben |
 |---|---|---|
 | Pilot | Restaurant und Einkauf | bestellen, bezahlen, kosten, suchen |
 | Danach | Kontakte und Termine | fragen, antworten, warten, anrufen |
 | Danach | Unterwegs und Verkehr | finden, abfahren, einsteigen, aussteigen |
-| Später, nach Pilotauswertung | weitere A1-Alltagshandlungen | öffnen, schließen, helfen, geben, nehmen, verstehen, aufstehen, einkaufen |
+| Danach | Hilfe und Verständigung | helfen, geben, nehmen, verstehen |
+| Danach | Tagesablauf und Besorgungen | aufstehen, öffnen, schließen, einkaufen |
 
 - **Satzbausteine**: „auf den Bus warten“ statt nur „warten“; trennbare Formen sichtbar machen, etwa „Ich rufe dich **an**“.
 - **Verwechslungspaare** erst nach Einzelaufgaben einsetzen: bestellen/bezahlen (Speisekarte oder Rechnung), kommen/gehen, einsteigen/aussteigen. Aufgaben mit eindeutigen Situationen, nicht nur isolierte Synonyme.
@@ -55,4 +58,4 @@ Der [vorherige Three-Tier-Entwurf](https://github.com/Mwolff13-git/a1-verben-web
 
 ## Abnahme vor Ausbau
 
-Pilot mit vier Einkaufsverben: zehn aufeinanderfolgende Schritte ohne falsche Verb-ID; Fortschritt und nächste Phase nach Neuladen; Überspringen zählt nicht als gelernt; konkrete verschiedene DE/ZH-Fehlerhilfen; Verwechslungspaar erst nach Einzellernen; ein Mini-Dialog. Automatisierter Browser-Test plus realer iPhone-Safari-Test und WeChat-Link → Safari. Erst dann die beiden weiteren Vierergruppen. Keine Umsetzung des Piloten als Teil dieser Plan-Datei.
+Pilot mit vier Einkaufsverben: zehn aufeinanderfolgende Schritte ohne falsche Verb-ID; Fortschritt und nächste Phase nach Neuladen; Überspringen zählt nicht als gelernt; konkrete verschiedene DE/ZH-Fehlerhilfen; Verwechslungspaar erst nach Einzellernen; ein Mini-Dialog. Automatisierter Browser-Test plus realer iPhone-Safari-Test und WeChat-Link → Safari. Erst dann die vier weiteren Vierergruppen. Keine Umsetzung des Piloten als Teil dieser Plan-Datei.
