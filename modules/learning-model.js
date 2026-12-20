@@ -10,6 +10,7 @@ export function normalizeState(raw, legacy, verbs) {
   for(const id of ids) {
     const flags=raw.status?.[id], result=raw.done?.[id];
     if(flags?.passed||legacy?.[id]===true||flags?.attempted||flags?.seen) out.status[id]={passed:flags?.passed===true||legacy?.[id]===true, attempted:flags?.attempted===true,seen:flags?.seen===true};
+    if(owns(raw.performance??{},id)&&validScore(raw.performance[id])){out.performance??={};Object.defineProperty(out.performance,id,{value:raw.performance[id],enumerable:true,writable:true,configurable:true});}
     if(result==='skipped'||result==='attempted') out.done[id]=result;
   }
   out.count=Object.values(out.done).length;
@@ -24,6 +25,19 @@ export function normalizeState(raw, legacy, verbs) {
     if(raw.feedback&&Number.isInteger(raw.feedback.which))out.feedback={which:raw.feedback.which,ok:raw.feedback.ok===true,show:raw.feedback.show===true};
   }
   return out;
+}
+const validScore=n=>Number.isInteger(n)&&n>=0&&n<=6;
+export function verbPerformance(state,id,olderScores={}){
+  const primary=state.performance??{};
+  const correct=owns(primary,id)&&validScore(primary[id])?primary[id]:
+    owns(olderScores,id)&&validScore(olderScores[id])?olderScores[id]:null;
+  return {correct,total:6,stars:correct===null?0:Math.round(5*correct/6)};
+}
+export function recordVerbPerformance(state,id,main){
+  if(!Array.isArray(main)||main.length!==6||[...main].some(x=>typeof x!=='boolean'))return false;
+  state.performance??={};
+  Object.defineProperty(state.performance,id,{value:main.filter(Boolean).length,enumerable:true,writable:true,configurable:true});
+  return true;
 }
 export function status(state,id) {
   const f=state.status[id];

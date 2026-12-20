@@ -1,4 +1,4 @@
-import {normalizeState} from './learning-model.js?v=17';
+import {normalizeState} from './learning-model.js?v=21-stars';
 import {sanitizeRound,phase,prompt} from './v16-round-model.js?v=17';
 import {MIXED_KEY,validateMixed} from './v18-mixed.js?v=18';
 const keys=Object.freeze({guided:'a1-verben-guided-v15',round:'a1-verben-round-v16',mixed:MIXED_KEY,

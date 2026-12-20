@@ -58,3 +58,7 @@
 
 /* These tips are read-only; an adjacent cell remains tappable under the overlay. */
 .gv-conjugation .gv-word-tip{pointer-events:none}
+
+.gv-performance{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .55rem;margin-block:.3rem;line-height:1.4}
+.gv-stars{display:inline-block;white-space:nowrap;color:var(--muted,#b7c4dd);font-size:1.15rem;letter-spacing:.08em}
+.gv-stars-filled{color:#ffda7b}

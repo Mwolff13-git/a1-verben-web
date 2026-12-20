@@ -133,6 +133,29 @@ try{
    await go(p,'skip');assert.notEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('a1-verben-guided-v15')).status.haben.passed),true);
   }finally{await c.close();}
  });
+ await test('320px verb list: first-pass stars update after list practice and persist on reload',async()=>{
+  const {p,c}=await open(320,{key:'a1-verben-guided-v15',value:{urlVersion:1,status:{haben:{attempted:true}},performance:{sein:0}}});
+  const ratings=id=>P(p,'button[data-verb="'+id+'"] .gv-performance');
+  try {
+   await nav(p,'overview').tap();
+   assert.equal(await P(p,'.gv-performance').count(),152);
+   assert((await ratings('sein').innerText()).includes('0/5 Sterne'));
+   assert.match(await ratings('haben').innerText(),/Noch nicht bewertet/);
+   assert.equal(await ratings('haben').locator('.gv-stars').innerText(),'☆☆☆☆☆');
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await choose(p,'sein');await go(p,'task');
+   for(const [i,row] of data.verbs.sein.round.entries()){
+    const a=P(p,'[data-action=roundAnswer]');
+    const chosen=i===0?(await a.allTextContents()).find(x=>x!==row.answer):row.answer;
+    await a.filter({hasText:new RegExp('^'+chosen+'$')}).tap();await go(p,'roundNext');
+   }
+   await go(p,'backList');await P(p,'#gv-query').waitFor();
+   assert.equal(await ratings('sein').getAttribute('data-stars'),'4');
+   assert.match(await ratings('sein').innerText(),/5 von 6 richtig/);
+   await p.reload();await nav(p,'overview').tap();
+   assert.match(await ratings('sein').innerText(),/5 von 6 richtig/);
+  }finally{await c.close();}
+ });
  await test('152 cards listed, new card samples have six rows, and legacy targeted practice reachable',async()=>{
   const {p,c}=await open(390);
   try{
