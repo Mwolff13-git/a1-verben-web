@@ -2,11 +2,15 @@ import {blank,normalizeState,status,markSeen,record,queueSkip,availableExtras,ad
 import {corpus,spokenTexts,includeAlternates} from './verb-data.js';
 import {createRouteHistory,ROUTE_HISTORY_SLOT} from './v16-history.js';
 import {practiceCorpus,firstRound,phase,prompt,sanitizeRound,answerRound,advanceRound} from './v16-round-model.js?v=19';
-import {cardMarkup} from './v16-card.js?v=17';
+import {cardMarkup} from './v16-card.js?v=21';
 import {extendGoethe,grammarMarkup} from './v17-goethe.js?v=19';
 import {roundMarkup} from './v16-round-view.js?v=19';
-import {appendRules,openTraining} from './grammar-training.js?v=18';
-import {wordTips} from './v16-wordtip.js?v=18';
+import {appendRules,openTraining} from './grammar-training.js?v=20';
+import {enhanceRules,practiceEntry,renderLesson} from './v20-grammar-view.js?v=20';
+import {pilot} from './v20-grammar-pilot.js?v=20';
+import {more} from './v20-grammar-more.js?v=20';
+const newGrammar=[...pilot,...more];
+import {wordTips} from './v16-wordtip.js?v=21';
 import {attachBackup} from './v18-backup.js?v=18';
 import {createProgressTransfer} from './v18-progress-store.js?v=18';
 import {createSatzumbau,applySatzumbau,satzumbauMarkup} from './v18-satzumbau.js?v=18';
@@ -58,14 +62,23 @@ export async function boot(legacy){
     else localStorage.removeItem(MIXED_KEY);
   }catch{}};
   let exerciseView=null, pendingBack=0, epoch=Number(read(epochKey))||0;
+  const grammarSessions=new Map(), grammarById=new Map(newGrammar.map(t=>[t.id,t]));
+  let grammarFocus=null;
+  const refreshGrammarZh=()=>translations(mount,legacy.zh());
+  function openDepth(id){
+    if(!grammarById.has(id))return;
+    grammarFocus=id;rh.replace(snapshot());exerciseView='depth:'+id;go('legacy',true);
+  }
+  function backToGrammar(id){grammarFocus=id;exerciseView='grammar';go('legacy',true,'replace');}
   const tips=wordTips(mount), ui={esc,words,pair,title,note,action,audio,
+    audioNames:Object.keys(window.A1_VERBEN_GOOGLE_AUDIO||{}),
     hasAudio:t=>Object.prototype.hasOwnProperty.call(window.A1_VERBEN_GOOGLE_AUDIO||{},t.trim().normalize('NFC'))};
   const rh=createRouteHistory(window,{onRestore:restore});
   function snapshot(){
     const k=manual?.cursor?.kind??s.cursor?.kind;
     return {view,manual,epoch,routeKey:view==='legacy'?'legacy:'+exerciseView:view==='flow'?
       (mixedRoute?'mixed':manual?'free:'+manual.cursor.id+':'+(k==='card'?'card':'task'):'guided'):view,
-      query,listScroll,focusVerb:lastVerb,exerciseView};
+      query,listScroll,focusVerb:lastVerb,exerciseView,grammarFocus};
   }
   function restore(data){
     clearTimeout(pendingBack);pendingBack=0;
@@ -76,7 +89,7 @@ export async function boot(legacy){
     mixedRoute=view==='flow'&&data.routeKey==='mixed';
     if(mixedRoute){manual=null;if(!mixed.cursor){mixedRoute=false;view='home';}}
     else if(view==='flow'&&!manual&&!s.cursor)view='home';
-    exerciseView=data.exerciseView;
+    exerciseView=data.exerciseView;grammarFocus=grammarById.has(data.grammarFocus)?data.grammarFocus:null;
     query={query:String(data.query?.query??'').slice(0,150),group:String(data.query?.group??''),progress:String(data.query?.progress??''),grammar:['regular','irregular'].includes(data.query?.grammar)?data.query.grammar:''};
     listScroll=Number.isFinite(data.listScroll)?Math.max(0,data.listScroll):0;
     lastVerb=byId.has(data.focusVerb)?data.focusVerb:'';
@@ -102,7 +115,7 @@ export async function boot(legacy){
     }
     return transformRounds.get(k);
   };
-  const reset=()=>{transformRounds.clear();epoch++;try{localStorage.setItem(epochKey,JSON.stringify(epoch));}catch{} s=blank();guided=null;mixed=blankMixed();mixedRoute=false;manual=null;listScroll=0;lastVerb='';query={query:'',group:'',progress:'',grammar:''};save();go('home',true,'replace');};
+  const reset=()=>{transformRounds.clear();grammarSessions.clear();grammarFocus=null;epoch++;try{localStorage.setItem(epochKey,JSON.stringify(epoch));}catch{} s=blank();guided=null;mixed=blankMixed();mixedRoute=false;manual=null;listScroll=0;lastVerb='';query={query:'',group:'',progress:'',grammar:''};save();go('home',true,'replace');};
   function launch(id){
     if(!byId.has(id)||view!=='overview')return;
     listScroll=window.scrollY;lastVerb=id;rh.replace(snapshot());
@@ -147,6 +160,13 @@ export async function boot(legacy){
     if(!el||!root.contains(el))return;
     const kind=el.dataset.action;
     if(kind==='audio'){legacy.play(el.dataset.spoken);return;}
+    if(kind==='tableWord'){
+      const w=el.dataset.spoken, clip=el.dataset.exactAudio;
+      if(!w)return;
+      const opened=tips.open(el,w,el.dataset.tableMeaning,{audio:!!clip});
+      if(opened&&clip)legacy.play(clip);else legacy.stop();
+      return;
+    }
     if(kind==='word'){
       const w=el.dataset.spoken, v=byId.get(current().cursor.id);
       if(!w||!v)return;
@@ -321,13 +341,21 @@ export async function boot(legacy){
     tips.close();nav();
     mount.classList.toggle('gv-content',view!=='legacy');
     if(view==='legacy'){
+      if(exerciseView?.startsWith('depth:')){
+        const t=grammarById.get(exerciseView.slice(6));
+        if(t){legacy.open('grammar');if(focus)scrollToTop();renderLesson(mount,t,grammarSessions,{onBack:backToGrammar,onZh:refreshGrammarZh,focus});return;}
+        exerciseView='grammar';
+      }
       if(exerciseView==='practice' || exerciseView?.startsWith('grammar:')){
         legacy.open('grammar');
-        openTraining(mount,legacy.grammarQuestions(),exerciseView.split(':')[1],legacy.zh,()=>{exerciseView='practice-v17';go('legacy',true);},focus);
+        openTraining(mount,legacy.grammarQuestions(),exerciseView.split(':')[1],legacy.zh,()=>{exerciseView='practice-v17';go('legacy',true);},focus,()=>practiceEntry(mount,newGrammar,openDepth));
         if(focus)scrollToTop();return;
       }
       legacy.open(exerciseView==='practice-v17'?'practice':exerciseView);
-      if(exerciseView==='grammar')appendRules(mount,id=>{exerciseView='grammar:'+id;go('legacy',true);});
+      if(exerciseView==='grammar'){
+        appendRules(mount,id=>{exerciseView='grammar:'+id;go('legacy',true);});
+        enhanceRules(mount,newGrammar,{open:openDepth,onZh:refreshGrammarZh,restoreId:focus?grammarFocus:null});
+      }
       if(focus){mount.querySelector('h2')?.setAttribute('tabindex','-1');mount.querySelector('h2')?.focus();scrollToTop();}return;
     }
     mount.innerHTML=view==='home'?home():view==='overview'?overview():view==='practice'?practice():screen();
