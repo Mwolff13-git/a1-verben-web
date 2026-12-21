@@ -53,7 +53,8 @@ button.primary :is(small,.zh,.muted) { color: inherit; }
   border-color: var(--blue);
   box-shadow: none;
 }
-.gv-nav [aria-current=page] { outline: 0; }
+.gv-nav [aria-current=page]:not(:focus-visible) { outline: 0; }
+.gv-nav button:focus-visible,
 :is(button, a, summary, input, select, textarea):focus-visible,
 .gv-content h2:focus, [data-round-feedback]:focus {
   outline: 2px solid var(--focus);
