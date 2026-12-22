@@ -88,16 +88,26 @@ test('real verb pages: pin a five-star verb, repeat it, unpin across tabs, reset
    await p.locator('#gv-progress').selectOption('learned');
    assert.equal(await result(p).locator('[data-stars]').getAttribute('data-stars'),'5');
    await result(p).tap();
-   assert.equal(await box(p).isChecked(),false);
-   assert.match(await p.locator('#gv-repeat-pin-status').innerText(),/Manuell als gelernt/);
+   if(integrated){
+     assert.equal(await box(p).isChecked(),false);
+     assert.match(await p.locator('#gv-repeat-pin-status').innerText(),/Manuell als gelernt/);
+   }else{
+     // Standalone list routing resumes the already-started manual round.
+     // The other tab already verified the unpinned verb card; verify that the
+     // change reached this tab without discarding or restarting its round.
+     assert.match(await p.locator('.gv-round-progress').innerText(),/1 von 11/);
+     assert.equal(await p.evaluate(k=>localStorage.getItem(k),slot('sein')),'learned');
+   }
 
    if(!integrated){
+     await p.locator('#gv-settings > summary').click();
      const exportButton=p.getByRole('button',{name:/Lernstand exportieren/});
      const [download]=await Promise.all([p.waitForEvent('download'),exportButton.click()]);
      const downloaded=await readFile(await download.path());
      const doc=JSON.parse(downloaded);
      assert.equal(doc.payload.guided.repeatPins.sein,'learned');
      assert.equal(doc.payload.guided.performance.sein,6);
+     await p.locator('#gv-settings > summary').click();
    }
    if(integrated)await p.locator('.verb-progress-settings summary').click();
    p.once('dialog',d=>d.accept());

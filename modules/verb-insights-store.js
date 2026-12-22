@@ -1,0 +1,104 @@
+import {INSIGHT_PERSONS,INSIGHT_SKILLS,addInsightAttempt,blankInsights,createInsightsSchema,localReviewDay,mergeInsights,
+  reviewedHistory,summarizeInsights,validInsightRoundId,validateInsights,verbTaskInsight} from './verb-insights-model.js?v=28-insights';
+
+export const INSIGHTS_KEY='a1-verben-insights-v1';
+export const insightResetWrite=()=>[INSIGHTS_KEY,null];
+const modeSet=new Set(['conjugation','gap','order','test']);
+const owns=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+export function createVerbInsights({storage,verbs=[],groups=[],grammarTopics=[],exercises=new Map(),clock=()=>new Date()}){
+  const schema=createInsightsSchema({verbs,groups,grammarTopics,exercises});
+  let cacheText,cacheState;
+  function read({strict=false}={}){
+    try{
+      const raw=storage.getItem(INSIGHTS_KEY);
+      if(raw===null)return blankInsights();
+      if(raw===cacheText&&cacheState)return cacheState;
+      if(raw.length>350_000)throw Error('Invalid insight storage size');
+      const state=validateInsights(JSON.parse(raw),schema);
+      if(state){cacheText=raw;cacheState=state;return state;}
+      throw Error('Invalid insight storage data');
+    }catch(e){if(strict)throw e;return blankInsights();}
+  }
+  function mutate(fn){
+    try{
+      // Copy the validated snapshot: if the write fails, the last stored
+      // version remains authoritative and is safe to retry.
+      const x=JSON.parse(JSON.stringify(read({strict:true})));
+      if(!fn(x))return false;
+      const raw=JSON.stringify(x);
+      storage.setItem(INSIGHTS_KEY,raw);
+      cacheText=raw;cacheState=x;
+      return true;
+    }catch{return false;}
+  }
+  function recordVerb(round,item,ok){
+    if(!schema.verbIds.has(round?.id)||!validInsightRoundId(round.insightId)||round.settled||typeof ok!=='boolean')return false;
+    const pos=verbTaskInsight(item);
+    if(pos===null)return false;
+    if(pos<6&&(!Array.isArray(round.main)||round.main.length!==pos||round.feedback?.ok!==ok))return false;
+    if(pos>=6&&(round.main?.length!==6||round.plus?.first?.length!==pos-6||
+       !Number.isInteger(round.plus.choice)||!Number.isInteger(item.key)||(round.plus.choice===item.key)!==ok))return false;
+    let detail=pos;
+    if(pos<6){
+      const authored=schema.exercises.get(round.id)?.rounds?.[pos]?.person;
+      const actual=item.actualPerson??authored;
+      if(actual!==undefined&&actual!==null&&(!Number.isSafeInteger(actual)||actual<0||actual>5||
+         (authored??actual)!==actual))return false;
+      // Index is a dedup key, not the pronoun. Unknown metadata still allows
+      // an observed Boolean for the overall sample, but not a person claim.
+      detail=actual??11;
+    }
+    const last=pos===(round.plus?10:5);
+    return mutate(x=>addInsightAttempt(x,round.insightId,'verb',round.id,pos,detail,ok,last?localReviewDay(clock()):null));
+  }
+  function completeVerb(round){
+    const id=round?.id, token=round?.insightId;
+    if(!schema.verbIds.has(id)||!validInsightRoundId(token)||round.main?.length!==6||round.plus&&round.plus.first?.length!==5)return false;
+    return mutate(x=>{
+      const event=x.rounds.find(([t,l,v])=>t===token&&l==='verb'&&v===id);
+      const total=round.plus?11:6;
+      if(!event||event[4]===null||event[3].length!==total||event[3].some(([i],pos)=>i!==pos))return false;
+      // History can restore an older input: never let a changed answer on
+      // replay replace the first objective outcome that was recorded.
+      const successes=event[3].filter(([, ,ok])=>ok).length;
+      // A completion can be restored days later via history/import. Only the
+      // calendar day of the final genuine first answer is eligible (recorded below).
+      const d=event[4];
+      const previous=owns(x.schedule,id)?x.schedule[id]:[];
+      const good=successes*5>=total*4;
+      const next=reviewedHistory(previous,[[d,good]]);
+      if(JSON.stringify(next)===JSON.stringify(previous))return false;
+      Object.defineProperty(x.schedule,id,{value:next,enumerable:true,writable:true,configurable:true});
+      return true;
+    });
+  }
+  function recordGrammar(topic,state,result){
+    if(!state||state.alternate||state.feedback||!schema.grammar.has(topic?.id)||
+       !validInsightRoundId(state.insightId)||!['yes','no'].includes(result)||
+       !Number.isSafeInteger(state.i)||state.i<0||state.i>127||
+       !schema.grammar.get(topic.id).entry.drills[state.i])return false;
+    return mutate(x=>addInsightAttempt(x,state.insightId,'grammar',topic.id,state.i,0,result==='yes'));
+  }
+  function recordLegacy(token,{verbId,mode,index,person,first,ok}={}){
+    if(!validInsightRoundId(token)||!schema.verbIds.has(verbId)||!modeSet.has(mode)||
+       first!==true||typeof ok!=='boolean'||!Number.isSafeInteger(index)||index<0||index>127)return false;
+    const p=person===undefined?6:person;
+    if(!Number.isSafeInteger(p)||p<0||p>6||(['order','gap'].includes(mode)&&p!==6))return false;
+    return mutate(x=>addInsightAttempt(x,token,mode,verbId,index,p,ok));
+  }
+  function recordFocused(token,{verbId,kind,key,ok}={}){
+    if(!validInsightRoundId(token)||!schema.verbIds.has(verbId)||typeof ok!=='boolean')return false;
+    const p=kind==='person'?INSIGHT_PERSONS.indexOf(key):
+      kind==='skill'?INSIGHT_SKILLS.indexOf(key):-1;
+    if(p<0)return false;
+    if(kind==='person'){
+      const entry=schema.exercises.get(verbId);
+      if(entry?.rounds?.length&&!entry.rounds.some(r=>r.person===p))return false;
+    }
+    return mutate(x=>addInsightAttempt(x,token,'focused',verbId,0,kind==='skill'?p+6:p,ok));
+  }
+  return {read,recordVerb,completeVerb,recordGrammar,recordLegacy,recordFocused,
+    validate:raw=>validateInsights(raw,schema),
+    importedWrite:raw=>[INSIGHTS_KEY,JSON.stringify(mergeInsights(read({strict:true}),raw))],
+    summary:(statusFor,now=clock())=>summarizeInsights(read(),schema,statusFor,now)};
+}

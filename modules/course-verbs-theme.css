@@ -129,3 +129,21 @@ body[data-verben-view] .gv-nav button[data-action][aria-current=page]{color:var(
 #mediaStatus:empty{display:none}
 .gv-settings #reset{color:#ff9ba9}
 .gv-card .gv-verb-head strong{min-width:0;overflow-wrap:anywhere}
+
+/* Progress evaluation and review recommendation. */
+.gv-insight h3,.gv-insight-home h3{line-height:1.3;margin:.15rem 0 .55rem}
+.gv-insight h4{margin:1rem 0 .45rem}
+.gv-insight p,.gv-insight-home p{margin:.45rem 0}
+.gv-insight li,.gv-insight button,.gv-insight-home button{min-inline-size:0;overflow-wrap:anywhere}
+.gv-insight button,.gv-insight-home button{min-block-size:44px;text-align:start}
+.gv-insight-inline{display:inline-flex;align-items:center;gap:.5rem}
+.gv-insight-details{margin-block:.7rem}
+.gv-insight-details summary{cursor:pointer;padding:.6rem .15rem;font-weight:650}
+.gv-insight-stats,.gv-insight-topics{display:grid;gap:.42rem;list-style:none;padding:0;margin:.4rem 0}
+.gv-insight-stats li{padding:.5rem;border-radius:.65rem;border:1px solid var(--line)}
+.gv-insight-stats li>button{margin-block-start:.35rem}
+.gv-insight-stats small,.gv-insight-topics small{color:var(--muted);display:block}
+.gv-insight-topics{grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr))}
+.gv-insight-topics button{display:grid;align-content:start;gap:.24rem;width:100%;height:100%;line-height:1.3}
+.gv-insight-topics progress{inline-size:100%;block-size:.38rem;accent-color:var(--tone,var(--vocab))}
+.gv-insight-topics strong [lang=zh-Hans]{display:block}

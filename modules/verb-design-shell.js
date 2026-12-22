@@ -38,13 +38,13 @@ export function resumeInfo(verb,cursor,round){
   const total=round.plus?11:6, count=round.main.length+(round.plus?.first.length??0);
   return {verb,result:round.settled===true,counts:{count,total}};
 }
-export function homeMarkup({resume,mixedVerb,learned,total}){
+export function homeMarkup({resume,mixedVerb,learned,total,dueMarkup=""}){
   const text=resume?.counts;
   return '<div class="gv-design-home"><article class="card gv-design-hero" data-verb-accent="verb">'+
     '<div class="gv-design-hero-heading">'+designIcon('play')+'<h2 tabindex="-1" data-gv-focus>'+designLabel(resume?.result?'Ergebnis ansehen':resume?'Weiterlernen':'Lernen starten',resume?.result?'查看结果':resume?'继续学习':'开始学习')+'</h2></div>'+
     (resume?'<p class="gv-design-lemma">'+designLabel(resume.verb.de,resume.verb.zh)+'</p>':'<p class="hint">'+designLabel('Erst die Verbkarte, dann sechs Basis- und fünf Vertiefungsaufgaben.','先看动词卡片，再做六道基础题和五道进阶题。')+'</p>')+
     (text?'<p class="gv-design-round" data-resume-count="'+text.count+'" data-resume-total="'+text.total+'">'+designLabel(text.count+' / '+text.total+' Aufgaben abgeschlossen','已完成 '+text.count+'／'+text.total+' 题')+'</p><progress aria-label="Abgeschlossene Aufgaben · 已完成题数" max="'+text.total+'" value="'+text.count+'"></progress>':'')+
-    btn('resume',designLabel(resume?.result?'Zur Auswertung':resume?'Fortsetzen':'Mit der Verbkarte starten',resume?.result?'查看成绩':resume?'继续':'从动词卡开始'),'class="primary"')+'</article>'+
+    btn('resume',designLabel(resume?.result?'Zur Auswertung':resume?'Fortsetzen':'Mit der Verbkarte starten',resume?.result?'查看成绩':resume?'继续':'从动词卡开始'),'class="primary"')+'</article>'+dueMarkup+
     '<section aria-labelledby="gv-design-topic"><h3 id="gv-design-topic">'+designLabel('Gezielt lernen','定向学习')+'</h3><div class="gv-design-grid">'+
     tile('overviewAll','list','Alle Verben','所有动词','vocab')+tile('overviewReview','repeat','Wiederholen','复习','review')+
     tile('legacy','grammar','Grammatik','语法','grammar','grammar')+tile('practice','practice','Freies Üben','自由练习','syntax')+'</div></section>'+

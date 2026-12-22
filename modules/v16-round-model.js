@@ -71,7 +71,16 @@ export function sanitizeRound(raw,id){
 export function prompt(r,v,entry){
   const stage=phase(r);
   if(stage.kind==='done')return stage;
-  const row=entry.rounds[stage.person][stage.kind==='main'?'first':'retry'];
+  return formPrompt(v,entry,stage,r.seed);
+}
+/** Reuse an authored first item without manufacturing a round or its outcome. */
+export function formPromptAt(v,entry,position,seed){
+  if(!entry?.rounds?.[position])return null;
+  return formPrompt(v,entry,{kind:'main',person:position,count:1,total:1},seed);
+}
+function formPrompt(v,entry,stage,seed){
+  const authored=entry.rounds[stage.person];
+  const row=authored[stage.kind==='main'?'first':'retry'];
   const forms=entry.goethe?v.forms:v.forms[stage.person].includes(' ')&&fold(v.forms[stage.person])!==fold(row.answer)?
        v.forms.map(f=>f.split(/\s+/)[0]):v.forms;
   const unique=new Map();
@@ -80,12 +89,12 @@ export function prompt(r,v,entry){
   // New rounds get one local seed; only the seed, verb and question/phase
   // affect layout. Repaints, focus, Back and reload don't reshuffle an item.
   const salt=stage.kind==='retry'?0xa5611c7d:0x27d4eb2f;
-  const order=mix((seedOK(r.seed)?r.seed:idSeed(v.id))^idSeed(v.id)^Math.imul(stage.person+1,salt));
+  const order=mix((seedOK(seed)?seed:idSeed(v.id))^idSeed(v.id)^Math.imul(stage.person+1,salt));
   for(let i=0;i<Math.min(2,pool.length);i++)options.push(pool[(order+i)%pool.length]);
   const shift=(order>>>16)%options.length;
   const transfer=entry.goethe===true?newGoetheRetry(v,row):null;
   const alternate=stage.kind==='retry'?transfer:null;
-  return {...stage,...row,...alternate,transferAvailable:entry.goethe!==true||!!transfer,reused:entry.goethe===true&&stage.kind==='retry'&&!alternate,options:options.slice(shift).concat(options.slice(0,shift))};
+  return {...stage,...row,...alternate,actualPerson:authored.person,transferAvailable:entry.goethe!==true||!!transfer,reused:entry.goethe===true&&stage.kind==='retry'&&!alternate,options:options.slice(shift).concat(options.slice(0,shift))};
 }
 export function answerRound(r,item,index){
   if(!r||r.settled||r.feedback||item.kind==='done'||!Number.isInteger(index)||index<0||index>=item.options.length)return false;

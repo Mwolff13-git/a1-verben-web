@@ -1,4 +1,5 @@
-import {firstRound,phase,prompt,sanitizeRound,answerRound,advanceRound} from './v16-round-model.js?v=19';
+import {firstRound,phase,prompt,sanitizeRound,answerRound,advanceRound} from './v16-round-model.js?v=28-insights';
+import {newInsightRoundId,validInsightRoundId} from './verb-insights-model.js?v=28-insights';
 
 export const ELEVEN_TOTAL=11;
 export const PLUS_TOTAL=5;
@@ -34,7 +35,7 @@ export function plusCorpus(rows,ids){
 }
 
 export function firstPracticeRound(id,{seed,cardPending=false}={}){
-  return {...firstRound(id,seed),plus:{version:1,first:[],retry:[],choice:null,cardPending}};
+  return {...firstRound(id,seed),insightId:newInsightRoundId(),plus:{version:1,first:[],retry:[],choice:null,cardPending}};
 }
 
 export function practicePhase(round){
@@ -70,6 +71,7 @@ function mayHavePlus(raw,r){
 export function sanitizePracticeRound(raw,id,options){
   if(!raw||raw.id!==id)return firstPracticeRound(id,options);
   const r=sanitizeRound(raw,id);
+  if(validInsightRoundId(raw.insightId))r.insightId=raw.insightId;
   if(!has(raw,'plus'))return r;
   if(!mayHavePlus(raw,r))return firstPracticeRound(id,{...options,seed:r.seed});
   r.plus={version:1,first:[...raw.plus.first],retry:[...raw.plus.retry],choice:raw.plus.choice,cardPending:raw.plus.cardPending};
@@ -80,7 +82,8 @@ export function matchesPracticeSnapshot(raw,r){
   if(!object(raw)||raw.id!==r.id||!Array.isArray(raw.main)||!Array.isArray(raw.retry)||
      raw.main.length!==r.main.length||raw.retry.length!==r.retry.length||
      !raw.main.every((x,i)=>x===r.main[i])||!raw.retry.every((x,i)=>x===r.retry[i])||
-     r.settled!==(raw.settled===true)||has(raw,'plus')!==has(r,'plus'))return false;
+     r.settled!==(raw.settled===true)||has(raw,'plus')!==has(r,'plus')||
+     has(raw,'insightId')&&(!validInsightRoundId(raw.insightId)||raw.insightId!==r.insightId))return false;
   if(!has(raw,'plus'))return true;
   return (practicePhase(r).kind!=='done'||r.settled)&&mayHavePlus(raw,r)&&JSON.stringify(canonicalPlus(raw.plus))===JSON.stringify(canonicalPlus(r.plus));
 }
@@ -91,7 +94,7 @@ export function practicePrompt(r,v,entry,items){
   if(stage.kind==='start'||stage.kind==='done')return stage;
   if(!['plus','plusRetry'].includes(stage.kind)){
     const question=prompt(r,v,entry);
-    return {...question,...stage};
+    return {...question,...stage,actualPerson:entry.rounds[stage.person]?.person??null};
   }
   const row=items?.[stage.slot-1];
   if(!row)return {kind:'unavailable'};

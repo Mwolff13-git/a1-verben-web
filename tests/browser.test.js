@@ -211,7 +211,8 @@ try{
    const retry=data.verbs.sein.round[0].retry.answer;
    const idx=(await a.allTextContents()).indexOf(retry);
    assert.ok(idx>=0);await a.nth(idx).tap();await go(p,'roundNext');
-   await go(p,'backList');await P(p,'#gv-query').waitFor();
+   await P(p,'[data-eleven-phase=done]').waitFor();
+   await go(p,'roundFinish');await P(p,'#gv-query').waitFor();
    assert.equal(await ratings('sein').getAttribute('data-stars'),'5');
    assert.match(await ratings('sein').innerText(),/10 von 11 richtig/);
    await p.reload();await nav(p,'overview').tap();

@@ -1,4 +1,4 @@
-import {matchesPracticeSnapshot,practicePhase,sanitizePracticeRound} from './verb-eleven-round.js';
+import {matchesPracticeSnapshot,practicePhase,sanitizePracticeRound} from './verb-eleven-round.js?v=28-insights';
 import {scoreParts,validVerbScore,verbScore} from './verb-eleven-score.js';
 
 export const MIXED_KEY='a1-verben-mixed-v18';
@@ -72,7 +72,7 @@ export function firstAttemptWeight(score){
   return 1+errors*errors;
 }
 
-export function pickMixed(mixed,knownIds,{review=[],freshPriority=[],latestScores={},random=Math.random}={}){
+export function pickMixed(mixed,knownIds,{review=[],freshPriority=[],latestScores={},scheduledDue=[],random=Math.random}={}){
   const all=[...new Set(knownIds)];
   const last=mixed.recent.at(-1);
   const choices=all.filter(id=>id!==last);
@@ -86,6 +86,8 @@ export function pickMixed(mixed,knownIds,{review=[],freshPriority=[],latestScore
   const fresh=choices.filter(id=>!visited.has(id)&&score(id)===null);
   const known=choices.filter(id=>score(id)!==null||board.has(id));
   const freshTurn=mixed.turn>0&&(mixed.turn+1)%everyFresh===0;
+  const due=scheduledDue.find(id=>choices.includes(id));
+  if(due&&!(freshTurn&&fresh.length))return due;
   const newFirst=fresh.filter(id=>priority.has(id));
   const pool=(!known.length||freshTurn)&&fresh.length?(newFirst.length?newFirst:fresh):known.length?known:choices;
   const weights=pool.map(id=>(score(id)!==null?firstAttemptWeight(score(id)):board.has(id)?3:1)*

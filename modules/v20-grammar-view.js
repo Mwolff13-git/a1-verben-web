@@ -85,7 +85,7 @@ function taskMarkup(d,s,t) {
    choices+chips+box+feedback()+'<div class="gv20-actions">'+controls+'</div>';
 }
 
-export function renderLesson(mount,t,sessions,{onBack,onZh,focus=true}={}) {
+export function renderLesson(mount,t,sessions,{onBack,onZh,focus=true,newSessionId,onObjective}={}) {
   const groups=t.practiceSections??[], groupKey=t.id+':section';
   let group=groups.find(g=>g.id===sessions.get(groupKey));
   const key=()=>group?t.id+':practice:'+group.id:t.id;
@@ -98,7 +98,7 @@ export function renderLesson(mount,t,sessions,{onBack,onZh,focus=true}={}) {
       '<div class="gv20-actions">'+b('Zurück zur Regel','返回这条规则','back')+(group?b('Zurück zur Präpositionen-Übersicht','返回介词总览','section-menu'):'')+'</div>'+
       (!s?(group?prepositionSectionMarkup(group):ruleMarkup(t))+b('Übung beginnen','开始练习','begin',pass):
         !d?'<p>'+bi('Vertiefung abgeschlossen.','本主题的深入练习已完成。')+'</p>'+
-          '<p>'+bi('Die Originalrunden und dein Lernstand bleiben unverändert.','原版练习和学习记录不受影响。')+'</p>'+
+          '<p>'+bi('Die Originalrunden und Sterne bleiben unverändert. Objektive Erstantworten fließen in die Auswertung ein.','原版练习轮次和星级不变。可判定对错的首次作答会纳入统计。')+'</p>'+
           b('Noch einmal üben','再练一次','begin',pass):taskMarkup(d,s,active))+menu()+'</article>';
     const textarea=mount.querySelector('textarea');
     if(textarea&&!s?.feedback)textarea.addEventListener('input',()=>{
@@ -113,10 +113,12 @@ export function renderLesson(mount,t,sessions,{onBack,onZh,focus=true}={}) {
         if(group)sessions.set(groupKey,group.id);else sessions.delete(groupKey);
         s=sessions.get(key());render('head');return;
       }
-      if(k==='begin'){s=begin(active);sessions.set(key(),s);render('task');return;}
+      if(k==='begin'){s=begin(active);if(s&&newSessionId)s.insightId=newSessionId();sessions.set(key(),s);render('task');return;}
       if(!s)return;
       const next=act(active,s,k,idx);
       if(next===s)return;
+      if(!s.alternate&&!s.feedback&&d?.kind!=='write'&&['choose','check'].includes(k)&&
+         ['yes','no'].includes(next.feedback?.result))onObjective?.(active,s,next.feedback.result);
       s=next;sessions.set(key(),s);
       render(s.feedback?'result':k==='pick'?k:(['undo','clear'].includes(k)?'tokens':'task'),idx);
     });

@@ -135,9 +135,17 @@ export function attachBackup({mount, read, validate, apply, after}) {
   const tally = make('ul', preview);
   const totals = counts.map(() => make('li', tally));
   const warning = make('p', preview);
-  phrase(warning,
-    'Beim Ersetzen geht der bisherige Lernstand in diesem Browser verloren. Exportiere ihn zuerst, wenn du ihn behalten möchtest. Es wird nichts zusammengeführt.',
-    '替换后，此浏览器中原有的学习进度将丢失。如需保留，请先导出。两份进度不会合并。');
+  // The old payload remains replacement-only; the optional analytics extension
+  // is additive and never changes manual selection or ordinary scores.
+  function explainReplacement(mergeInsights) {
+    phrase(warning,
+      'Der Lernstand und enthaltene Wiederholungsmarkierungen werden ersetzt. Sichere den bisherigen Stand bei Bedarf zuerst. '+
+      (mergeInsights?'Die Auswertung von Erstantworten und der Wiederholungsplan werden ohne doppelte Einträge zusammengeführt.':
+        'Der Ersatz führt keine Lernstände zusammen. Eine vorhandene Erstantwort-Auswertung und der Wiederholungsplan bleiben erhalten.'),
+      '学习进度和备份中包含的手动复习标记将被替换。如需保留，请先导出。'+
+      (mergeInsights?'首次作答分析和复习计划会合并，重复记录不会再次计入。':
+        '两份进度不会合并；现有的首次作答分析和复习计划会保留。'));
+  }
   const decide = make('div', preview);
   decide.className = 'toolbar v18-backup-actions';
   decide.style.flexWrap = 'wrap';
@@ -205,6 +213,7 @@ export function attachBackup({mount, read, validate, apply, after}) {
     counts.forEach((key, i) => {
       phrase(totals[i], labels[i][0] + ': ' + candidate.summary[key], labels[i][1] + '：' + candidate.summary[key]);
     });
+    explainReplacement(!!candidate.state.guided?.insightsV1);
     selected = candidate.state;
     status.hidden = true;
     preview.hidden = false;

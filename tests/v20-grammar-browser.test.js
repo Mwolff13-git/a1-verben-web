@@ -22,7 +22,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM||undefined});
 const which=[...pilot,...more];
 const takeState=p=>p.evaluate(()=>Object.fromEntries(Object.entries(localStorage)));
-test('320px: rules, fresh retry, keyboard/touch order, new sentence, navigation and no saved-progress writes',async()=>{
+test('320px: rules, fresh retry, keyboard/touch order, new sentence, navigation and only objective first-answer writes',async()=>{
  const ctx=await browser.newContext({viewport:{width:320,height:800},isMobile:true,hasTouch:true});
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  p.setDefaultTimeout(7500);
@@ -99,7 +99,16 @@ test('320px: rules, fresh retry, keyboard/touch order, new sentence, navigation 
    await p.locator('[data-v20=next]').tap();
   }
   await p.getByText('Vertiefung abgeschlossen.',{exact:true}).waitFor();
-  assert.deepEqual(await takeState(p),base);
+  const current=await takeState(p);
+  const insight=JSON.parse(current['a1-verben-insights-v1']);
+  assert.equal(insight.rounds.length,1);
+  assert.equal(insight.rounds[0][1],'grammar');
+  assert.equal(insight.rounds[0][2],t.id);
+  assert.equal(insight.rounds[0][3].length,t.drills.filter(d=>d.kind!=='write').length);
+  assert.ok(insight.rounds[0][3].some(([,_,ok])=>!ok),'the correct retry did not overwrite the first error');
+  delete current['a1-verben-insights-v1'];
+  delete base['a1-verben-insights-v1'];
+  assert.deepEqual(current,base);
   await p.getByRole('button',{name:/Zurück zur Regel/}).tap();
   await p.waitForFunction(()=>document.activeElement?.closest('[data-v20-rule="ort-zeit"]'));
   if(!process.env.V20_LIVE){
@@ -115,6 +124,7 @@ test('320px: rules, fresh retry, keyboard/touch order, new sentence, navigation 
     await pc.getByRole('button',{name:/Thema vertiefen/}).tap();
     await p.goBack();await p.waitForFunction(()=>document.activeElement?.closest('[data-v20-rule="pronomen"]'));
   }
+  await p.evaluate(()=>document.documentElement.style.fontSize='');
   await p.locator('.gv-nav [data-action=practice]').tap();
   await p.locator('[data-mode=practice]').tap();
   await p.getByText('Alle Themen (36 Aufgaben)',{exact:true}).waitFor();
