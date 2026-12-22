@@ -1,4 +1,5 @@
 import {manualRepeatStatus,reviewVerbIds} from './verb-repeat-pin.js';
+import {scoreParts,validVerbScore,verbScore} from './verb-eleven-score.js';
 
 export function blank() {
   return { urlVersion: 1, cursor: null, done: {}, status: {}, count: 0, review: [], reviewBlock: 0, extras: {}, feedback: null };
@@ -12,7 +13,7 @@ export function normalizeState(raw, legacy, verbs) {
   for(const id of ids) {
     const flags=raw.status?.[id], result=raw.done?.[id];
     if(flags?.passed||legacy?.[id]===true||flags?.attempted||flags?.seen) out.status[id]={passed:flags?.passed===true||legacy?.[id]===true, attempted:flags?.attempted===true,seen:flags?.seen===true};
-    if(owns(raw.performance??{},id)&&validScore(raw.performance[id])){out.performance??={};Object.defineProperty(out.performance,id,{value:raw.performance[id],enumerable:true,writable:true,configurable:true});}
+    if(owns(raw.performance??{},id)&&validVerbScore(raw.performance[id])){out.performance??={};Object.defineProperty(out.performance,id,{value:raw.performance[id],enumerable:true,writable:true,configurable:true});}
     if(result==='skipped'||result==='attempted') out.done[id]=result;
   }
   out.count=Object.values(out.done).length;
@@ -29,17 +30,20 @@ export function normalizeState(raw, legacy, verbs) {
   }
   return out;
 }
-const validScore=n=>Number.isInteger(n)&&n>=0&&n<=6;
 export function verbPerformance(state,id,olderScores={}){
   const primary=state.performance??{};
-  const correct=owns(primary,id)&&validScore(primary[id])?primary[id]:
-    owns(olderScores,id)&&validScore(olderScores[id])?olderScores[id]:null;
-  return {correct,total:6,stars:correct===null?0:Math.round(5*correct/6)};
+  const newest=owns(primary,id)?scoreParts(primary[id]):null;
+  const archive=owns(olderScores,id)?scoreParts(olderScores[id]):null;
+  const score=(newest?.total===11?newest:archive?.total===11?archive:newest)??archive;
+  return score?{...score,stars:Math.round(5*score.correct/score.total)}:{correct:null,total:6,stars:0};
 }
 export function recordVerbPerformance(state,id,main){
-  if(!Array.isArray(main)||main.length!==6||[...main].some(x=>typeof x!=='boolean'))return false;
+  const value=verbScore(main);
+  if(value===null)return false;
   state.performance??={};
-  Object.defineProperty(state.performance,id,{value:main.filter(Boolean).length,enumerable:true,writable:true,configurable:true});
+  // Resuming an old six-item round must not eclipse an already known 11-item result.
+  if(scoreParts(state.performance[id])?.total===11&&typeof value==='number')return false;
+  Object.defineProperty(state.performance,id,{value,enumerable:true,writable:true,configurable:true});
   return true;
 }
 export function status(state,id) {

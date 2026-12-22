@@ -17,6 +17,7 @@ const server=http.createServer(async (req,res)=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM||undefined});
 const base='http://127.0.0.1:'+server.address().port+'/';
+const plus=JSON.parse(await fs.readFile('data/verb-vertiefung-v1.json','utf8'));
 test('320px: wrong form explains the exact mismatch and reviews a different sentence',async()=>{
  const ctx=await b.newContext({viewport:{width:320,height:850},isMobile:true,hasTouch:true});
  try{
@@ -41,13 +42,15 @@ test('320px: wrong form explains the exact mismatch and reviews a different sent
   for(const x of ['fliegst','fliegt','fliegen','fliegt','fliegen']){
     await pick(x).tap();await a('roundNext').tap();
   }
+  for(const row of plus.find(item=>item.verbId==='abfliegen').items){
+   const options=a('roundAnswer');
+   const i=(await options.allTextContents()).indexOf(row.choices[row.key]);
+   assert.ok(i>=0);await options.nth(i).tap();await a('roundNext').tap();
+  }
   assert.equal(await p.locator('.gv-task').innerText(),'Ich ___ am Dienstag ab.');
   assert.notEqual(await p.locator('.gv-task').innerText(),first);
   await pick('fliege').tap();await a('roundNext').tap();
-  // Bonus for a separable verb, if offered, does not change the original result.
-  const skip=a('umbauSkip');
-  if(await skip.count())await skip.tap();
-  await p.getByText('In der ersten Runde: 5 von 6 richtig.',{exact:true}).waitFor();
+  await p.getByText('Beim ersten Versuch: 10 von 11 richtig · 5/5 Sterne',{exact:true}).waitFor();
   assert.deepEqual(errors,[]);
  }finally{await ctx.close();await b.close();server.close();}
 });

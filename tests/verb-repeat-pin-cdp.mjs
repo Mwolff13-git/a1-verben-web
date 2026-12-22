@@ -156,7 +156,9 @@ try{
  await list('review');
  await click(nav('practice'));
  await click('[data-action=reviewJump]');
- await waitFor(query('.gv-round-progress')+"?.textContent.includes('1 von 6')",'targeted repetition did not start');
+ await waitFor(query('.gv-card [data-gv-focus]')+'!=null','targeted repetition card did not open');
+ await click('#content [data-action=task]');
+ await waitFor(query('.gv-round-progress')+"?.textContent.includes('1 von 11')",'targeted repetition did not start');
  assert.equal((await ev(query('p.verb')+'.textContent')).trim(),'sein');
  console.log('PASS 320 px: mark by native touch, keep 5 stars, targeted repetition');
  await width(390);
@@ -172,6 +174,7 @@ try{
  assert.equal(await ev('JSON.parse(localStorage.getItem('+Q(guided)+')).performance.sein'),6);
  console.log('PASS 390 px: reload, uncheck by native touch, manual learned and 5 stars persist');
  if(integrated)await click('.verb-progress-settings summary');
+ if(!integrated&&await ev("Boolean(document.querySelector('#gv-settings > summary'))"))await click('#gv-settings > summary');
  await click('#reset');
  await waitFor(persisted(null),'reset did not clear mark');
  assert.ok(dialogMessage,'missing destructive-action confirmation in disposable profile');

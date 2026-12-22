@@ -1,14 +1,17 @@
 import {conjugationRows} from './v21-conjugation.js?v=21';
 import {grammarMarkup} from './v17-goethe.js';
+import {designIcon,designLabel} from './verb-design-shell.js';
 export function cardMarkup(v,entry,g,i,total,ui,manual,includeAlternates){
   const {esc,words,pair,action,audio,hasAudio=()=>true}=ui;
   const notes=entry.notes;
   const rows=conjugationRows(v,notes,ui);
-  return '<article class="card gv-card"><small>'+i+' / '+total+' · '+words(g.zh,g.de)+'</small>'+
-    '<h2 lang="de">'+(hasAudio(v.spokenLemma||v.de)?'<button type="button" class="gv-verb-head" data-gv-focus data-action="audio" data-spoken="'+esc(v.spokenLemma||v.de)+'" aria-label="'+esc('听动词 '+v.de+' · '+v.de+' anhören')+'">'+
-      esc(v.de)+' <span aria-hidden="true">🔊</span></button>':'<span tabindex="-1" data-gv-focus>'+esc(v.de)+'</span>')+'</h2><p class="zh" lang="zh-Hans">'+esc(v.zh)+'</p>'+
-    (ui.repeatPin?.(v.id)??'')+
+  return '<p class="gv-card-heading">'+designLabel('Verbkarte','动词卡')+'</p>'+
+    '<article class="card gv-card" aria-labelledby="gv-card-title">'+
+    '<h2 lang="de" id="gv-card-title">'+(hasAudio(v.spokenLemma||v.de)?'<button type="button" class="gv-verb-head" data-gv-focus data-action="audio" data-spoken="'+esc(v.spokenLemma||v.de)+'" aria-label="'+esc(v.de+' anhören · 听动词 '+v.de)+'">'+
+      '<strong>'+esc(v.de)+'</strong><span class="gv-card-voice" aria-hidden="true">'+designIcon('audio')+'</span></button>':'<span tabindex="-1" data-gv-focus>'+esc(v.de)+'</span>')+'</h2><p class="zh gv-translation" lang="zh-Hans">'+esc(v.zh)+'</p>'+
     '<p class="gv-grammar-line">'+grammarMarkup(v,words)+'</p>'+
+    (ui.performance?.(v.id)??'')+
+    (ui.repeatPin?.(v.id)??'')+
     (v.newGoethe&&!hasAudio(v.spokenLemma||v.de)?'<p class="hint">'+words('这个动词还没有录音。','Für dieses Verb fehlt noch eine Aufnahme.')+'</p>':'')+
     (v.id==='möchten'?'<p class="hint">'+words('mögen 的礼貌愿望形式。','Höfliche Wunschform von mögen.')+'</p>':'')+
     (v.disambiguationZh?'<p class="zh gv-translation" lang="zh-Hans">'+esc(v.disambiguationZh)+'</p>':'')+
@@ -22,6 +25,8 @@ export function cardMarkup(v,entry,g,i,total,ui,manual,includeAlternates){
       const w=includeAlternates(p)[0];
       return w?'<span class="gv-tip-shell"><button type="button" class="word gv-word" data-action="word" data-spoken="'+esc(w)+'" data-word-sentence="'+esc(d)+'" aria-expanded="false">'+esc(p)+'</button></span>':esc(p);
     }).join('')+'</p><p class="zh gv-translation" lang="zh-Hans">'+esc(z)+'</p>'+(hasAudio(d)?audio(d,'sentence'):'')+'</div>').join('')+
-    '</article><div class="gv-actions">'+action('task','现在练习这个动词','Dieses Verb üben','',true)+
+    '<p class="hint gv-card-notice">'+designLabel('Tippe auf Wörter für Erklärungen und Lautschrift, sofern verfügbar.','点按单词可查看词义和已核对的音标。')+'</p>'+
+    '<small>'+designLabel('Verb '+i+' von '+total+' im Katalog','词表第 '+i+'／'+total+' 项')+' · '+words(g.zh,g.de)+'</small>'+
+    '</article><div class="gv-actions gv-card-actions">'+action('task','开始 11 道练习','11 Aufgaben starten','',true)+
     action('skip','稍后学习','Überspringen')+(manual?action('backList','返回动词列表','Zur Liste'):'')+'</div>';
 }

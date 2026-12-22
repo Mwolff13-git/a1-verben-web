@@ -12,10 +12,10 @@
    ++serial;
    if (active) { active.pause(); active = null; }
   }
-  function speak(text) {
+  function speak(text, exactClip) {
    stop();
-   const id=serial, relative=manifest[key(text)];
-   if (typeof relative !== 'string' || !valid.test(relative)) { onStatus('missing'); return false; }
+   const id=serial, relative=exactClip===undefined?manifest[key(text)]:exactClip;
+   if (typeof relative !== 'string' || relative!==relative.trim() || !valid.test(relative)) { onStatus('missing'); return false; }
    let a;
    let terminal=false;
    function fail(){ if(id!==serial || terminal) return; terminal=true; onStatus('error'); }

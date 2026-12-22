@@ -24,6 +24,15 @@ const P=(p,k)=>p.locator('#content '+k);
 const go=(p,k)=>P(p,'[data-action='+k+']').first().click();
 let errors=[],external=[];
 const data=JSON.parse(await fs.readFile('data/v16-practice.json','utf8'));
+const plus=JSON.parse(await fs.readFile('data/verb-vertiefung-v1.json','utf8'));
+async function choosePlus(p,id){
+ for(const item of plus.find(row=>row.verbId===id).items){
+  const options=P(p,'[data-action=roundAnswer]');
+  const i=(await options.allTextContents()).indexOf(item.choices[item.key]);
+  assert.ok(i>=0);
+  await options.nth(i).tap();await go(p,'roundNext');
+ }
+}
 async function open(width,setup=null){
  const c=await browser.newContext({viewport:{width,height:850},hasTouch:true,isMobile:true});
  const p=await c.newPage();
@@ -55,6 +64,53 @@ async function assertEnded(p,leaf){
  await p.waitForFunction(leaf=>window.myPlayed.some(v=>v.url.endsWith(leaf)&&v.ended&&v.duration>0&&v.time>=v.duration-0.1),leaf,{timeout:10000});
 }
 try{
+ await test('responsive course design: four fixed tabs, real start, settings and category routes',async()=>{
+  for(const width of [320,390,1280]){
+   const {p,c}=await open(width);
+   try{
+    const visible=p.locator('.gv-nav button');
+    assert.equal(await visible.count(),4);
+    assert.equal(await p.locator('.tabs:visible').count(),0);
+    assert.equal(await p.locator('.gv-design-hero progress').count(),0);
+    assert.match(await P(p,'[data-action=resume]').innerText(),/Mit der Verbkarte starten/);
+    await current(p,'home');
+    const rects=await visible.evaluateAll(buttons=>buttons.map(b=>{const r=b.getBoundingClientRect();return {w:r.width,h:r.height,x:r.x,right:r.right,bottom:r.bottom};}));
+    assert(rects.every(r=>r.w>=44&&r.h>=44&&r.x>=0&&r.right<=width+1&&r.bottom<=851),JSON.stringify(rects));
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await nav(p,'progress').focus();
+    await p.keyboard.press('Enter');
+    await current(p,'progress');
+    await P(p,'.gv-design-progress').waitFor();
+    await go(p,'settings');
+    assert.equal(await p.locator('#gv-settings').evaluate(e=>e.open),true);
+    assert.equal(await p.getByRole('button',{name:/Lernstand exportieren/}).count(),1);
+    assert.equal(await p.getByRole('button',{name:/Lernstand importieren/}).count(),1);
+    await p.keyboard.press('Escape');
+    assert.equal(await p.locator('#gv-settings').evaluate(e=>e.open),false);
+    await go(p,'overviewReview');
+    assert.equal(await P(p,'#gv-progress').inputValue(),'review');
+    assert.match(await P(p,'#gv-results').innerText(),/Noch keine Verben zum Wiederholen/);
+    await p.evaluate(()=>history.back());
+    await P(p,'.gv-design-progress').waitFor();
+    await current(p,'progress');
+    await nav(p,'home').click();
+    await go(p,'overviewAll');
+    assert.equal(await P(p,'[data-action=launch]').count(),152);
+    await P(p,'[data-verb=sein]').click();
+    assert.match(await P(p,'.gv-card .gv-performance').innerText(),/Noch nicht bewertet/);
+    assert.equal(await P(p,'.gv-card table tbody tr').count(),6);
+    assert.equal(await P(p,'.gv-card [data-repeat-pin]').count(),1);
+    const cta=P(p,'[data-action=task]');
+    assert.match(await cta.innerText(),/11 Aufgaben starten/);
+    await cta.scrollIntoViewIfNeeded();
+    const tappable=await cta.evaluate(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
+    assert(tappable,'fixed nav obscures primary card action at '+width);
+    await cta.click();
+    await P(p,'.gv-round-progress').waitFor();
+    assert.match(await P(p,'.gv-round-progress').innerText(),/1 von 11/);
+   }finally{await c.close();}
+  }
+ });
  await test('mobile V16: direct title audio, six rows, inline tip position and no overflow',async()=>{
   const {p,c}=await open(320);
   try{
@@ -103,14 +159,14 @@ try{
    await p.evaluate(()=>history.back());await p.waitForURL(local+'/prior');
   }finally{await c.close();}
  });
- await test('390px guided six gaps, saved mid-round, fresh repeat and then next verb',async()=>{
+ await test('390px guided six gaps and five advanced tasks, saved mid-round, fresh repeat and next verb',async()=>{
   const {p,c}=await open(390);
   const rounds=data.verbs.sein.round;
   try{
    await go(p,'resume');assert.equal(await P(p,'.gv-verb-head').getAttribute('data-spoken'),'sein');
    await go(p,'task');
    for(let i=0;i<6;i++){
-    assert.match(await P(p,'.gv-round-progress').innerText(),new RegExp((i+1)+' von 6'));
+    assert.match(await P(p,'.gv-round-progress').innerText(),new RegExp((i+1)+' von 11'));
     assert.equal(await P(p,'.gv-task').innerText(),rounds[i].de);
     const labels=await P(p,'[data-action=roundAnswer]').allTextContents();
     const value=i===1?labels.find(x=>x!==rounds[i].answer):rounds[i].answer;
@@ -121,12 +177,13 @@ try{
      await p.reload();await P(p,'[data-action=resume]').waitFor();await go(p,'resume');
     }
    }
+   await choosePlus(p,'sein');
    assert.match(await P(p,'.gv-round-progress').innerText(),/1 von 1/);
    assert.equal(await P(p,'.gv-task').innerText(),rounds[1].retry.de);
    assert.notEqual(rounds[1].retry.de,rounds[1].de);
    await P(p,'[data-action=roundAnswer]').filter({hasText:new RegExp('^'+rounds[1].retry.answer+'$')}).click();
    await go(p,'roundNext');
-   assert.match(await P(p,'.card').innerText(),/5 von 6 richtig/);
+   assert.match(await P(p,'.card').innerText(),/10 von 11 richtig/);
    await go(p,'roundFinish');
    assert.equal(await P(p,'.gv-verb-head').getAttribute('data-spoken'),'haben');
    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('a1-verben-guided-v15')).status.sein.passed),true);
@@ -149,11 +206,16 @@ try{
     const chosen=i===0?(await a.allTextContents()).find(x=>x!==row.answer):row.answer;
     await a.filter({hasText:new RegExp('^'+chosen+'$')}).tap();await go(p,'roundNext');
    }
+   await choosePlus(p,'sein');
+   const a=P(p,'[data-action=roundAnswer]');
+   const retry=data.verbs.sein.round[0].retry.answer;
+   const idx=(await a.allTextContents()).indexOf(retry);
+   assert.ok(idx>=0);await a.nth(idx).tap();await go(p,'roundNext');
    await go(p,'backList');await P(p,'#gv-query').waitFor();
-   assert.equal(await ratings('sein').getAttribute('data-stars'),'4');
-   assert.match(await ratings('sein').innerText(),/5 von 6 richtig/);
+   assert.equal(await ratings('sein').getAttribute('data-stars'),'5');
+   assert.match(await ratings('sein').innerText(),/10 von 11 richtig/);
    await p.reload();await nav(p,'overview').tap();
-   assert.match(await ratings('sein').innerText(),/5 von 6 richtig/);
+   assert.match(await ratings('sein').innerText(),/10 von 11 richtig/);
   }finally{await c.close();}
  });
  await test('152 cards listed, new card samples have six rows, and legacy targeted practice reachable',async()=>{

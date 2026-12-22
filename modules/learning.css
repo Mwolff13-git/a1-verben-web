@@ -69,3 +69,12 @@
 .gv-repeat-pin input:focus-visible{outline:2px solid #67dfbd;outline-offset:3px}
 .gv-repeat-pin span{min-inline-size:0;overflow-wrap:anywhere}
 .gv-repeat-pin-status{margin-block:.15rem .55rem}
+
+
+/* Keep the interactive words visually and spatially distinct from answer options. */
+.gv-exercise-word.word{font:inherit;color:inherit;margin:0;padding:.12em .12em;line-height:1.35;
+  background:transparent;border:0;border-radius:.25em;text-decoration:underline dotted;text-underline-offset:.19em;cursor:pointer}
+.gv-exercise-word.word:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.gv-exercise-audio-missing{display:block;font-size:.9rem;font-weight:normal}
+.gv-exercise-word~.gv-word-tip{font-size:1rem;font-weight:normal;line-height:1.42;text-align:start}
+.gv-exercise-word~.gv-word-tip>.gv-tip-audio{display:block;margin-top:.25rem;min-block-size:44px}

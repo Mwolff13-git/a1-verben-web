@@ -1,3 +1,4 @@
+import {mediaKey} from './verb-exercise-media.js';
 /** Optional, unscored assertion → yes/no question, for V17 separable verbs only. */
 const rows = {
   abfahren: ['der Bus', 2, 'fährt', 'gleich', 'ab', '公交车马上发车。'],
@@ -66,12 +67,20 @@ export function applySatzumbau(state, kind, dataChoice) {
   return state;
 }
 
+export function correctQuestion(state) {
+  if(state?.status!=='correct')return '';
+  return state.answer.map((k,i)=>i===0?cap(state.tokens[k]):state.tokens[k]).join(' ')+'?';
+}
 export function satzumbauMarkup(state, ui, manual) {
   if (!state || state.status === 'finished' || state.status === 'skipped') return '';
   const {esc,words,title,note,action}=ui;
   const {tokens,selected,bank,answer,status}=state;
   const assertion=[cap(tokens.subject),tokens.verb,tokens.middle,tokens.prefix].filter(Boolean).join(' ')+'.';
-  const build = (keys) => keys.map((k,i)=>esc(i===0?cap(tokens[k]):tokens[k])).join(' ');
+  const build = keys => keys.map((k,i)=>i===0?cap(tokens[k]):tokens[k]).join(' ');
+  const assertionId=mediaKey('satzumbau',state.id,'assertion'), answerId=mediaKey('satzumbau',state.id,'question');
+  const complete=correctQuestion(state);
+  const text=(de,id)=>ui.exercise?.textMarkup(de,{id,verb:state.id})??esc(de);
+  const audio=(id,de)=>ui.exercise?.audioMarkup(id,de)??'';
   const open=status==='open', correct=status==='correct', checked=!open;
   const button=(kind, z, d, enabled=true, attrs='') =>
     '<button type="button" data-action="'+kind+'"'+attrs+(enabled?'':' disabled')+'>'+words(z,d)+'</button>';
@@ -89,15 +98,15 @@ export function satzumbauMarkup(state, ui, manual) {
     feedback='<div class="feedback" role="status" data-umbau-feedback tabindex="-1"><strong>'+
       words(correct?'正确':'顺序还不对',correct?'Richtig':'Noch nicht richtig')+'</strong>'+
       '<p>'+words(rule[1],rule[0])+'</p>'+
-      (correct?'<p lang="de"><strong>'+build(answer)+'?</strong></p>':'')+'</div>';
+      (correct?'<p lang="de"><strong>'+text(complete,answerId)+'</strong></p>'+audio(answerId,complete):'')+'</div>';
   }
   return '<article class="card">'+title('选做：改成一般疑问句','Freiwillig: eine Ja/Nein-Frage bilden')+
     note('按顺序点击词块，把陈述句改成一般疑问句。','Tippe die Wortgruppen in der richtigen Reihenfolge an. Mach aus dem Aussagesatz eine Ja/Nein-Frage.')+
-    '<p class="gv-task" lang="de">'+esc(assertion)+'</p>'+
+    '<p class="gv-task" lang="de">'+text(assertion,assertionId)+'</p>'+audio(assertionId,assertion)+
     '<details><summary>'+words('查看陈述句的中文意思','Chinesische Bedeutung anzeigen')+
     '</summary><p lang="zh-Hans">'+esc(state.zh)+'</p></details>'+
     '<p class="gv-task" aria-live="polite">'+(selected.length?
-      '<span lang="de">'+build(selected)+(selected.length===bank.length?'?':'')+'</span>':
+      '<span lang="de">'+esc(build(selected))+(selected.length===bank.length?'?':'')+'</span>':
       words('问句将显示在这里。','Hier erscheint deine Frage.'))+'</p>'+
     (open?'<div class="gv-actions" role="group" aria-label="词块 · Wortgruppen">'+bank.map(tokenButton).join('')+'</div>'+
       '<div class="gv-actions">'+

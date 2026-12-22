@@ -37,9 +37,13 @@ test('320px: rules, fresh retry, keyboard/touch order, new sentence, navigation 
   assert.ok((await card.innerText()).includes('in den Park'));
   await card.locator('summary').tap();
   assert.ok((await card.locator('details').innerText()).includes('am Montag'));
+  await p.locator('#gv-settings > summary').tap();
   await p.locator('#showZh').tap();
+  await p.locator('#gv-settings > summary').tap();
   assert.equal(await card.locator('.gv-translation:visible').count(),0);
+  await p.locator('#gv-settings > summary').tap();
   await p.locator('#showZh').tap();
+  await p.locator('#gv-settings > summary').tap();
   await card.getByRole('button',{name:/Thema vertiefen/}).tap();
   await p.getByRole('button',{name:/Übung beginnen/}).tap();
   const answer=(i)=>p.locator('[data-v20=choose]').nth(i).tap();

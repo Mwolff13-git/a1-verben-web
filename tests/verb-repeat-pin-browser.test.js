@@ -72,7 +72,9 @@ test('real verb pages: pin a five-star verb, repeat it, unpin across tabs, reset
    assert.equal(await result(p).locator('[data-stars]').getAttribute('data-stars'),'5');
    await nav(p,'practice').tap();
    await p.locator('[data-action=reviewJump]').tap();
-   assert.match(await p.locator('.gv-round-progress').innerText(),/1 von 6/);
+   await p.locator('.gv-card [data-gv-focus]').waitFor();
+   await p.locator('#content [data-action=task]').tap();
+   assert.match(await p.locator('.gv-round-progress').innerText(),/1 von 11/);
    assert.equal((await p.locator('p.verb').innerText()).trim(),'sein');
    await select(p,'review');
 
@@ -99,6 +101,7 @@ test('real verb pages: pin a five-star verb, repeat it, unpin across tabs, reset
    }
    if(integrated)await p.locator('.verb-progress-settings summary').click();
    p.once('dialog',d=>d.accept());
+   await p.locator('#gv-settings > summary').click();
    await p.locator('#reset').click();
    await p.waitForFunction(k=>localStorage.getItem(k)===null,slot('sein'));
    await select(p,'review');

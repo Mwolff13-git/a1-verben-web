@@ -1,7 +1,9 @@
-import {blank,normalizeState,status} from './learning-model.js?v=22-repeat';
+import {blank,normalizeState,status} from './learning-model.js?v=24-eleven';
 import {readRepeatPins,repeatPinWrites,useRepeatPins,validRepeatPin} from './verb-repeat-pin.js';
-import {sanitizeRound,phase,prompt} from './v16-round-model.js?v=17';
-import {MIXED_KEY,validateMixed} from './v18-mixed.js?v=18';
+import {phase,prompt} from './v16-round-model.js?v=17';
+import {matchesPracticeSnapshot,sanitizePracticeRound} from './verb-eleven-round.js';
+import {validVerbScore} from './verb-eleven-score.js';
+import {MIXED_KEY,validateMixed} from './v18-mixed.js?v=24-eleven';
 const keys=Object.freeze({guided:'a1-verben-guided-v15',round:'a1-verben-round-v16',mixed:MIXED_KEY,
   mastered:'a1-verben-v2',mistakes:'a1-verben-errors-v3',successes:'a1-verben-success-v1',grammar:'a1-grammar-history-v1'});
 const epochKey='a1-verben-navigation-epoch-v16';
@@ -51,7 +53,7 @@ export function createProgressTransfer({storage,verbs,groups,exercises,live}){
    for(const id of g.review)insist(ids.has(id));
    if(has(g,'reviewAfter'))insist(ids.has(g.reviewAfter));
    table(g.extras,extra,v=>v===true||v==='done'||v==='deferred');
-   if(has(g,'performance'))table(g.performance,ids,v=>count(v,6));
+   if(has(g,'performance'))table(g.performance,ids,validVerbScore);
    if(g.cursor!==null){
     const c=g.cursor;insist(record(c)&&ids.has(c.id)&&viewKinds.has(c.kind)&&(!c.next||ids.has(c.next))&&(!c.extra||extra.has(c.extra)));
    }
@@ -62,9 +64,8 @@ export function createProgressTransfer({storage,verbs,groups,exercises,live}){
   let round=null;
   if(rr!==null){
    insist(record(rr)&&guided.cursor&&rr.id===guided.cursor.id&&roundKinds.has(guided.cursor.kind)&&Array.isArray(rr.main)&&Array.isArray(rr.retry));
-   round=sanitizeRound(rr,rr.id);
-   insist(round.main.length===rr.main.length&&round.retry.length===rr.retry.length&&round.main.every((v,i)=>v===rr.main[i])&&round.retry.every((v,i)=>v===rr.retry[i]));
-   insist(round.settled===(rr.settled===true));
+   round=sanitizePracticeRound(rr,rr.id);
+   insist(matchesPracticeSnapshot(rr,round));
    if(rr.feedback){
     insist(phase(round).kind!=='done'&&record(rr.feedback)&&prompt(round,byId.get(rr.id),exercises.get(rr.id)).options.includes(rr.feedback.choice));
     insist(round.feedback?.choice===rr.feedback.choice&&round.feedback.ok===(rr.feedback.choice.toLocaleLowerCase('de-DE')===prompt(round,byId.get(rr.id),exercises.get(rr.id)).answer.toLocaleLowerCase('de-DE')));
