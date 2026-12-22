@@ -14,3 +14,15 @@
 .gv20-choices [data-v20-pick="true"] { outline:2px solid currentColor; }
 .gv20-content summary { cursor:pointer; padding-block:.45rem; }
 .gv20-beats { display:block; }
+
+.gv20-search { display:grid; gap:.6rem; min-width:0; }
+.gv20-search label { font-weight:700; overflow-wrap:anywhere; }
+.gv20-search-controls { display:flex; flex-wrap:wrap; align-items:stretch; gap:.55rem; }
+.gv20-search-controls input {
+  flex:1 1 13rem; width:100%; min-width:0; min-height:44px; max-width:100%;
+  font:inherit; font-size:max(1em,16px); padding:.55rem .7rem;
+  color:inherit; background:var(--raised,#252d3a); border:1px solid var(--line,#526782); border-radius:.65rem;
+}
+.gv20-search-controls button { min-width:44px; max-width:100%; overflow-wrap:anywhere; }
+.gv20-search-controls input:focus-visible { outline:2px solid var(--focus,#d8b7ff); outline-offset:2px; }
+.gv20-search [role=status] { margin:0; overflow-wrap:anywhere; }

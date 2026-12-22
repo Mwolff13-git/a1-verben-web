@@ -12,7 +12,8 @@ import {designIcon,homeMarkup,navMarkup,practiceModes,progressMarkup,resumeInfo,
 import {extendGoethe,grammarMarkup} from './v17-goethe.js?v=19';
 import {roundMarkup} from './v16-round-view.js?v=23-exercise';
 import {appendRules,openTraining} from './grammar-training.js?v=22-praep';
-import {enhanceRules,practiceEntry,renderLesson} from './v20-grammar-view.js?v=22-praep';
+import {enhanceRules,practiceEntry,renderLesson} from './v20-grammar-view.js?v=26-search';
+import {grammarSearchValue,mountGrammarSearch} from './grammar-search.js';
 import {pilot} from './v20-grammar-pilot.js?v=22-praep';
 import {more} from './v20-grammar-more.js?v=20';
 const newGrammar=[...pilot,...more];
@@ -116,7 +117,7 @@ export async function boot(legacy){
   };
   let exerciseView=null, pendingBack=0, epoch=Number(read(epochKey))||0;
   const grammarSessions=new Map(), grammarById=new Map(newGrammar.map(t=>[t.id,t]));
-  let grammarFocus=null;
+  let grammarFocus=null, grammarQuery='';
   const refreshGrammarZh=()=>translations(mount,legacy.zh());
   function openDepth(id){
     if(!grammarById.has(id))return;
@@ -135,7 +136,7 @@ export async function boot(legacy){
     const k=manual?.cursor?.kind??s.cursor?.kind;
     return {view,manual,epoch,routeKey:view==='legacy'?'legacy:'+exerciseView:view==='flow'?
       (mixedRoute?'mixed':manual?'free:'+manual.cursor.id+':'+(k==='card'?'card':'task'):'guided'):view,
-      query,listScroll,focusVerb:lastVerb,exerciseView,grammarFocus};
+      query,listScroll,focusVerb:lastVerb,exerciseView,grammarFocus,grammarQuery};
   }
   function restore(data){
     clearTimeout(pendingBack);pendingBack=0;
@@ -148,6 +149,7 @@ export async function boot(legacy){
     if(mixedRoute){manual=null;if(!mixed.cursor){mixedRoute=false;view='home';}}
     else if(view==='flow'&&!manual&&!s.cursor)view='home';
     exerciseView=data.exerciseView;grammarFocus=grammarById.has(data.grammarFocus)?data.grammarFocus:null;
+    grammarQuery=grammarSearchValue(data.grammarQuery);
     query={query:String(data.query?.query??'').slice(0,150),group:String(data.query?.group??''),progress:String(data.query?.progress??''),grammar:['regular','irregular'].includes(data.query?.grammar)?data.query.grammar:''};
     listScroll=Number.isFinite(data.listScroll)?Math.max(0,data.listScroll):0;
     lastVerb=byId.has(data.focusVerb)?data.focusVerb:'';
@@ -187,7 +189,7 @@ export async function boot(legacy){
       window.alert('Wiederholungsmarkierungen konnten nicht zurückgesetzt werden. · 无法重置复习标记。');
       return;
     }
-    transformRounds.clear();activeRoundBonus=null;grammarSessions.clear();grammarFocus=null;epoch++;
+    transformRounds.clear();activeRoundBonus=null;grammarSessions.clear();grammarFocus=null;grammarQuery='';epoch++;
     s=blank();useRepeatPins(s,{});lastTargetedReview='';guided=null;mixed=blankMixed();mixedRoute=false;manual=null;listScroll=0;lastVerb='';
     query={query:'',group:'',progress:'',grammar:''};save();
     try{localStorage.setItem(epochKey,JSON.stringify(epoch));}catch{}
@@ -592,8 +594,9 @@ export async function boot(legacy){
       }
       legacy.open(exerciseView==='practice-v17'?'practice':exerciseView);
       if(exerciseView==='grammar'){
-        appendRules(mount,id=>{exerciseView='grammar:'+id;go('legacy',true);});
-        enhanceRules(mount,newGrammar,{open:openDepth,onZh:refreshGrammarZh,restoreId:focus?grammarFocus:null});
+        appendRules(mount,id=>{grammarFocus=id;rh.replace(snapshot());exerciseView='grammar:'+id;go('legacy',true);});
+        const entries=enhanceRules(mount,newGrammar,{open:openDepth,onZh:refreshGrammarZh,restoreId:focus?grammarFocus:null});
+        mountGrammarSearch(entries,{value:grammarQuery,onQuery:value=>{grammarQuery=value;rh.replace(snapshot());}});
       }
       if(focus){mount.querySelector('h2')?.setAttribute('tabindex','-1');mount.querySelector('h2')?.focus();scrollToTop();}return;
     }

@@ -32,6 +32,21 @@ test('320px: rules, fresh retry, keyboard/touch order, new sentence, navigation 
   const base=await takeState(p);
   await p.locator('[data-mode=grammar]').tap();
   assert.equal(await p.locator('[data-v20-rule]').count(),which.length);
+  const search=p.getByRole('searchbox',{name:/Grammatik durchsuchen/});
+  const beforeSearch=await takeState(p);
+  if(!process.env.V20_LIVE){
+    await search.fill('keinepassendeqwzx');
+    assert.equal(await p.locator('[data-v20-rule]:visible').count(),0);
+    await p.getByRole('status').getByText(/Keine passenden Themen/).waitFor();
+    await p.getByRole('button',{name:/Suche leeren/}).tap();
+    assert.equal(await p.locator('[data-v20-rule]:visible').count(),which.length);
+    assert.equal(await search.evaluate(el=>el===document.activeElement),true);
+    await search.fill('PRAEPOSITIONEN');
+    await p.locator('[data-v20-rule="ort-zeit"]:visible').waitFor();
+    assert.equal(await p.locator('[data-v20-rule="aussage"]:visible').count(),0);
+    await search.fill('介词');
+    assert.deepEqual(await takeState(p),beforeSearch);
+  }
   const t=which.find(x=>x.id==='ort-zeit');
   const card=p.locator('[data-v20-rule="'+t.id+'"]');
   assert.ok((await card.innerText()).includes('in den Park'));
@@ -45,6 +60,13 @@ test('320px: rules, fresh retry, keyboard/touch order, new sentence, navigation 
   await p.locator('#showZh').tap();
   await p.locator('#gv-settings > summary').tap();
   await card.getByRole('button',{name:/Thema vertiefen/}).tap();
+  assert.equal(await search.count(),0);
+  if(!process.env.V20_LIVE){
+    await p.goBack();
+    await p.waitForFunction(()=>document.activeElement?.closest('[data-v20-rule="ort-zeit"]'));
+    assert.equal(await search.inputValue(),'介词');
+    await card.getByRole('button',{name:/Thema vertiefen/}).tap();
+  }
   await p.getByRole('button',{name:/Übung beginnen/}).tap();
   const answer=(i)=>p.locator('[data-v20=choose]').nth(i).tap();
   for(const d of t.drills){
@@ -80,6 +102,10 @@ test('320px: rules, fresh retry, keyboard/touch order, new sentence, navigation 
   assert.deepEqual(await takeState(p),base);
   await p.getByRole('button',{name:/Zurück zur Regel/}).tap();
   await p.waitForFunction(()=>document.activeElement?.closest('[data-v20-rule="ort-zeit"]'));
+  if(!process.env.V20_LIVE){
+    assert.equal(await search.inputValue(),'介词');
+    await p.getByRole('button',{name:/Suche leeren/}).tap();
+  }
   await p.evaluate(()=>document.documentElement.style.fontSize='200%');
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
   if(which.length===12){
@@ -92,6 +118,7 @@ test('320px: rules, fresh retry, keyboard/touch order, new sentence, navigation 
   await p.locator('.gv-nav [data-action=practice]').tap();
   await p.locator('[data-mode=practice]').tap();
   await p.getByText('Alle Themen (36 Aufgaben)',{exact:true}).waitFor();
+  assert.equal(await search.count(),0);
   await p.getByText('Bisherige Runde (12 Aufgaben)',{exact:true}).waitFor();
   assert.equal(await p.locator('[data-v20=start][data-topic]').count(),which.length);
   await p.locator('.gv-nav [data-action=practice]').tap();

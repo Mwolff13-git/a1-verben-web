@@ -25,13 +25,18 @@ export function ruleMarkup(t) {
 export function enhanceRules(mount,topics,{open,onZh,restoreId=null}={}) {
   const ids=['regelmaessig','unregelmaessig','aussage','ja-nein','w-fragen','negation','modal','artikel','ort-zeit','pronomen','bitten'];
   const cards=[...mount.querySelectorAll('article.card')].filter(n=>n.querySelector(':scope > h3'));
-  if(cards.length!==ids.length)return; // Do not attach a lesson to an unrecognised legacy layout.
+  if(cards.length!==ids.length)return []; // Do not attach a lesson to an unrecognised legacy layout.
+  const entries=cards.map((card,i)=>({
+    id:ids[i],card,legacyText:[...card.querySelectorAll(':scope > h3, :scope > p, :scope > .tip, :scope > .zh-guide')].map(el=>el.textContent)
+  }));
   for(const t of topics){
     let n=cards[ids.indexOf(t.id)];
     if(!n&&t.id==='wuensche'){
       n=document.createElement('article');n.className='card';n.innerHTML='<h3>'+pair(t)+'</h3>';mount.append(n);
+      entries.push({id:t.id,card:n});
     }
     if(!n)continue;
+    entries.find(entry=>entry.id===t.id).lesson=t;
     // The original text and its existing shortcut remain exactly as they were.
     const section=document.createElement('section');section.dataset.v20Rule=t.id;
     section.innerHTML=ruleMarkup(t)+b('Thema vertiefen','深入练习','start',pass);
@@ -40,6 +45,7 @@ export function enhanceRules(mount,topics,{open,onZh,restoreId=null}={}) {
     if(restoreId===t.id)requestAnimationFrame(()=>{if(button.isConnected)button.focus();});
   }
   onZh();
+  return entries;
 }
 
 export function practiceEntry(mount,topics,open) {
