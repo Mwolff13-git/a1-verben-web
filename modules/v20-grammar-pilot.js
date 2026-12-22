@@ -1,3 +1,4 @@
+import {prepositionPractice} from './v20-grammar-prepositions.js?v=22-praep';
 // Vertiefung A/B: Lehrdaten, keine Änderungen an den bisherigen Runden.
 const pair = (de, zh) => ({de, zh});
 const sample = (de, zh, focus, focusZh) => ({de, zh, focus, focusZh});
@@ -115,7 +116,8 @@ export const pilot = [
     ]
   },
   {
-    id:'ort-zeit', de:'Ort, Richtung und Zeit', zh:'地点、方向与时间',
+    id:'ort-zeit', de:'Präpositionen: Ort, Richtung, Zeit und Fälle', zh:'介词：地点、方向、时间与格',
+    practiceSections:prepositionPractice,
     contrast:[s('Ich laufe im Park.','我在公园里跑步。','im Park','在公园里'),s('Ich laufe in den Park.','我跑进公园。','in den Park','跑进公园')],
     lead:p('Laufe ich schon dort oder laufe ich von draußen hinein?','是在公园里跑，还是从外面跑进去？'),
     summary:p('Bei „in“ unterscheidest du: Wo? „im Park“; wohin? „in den Park“.','用 in 时，区分“在哪里”（im Park）和“去哪里”（in den Park）。'),

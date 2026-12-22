@@ -1,3 +1,5 @@
+import {manualRepeatStatus,reviewVerbIds} from './verb-repeat-pin.js';
+
 export function blank() {
   return { urlVersion: 1, cursor: null, done: {}, status: {}, count: 0, review: [], reviewBlock: 0, extras: {}, feedback: null };
 }
@@ -16,6 +18,7 @@ export function normalizeState(raw, legacy, verbs) {
   out.count=Object.values(out.done).length;
   out.reviewBlock=Number.isInteger(raw.reviewBlock)?Math.max(0,Math.min(raw.reviewBlock,Math.floor(verbs.length/3))):0;
   out.review=Array.isArray(raw.review)?[...new Set(raw.review.filter(id=>ids.has(id)))]:[];
+  if(ids.has(raw.reviewAfter))out.reviewAfter=raw.reviewAfter;
   if(raw.extras&&typeof raw.extras==='object') for(const [k,v] of Object.entries(raw.extras)) if(/^[a-z0-9-]{1,80}$/.test(k)&&(v===true||v==='done'||v==='deferred'))out.extras[k]=v===true?'done':v;
   const c=raw.cursor;
   if(c&&ids.has(c.id)&&modes.has(c.kind)) {
@@ -40,6 +43,8 @@ export function recordVerbPerformance(state,id,main){
   return true;
 }
 export function status(state,id) {
+  const manual=manualRepeatStatus(state,id);
+  if(manual)return manual;
   const f=state.status[id];
   if(state.review.includes(id))return 'review';
   if(f?.passed)return 'learned';
@@ -81,8 +86,16 @@ export function afterExtras(s,id,next) {
   const block=Math.floor(s.count/3);
   if(block>s.reviewBlock) {
     s.reviewBlock=block;
-    const review=s.review.find(r=>r!==id&&s.status[r]?.seen);
-    if(review)return {kind:'review',id:review,next};
+    const eligible=reviewVerbIds(s).filter(r=>r!==id&&(s.status[r]?.seen||manualRepeatStatus(s,r)==='review'));
+    // Remember the last selection across reloads. A stable order also works
+    // when queues change (for example, a correct answer clears auto-review).
+    const hasPin=eligible.some(r=>manualRepeatStatus(s,r)==='review');
+    const ring=hasPin?eligible.sort():eligible;
+    const review=(hasPin?ring.find(r=>!s.reviewAfter||r>s.reviewAfter):null)??ring[0];
+    if(review){
+      if(hasPin)s.reviewAfter=review;
+      return {kind:'review',id:review,next};
+    }
   }
   return next?{kind:'card',id:next}:{kind:'complete',id};
 }

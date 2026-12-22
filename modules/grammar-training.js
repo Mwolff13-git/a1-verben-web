@@ -1,4 +1,4 @@
-import {topics} from './grammar-topics.js';
+import {topics} from './grammar-topics.js?v=22-praep';
 
 const labels=['规则动词','不规则动词','陈述句','一般疑问句','特殊疑问句','否定','情态动词','礼貌表达愿望'];
 export function groupQuestions(original){

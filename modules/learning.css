@@ -62,3 +62,10 @@
 .gv-performance{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .55rem;margin-block:.3rem;line-height:1.4}
 .gv-stars{display:inline-block;white-space:nowrap;color:var(--muted,#b7c4dd);font-size:1.15rem;letter-spacing:.08em}
 .gv-stars-filled{color:#ffda7b}
+
+/* Manual review marker: the whole label is a keyboard/touch target. */
+.gv-repeat-pin{display:flex;align-items:center;gap:.65rem;min-block-size:44px;margin-block:.35rem;cursor:pointer;width:fit-content;max-inline-size:100%}
+.gv-repeat-pin input{appearance:auto;flex:none;inline-size:1.4rem;min-block-size:1.4rem;block-size:1.4rem;margin:0;accent-color:#67dfbd}
+.gv-repeat-pin input:focus-visible{outline:2px solid #67dfbd;outline-offset:3px}
+.gv-repeat-pin span{min-inline-size:0;overflow-wrap:anywhere}
+.gv-repeat-pin-status{margin-block:.15rem .55rem}

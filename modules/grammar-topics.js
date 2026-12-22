@@ -6,7 +6,7 @@ export const topics=[
 ['Ich brauche ___ Tasche. (eine Tasche)','我需要一个包。','einen|ein|eine',2,'„Tasche“ ist feminin: „eine“ bleibt im Akkusativ gleich.','Tasche 是阴性，第四格仍用 eine。'],
 ['Ich lese ___ Buch. (das Buch)','我读那本书。','den|das|der',1,'„Buch“ ist neutral: „das“ bleibt im Akkusativ gleich.','Buch 是中性，第四格仍用 das。'],
 ['___ Mann kauft ___ Brot. (der Mann, ein Brot)','那个男人买一个面包。','Den / ein|Der / einen|Der / ein',2,'„Der Mann“ ist Subjekt; „ein Brot“ ist ein neutrales Akkusativobjekt.','Der Mann 是主语；ein Brot 是中性第四格宾语。']]],
-['ort-zeit','Ort, Richtung und Zeit','地点、方向与时间','Wo? im Kino (= in dem Kino). Wohin? ins Kino (= in das Kino). Zeit: am Montag, um acht Uhr, im Mai.','问在哪里：im Kino（in dem Kino）。问去哪里：ins Kino（in das Kino）。星期前用 am，钟点前用 um，月份前用 im。','Ich bin im Kino. / Ich gehe ins Kino.','我在电影院。／我去电影院。',[
+['ort-zeit','Präpositionen: Ort, Richtung, Zeit und Fälle','介词：地点、方向、时间与格','Wo? im Kino (= in dem Kino). Wohin? ins Kino (= in das Kino). Zeit: am Montag, um acht Uhr, im Mai.','问在哪里：im Kino（in dem Kino）。问去哪里：ins Kino（in das Kino）。星期前用 am，钟点前用 um，月份前用 im。','Ich bin im Kino. / Ich gehe ins Kino.','我在电影院。／我去电影院。',[
 ['Wo bist du? Ich bin ___ Kino.','你在哪里？我在电影院。','im|ins|um',0,'„Wo?“ fragt nach dem Ort: im Kino.','问所在的地点，用 im Kino。'],
 ['Wohin gehst du? Ich gehe ___ Kino.','你去哪里？我去电影院。','im|am|ins',2,'„Wohin?“ fragt nach dem Ziel: ins Kino.','问目的地，用 ins Kino。'],
 ['Ich arbeite ___ Montag.','我星期一上班。','um|am|im',1,'Bei Wochentagen steht hier „am“.','星期几前用 am。'],

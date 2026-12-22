@@ -7,7 +7,7 @@ export function roundMarkup(verb, item, route, ui, manual){
   const back=manual?action('backList','返回动词列表','Zur Liste'):action('roundPause','稍后继续','Später fortsetzen');
   if(item.kind==='done'){
     return '<article class="card">'+title('本轮完成','Übungsrunde beendet')+'<p lang="de" class="verb">'+esc(verb.de)+'</p>'+
-      note('第一轮答对 '+item.correct+' / 6 题。','In der ersten Runde: '+item.correct+' von 6 richtig.')+
+      (ui.repeatPin?.(verb.id)??'')+note('第一轮答对 '+item.correct+' / 6 题。','In der ersten Runde: '+item.correct+' von 6 richtig.')+
       (item.correct<6?note(item.still?'仍有 '+item.still+' 个形式需要复习。':'错过的形式都已在复习中答对。',item.still?'Noch '+item.still+' Formen zum Wiederholen.':'Alle verfehlten Formen in der Wiederholung richtig.'): '')+
       '</article><div class="gv-actions">'+action('roundFinish',manual?'返回动词列表':'继续',''+(manual?'Zur Liste':'Weiter'),'',true)+'</div>';
   }

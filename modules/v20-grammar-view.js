@@ -14,11 +14,12 @@ const fmt=(s,f)=>{
 };
 const head=(de,zh,kind='h2')=>'<'+kind+' class="gv20-head" tabindex="-1">'+bi(de,zh)+'</'+kind+'>';
 
+function prepositionSectionMarkup(group) {return '<section><h4>'+pair(group)+'</h4>'+p(group.rule,true)+'<ul>'+group.examples.map(ex=>'<li>'+pair(ex,true)+'</li>').join('')+'</ul></section>';}
 export function ruleMarkup(t) {
   return '<div class="gv20-content">'+p(t.lead)+
     '<div class="gv20-contrast">'+t.contrast.map(x=>'<div><p lang="de">'+fmt(x.de,x.focus)+'</p><p lang="zh-Hans" class="zh gv-translation">'+fmt(x.zh,x.focusZh)+'</p></div>').join('')+'</div>'+
-    p(t.summary)+'<details><summary>'+bi('Warum?','为什么？')+'</summary>'+p(t.why)+
-    '<p><strong>'+bi('Achtung:','注意：')+'</strong> '+pair(t.trap)+'</p></details></div>';
+    p(t.summary)+'<details><summary>'+(t.practiceSections?.length?bi('Präpositionen im Detail','介词详解'):bi('Warum?','为什么？'))+'</summary>'+p(t.why)+
+    '<p><strong>'+bi('Achtung:','注意：')+'</strong> '+pair(t.trap)+'</p>'+(t.practiceSections??[]).map(prepositionSectionMarkup).join('')+'</details></div>';
 }
 
 export function enhanceRules(mount,topics,{open,onZh,restoreId=null}={}) {
@@ -79,28 +80,38 @@ function taskMarkup(d,s,t) {
 }
 
 export function renderLesson(mount,t,sessions,{onBack,onZh,focus=true}={}) {
-  let s=sessions.get(t.id);
+  const groups=t.practiceSections??[], groupKey=t.id+':section';
+  let group=groups.find(g=>g.id===sessions.get(groupKey));
+  const key=()=>group?t.id+':practice:'+group.id:t.id;
+  let s=sessions.get(key());
+  const menu=()=>groups.length&&!group?'<h3>'+bi('Präpositionen gezielt üben','分主题练习介词')+'</h3><div class="gv20-actions">'+
+    groups.map(g=>b(g.de+' ('+g.drills.length+' Aufgaben)',g.zh+'（'+g.drills.length+' 题）','pick-section','data-v20-section="'+E(g.id)+'"')).join('')+'</div>':'';
   const render=(move=false,position=0)=>{
-    const d=item(t,s);
-    mount.innerHTML='<article class="card gv20-content">'+head(t.de,t.zh)+
-      '<div class="gv20-actions">'+b('Zurück zur Regel','返回这条规则','back')+'</div>'+
-      (!s?ruleMarkup(t)+b('Übung beginnen','开始练习','begin',pass):
+    const active=group??t, d=item(active,s);
+    mount.innerHTML='<article class="card gv20-content">'+head(active.de,active.zh)+
+      '<div class="gv20-actions">'+b('Zurück zur Regel','返回这条规则','back')+(group?b('Zurück zur Präpositionen-Übersicht','返回介词总览','section-menu'):'')+'</div>'+
+      (!s?(group?prepositionSectionMarkup(group):ruleMarkup(t))+b('Übung beginnen','开始练习','begin',pass):
         !d?'<p>'+bi('Vertiefung abgeschlossen.','本主题的深入练习已完成。')+'</p>'+
           '<p>'+bi('Die Originalrunden und dein Lernstand bleiben unverändert.','原版练习和学习记录不受影响。')+'</p>'+
-          b('Noch einmal üben','再练一次','begin',pass):taskMarkup(d,s,t))+'</article>';
+          b('Noch einmal üben','再练一次','begin',pass):taskMarkup(d,s,active))+menu()+'</article>';
     const textarea=mount.querySelector('textarea');
     if(textarea&&!s?.feedback)textarea.addEventListener('input',()=>{
-       s=act(t,s,'draft',textarea.value);sessions.set(t.id,s);
-       const check=mount.querySelector('[data-v20=check]');if(check)check.disabled=!ready(item(t,s),s);
+       s=act(active,s,'draft',textarea.value);sessions.set(key(),s);
+       const check=mount.querySelector('[data-v20=check]');if(check)check.disabled=!ready(item(active,s),s);
     });
     mount.querySelectorAll('button[data-v20]').forEach(el=>el.onclick=()=>{
       const k=el.dataset.v20,idx=Number(el.dataset.v20Index);
       if(k==='back'){onBack(t.id);return;}
-      if(k==='begin'){s=begin(t);sessions.set(t.id,s);render('task');return;}
+      if(k==='pick-section'||k==='section-menu'){
+        group=k==='section-menu'?undefined:groups.find(g=>g.id===el.dataset.v20Section);
+        if(group)sessions.set(groupKey,group.id);else sessions.delete(groupKey);
+        s=sessions.get(key());render('head');return;
+      }
+      if(k==='begin'){s=begin(active);sessions.set(key(),s);render('task');return;}
       if(!s)return;
-      const next=act(t,s,k,idx);
+      const next=act(active,s,k,idx);
       if(next===s)return;
-      s=next;sessions.set(t.id,s);
+      s=next;sessions.set(key(),s);
       render(s.feedback?'result':k==='pick'?k:(['undo','clear'].includes(k)?'tokens':'task'),idx);
     });
     onZh();

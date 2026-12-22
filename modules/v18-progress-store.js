@@ -1,4 +1,5 @@
-import {normalizeState} from './learning-model.js?v=21-stars';
+import {blank,normalizeState,status} from './learning-model.js?v=22-repeat';
+import {readRepeatPins,repeatPinWrites,useRepeatPins,validRepeatPin} from './verb-repeat-pin.js';
 import {sanitizeRound,phase,prompt} from './v16-round-model.js?v=17';
 import {MIXED_KEY,validateMixed} from './v18-mixed.js?v=18';
 const keys=Object.freeze({guided:'a1-verben-guided-v15',round:'a1-verben-round-v16',mixed:MIXED_KEY,
@@ -31,7 +32,8 @@ export function createProgressTransfer({storage,verbs,groups,exercises,live}){
  const extra=new Set(groups.flatMap(g=>[...(g.contrast||[]).map((_,i)=>g.id+'-c'+i),...(g.dialogueTask?[g.id+'-dialogue']:[])]));
  function read(){
   const src=live();
-  return {guided:src.guided??null,round:src.round??null,mixed:src.mixed??null,
+  return {guided:{...(src.guided??blank()),repeatPins:readRepeatPins(storage,ids,{strict:true})},
+    round:src.round??null,mixed:src.mixed??null,
     mastered:parse(storage,keys.mastered)||{},mistakes:parse(storage,keys.mistakes)||{},
     successes:parse(storage,keys.successes)||{},grammar:parse(storage,keys.grammar)||{attempts:0,best:0}};
  }
@@ -47,12 +49,15 @@ export function createProgressTransfer({storage,verbs,groups,exercises,live}){
    table(g.done,ids,v=>v==='attempted'||v==='skipped');
    table(g.status,ids,v=>record(v)&&Object.keys(v).every(k=>['passed','attempted','seen'].includes(k)&&typeof v[k]==='boolean'));
    for(const id of g.review)insist(ids.has(id));
+   if(has(g,'reviewAfter'))insist(ids.has(g.reviewAfter));
    table(g.extras,extra,v=>v===true||v==='done'||v==='deferred');
+   if(has(g,'performance'))table(g.performance,ids,v=>count(v,6));
    if(g.cursor!==null){
     const c=g.cursor;insist(record(c)&&ids.has(c.id)&&viewKinds.has(c.kind)&&(!c.next||ids.has(c.next))&&(!c.extra||extra.has(c.extra)));
    }
   }
   const guided=normalizeState(g,mastered,verbs);
+  if(g&&has(g,'repeatPins'))guided.repeatPins=table(g.repeatPins,ids,validRepeatPin);
   const rr=raw.round;
   let round=null;
   if(rr!==null){
@@ -68,22 +73,28 @@ export function createProgressTransfer({storage,verbs,groups,exercises,live}){
   const mixed=raw.mixed===null?null:validateMixed(raw.mixed,ids);
   insist(raw.mixed===null||mixed!==null);
   if(mixed?.round?.feedback){const r=mixed.round, item=prompt(r,byId.get(r.id),exercises.get(r.id));insist(item.kind!=='done'&&item.options.includes(r.feedback.choice)&&r.feedback.ok===(r.feedback.choice.toLocaleLowerCase('de-DE')===item.answer.toLocaleLowerCase('de-DE')));}
-  const completed=new Set(Object.keys(mastered).filter(k=>mastered[k]&&ids.has(k)));
-  for(const [id,v] of Object.entries(guided.status))if(v.passed)completed.add(id);
+  // Older files leave the receiver's manual choices in place; reflect those
+  // in the preview without adding them to the validated import payload.
+  const effective=has(guided,'repeatPins')?guided:{...guided};
+  if(effective!==guided)useRepeatPins(effective,readRepeatPins(storage,ids));
+  const completed=[...ids].filter(id=>status(effective,id)==='learned').length;
   const cursors=Number(!!guided.cursor&&guided.cursor.kind!=='complete')+Number(!!mixed?.cursor||!!mixed?.active);
   const snapshots=Number(!!round)+Number(!!mixed?.round||!!mixed?.active?.round);
   return {state:{guided,round,mixed,mastered,mistakes,successes,grammar},summary:{
-    completed:completed.size,attempts:Object.values(guided.status).filter(v=>v.attempted).length,cursors,snapshots}};
+    completed,attempts:Object.values(guided.status).filter(v=>v.attempted).length,cursors,snapshots}};
  }
  function apply(state){
-  const next=Object.entries(keys).map(([k,n])=>[n,state[k]===null?null:JSON.stringify(state[k])]);
+  const {repeatPins,...guided}=state.guided??{};
+  // Old backups have no manual choices. They must not erase newer marks.
+  const next=Object.entries(keys).map(([k,n])=>[n,state[k]===null?null:JSON.stringify(k==='guided'?guided:state[k])]);
+  if(repeatPins!==undefined)next.push(...repeatPinWrites(ids,repeatPins));
   const epoch=parse(storage,epochKey);next.push([epochKey,String(count(epoch)?epoch+1:1)]);
-  const previous=next.map(([k])=>[k,storage.getItem(k)]);
+  const changes=next.map(([k,val])=>[k,val,storage.getItem(k)]).filter(([,val,old])=>val!==old);
   function write(k,val){if(val===null)storage.removeItem(k);else storage.setItem(k,val);}
   let done=0;
-  try{for(const [k,val] of next){write(k,val);done++;}}
+  try{for(const [k,val] of changes){write(k,val);done++;}}
   catch(e){
-   for(let i=done-1;i>=0;i--)try{write(...previous[i]);}catch{}
+   for(let i=done-1;i>=0;i--)try{const [k,val,old]=changes[i];if(storage.getItem(k)===val)write(k,old);}catch{}
    throw e;
   }
  }

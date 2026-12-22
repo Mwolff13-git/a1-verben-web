@@ -8,7 +8,7 @@ const source=legacy.match(/const grammarQuestions=\[[\s\S]+?\n\];/)[0];
 const original=Function(source+'return grammarQuestions;')();
 const dataUrl='data:text/javascript;base64,'+Buffer.from(data).toString('base64');
 const {topics}=await import(dataUrl);
-const controller=(await read('grammar-training.js')).replace("'./grammar-topics.js'",JSON.stringify(dataUrl));
+const controller=(await read('grammar-training.js')).replace(/'\.\/grammar-topics\.js(?:\?[^']+)?'/u,JSON.stringify(dataUrl));
 const {groupQuestions}=await import('data:text/javascript;base64,'+Buffer.from(controller).toString('base64'));
 const groups=groupQuestions(original);
 assert.equal(original.length,12);
