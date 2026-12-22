@@ -5,10 +5,10 @@ import {manualRepeatStatus,readRepeatPin,readRepeatPins,repeatPinKey,repeatPinWr
 import {corpus,spokenTexts,includeAlternates} from './verb-data.js';
 import {createRouteHistory,ROUTE_HISTORY_SLOT} from './v16-history.js';
 import {practiceCorpus} from './v16-round-model.js?v=19';
-import {plusCorpus,firstPracticeRound,sanitizePracticeRound,practicePhase,practicePrompt,answerPracticeRound,advancePracticeRound,settleElevenRound} from './verb-eleven-round.js';
+import {plusCorpus,firstPracticeRound,sanitizePracticeRound,matchesPracticeSnapshot,practicePhase,practicePrompt,answerPracticeRound,advancePracticeRound,settleElevenRound} from './verb-eleven-round.js';
 import {plusMarkup,elevenResultMarkup,unavailableRoundMarkup} from './verb-eleven-view.js';
 import {cardMarkup} from './v16-card.js?v=25-design';
-import {designIcon,homeMarkup,navMarkup,practiceModes,progressMarkup,resumeInfo,tile} from './verb-design-shell.js';
+import {designIcon,homeMarkup,navMarkup,practiceModes,progressMarkup,resumeInfo,tile} from './verb-design-shell.js?v=27-progress';
 import {extendGoethe,grammarMarkup} from './v17-goethe.js?v=19';
 import {roundMarkup} from './v16-round-view.js?v=23-exercise';
 import {appendRules,openTraining} from './grammar-training.js?v=22-praep';
@@ -85,7 +85,15 @@ export async function boot(legacy){
   const legacyTabs=document.querySelector('.tabs');if(legacyTabs)legacyTabs.hidden=true;
   let s=normalizeState(read(),legacy.mastered(),verbs), view='home', manual=null, query={query:'',group:'',progress:'',grammar:''}, listScroll=0,lastVerb='';
   const pendingCard=c=>({cardPending:c.kind==='review'||c.kind==='reviewFeedback'});
-  let guided=roundModes.has(s.cursor?.kind)?sanitizePracticeRound(read(roundKey),s.cursor.id,pendingCard(s.cursor)):null;
+  const savedGuided=read(roundKey);
+  let guided=roundModes.has(s.cursor?.kind)?sanitizePracticeRound(savedGuided,s.cursor.id,pendingCard(s.cursor)):null;
+  let guidedResumable=!!guided&&matchesPracticeSnapshot(savedGuided,guided);
+  // Single-verb rounds already live in app history, not the saved learning data.
+  // Keep them available from the list for the lifetime of this page as well.
+  const manualRounds=new Map();
+  // Older history entries can outlive the resumed session that scored them.
+  const finishedManualRounds=new Set();
+  const manualRoundKey=round=>round.id+':'+round.seed;
   const mixedIds=[...byId.keys()];
   let mixed=validateMixed(read(MIXED_KEY),mixedIds)??blankMixed(), mixedRoute=false;
   function newMixedCard(){
@@ -144,7 +152,17 @@ export async function boot(legacy){
     legacy.stop();
     if(data.epoch!==epoch){view='home';mixedRoute=false;manual=null;exerciseView=null;render(true);return;}
     view=data.view;manual=data.manual&&byId.has(data.manual.cursor?.id)?data.manual:null;
-    if(manual?.round&&roundModes.has(manual.cursor.kind))manual.round=sanitizePracticeRound(manual.round,manual.cursor.id,pendingCard(manual.cursor));
+    if(manual?.round&&roundModes.has(manual.cursor.kind)){
+      manual.round=sanitizePracticeRound(manual.round,manual.cursor.id,pendingCard(manual.cursor));
+      if(finishedManualRounds.has(manualRoundKey(manual.round))&&!manual.round.settled){
+        view=manual.origin==='practice'?'practice':'overview';
+        manual=null;
+      }else{
+        const recent=manualRounds.get(manual.cursor.id);
+        if(recent?.round.seed===manual.round.seed)manual={...manual,round:recent.round};
+        rememberManual();
+      }
+    }
     mixedRoute=view==='flow'&&data.routeKey==='mixed';
     if(mixedRoute){manual=null;if(!mixed.cursor){mixedRoute=false;view='home';}}
     else if(view==='flow'&&!manual&&!s.cursor)view='home';
@@ -189,21 +207,43 @@ export async function boot(legacy){
       window.alert('Wiederholungsmarkierungen konnten nicht zurückgesetzt werden. · 无法重置复习标记。');
       return;
     }
-    transformRounds.clear();activeRoundBonus=null;grammarSessions.clear();grammarFocus=null;grammarQuery='';epoch++;
+    transformRounds.clear();manualRounds.clear();finishedManualRounds.clear();activeRoundBonus=null;grammarSessions.clear();grammarFocus=null;grammarQuery='';epoch++;
     s=blank();useRepeatPins(s,{});lastTargetedReview='';guided=null;mixed=blankMixed();mixedRoute=false;manual=null;listScroll=0;lastVerb='';
     query={query:'',group:'',progress:'',grammar:''};save();
     try{localStorage.setItem(epochKey,JSON.stringify(epoch));}catch{}
     go('home',true,'replace');
   };
-  function launch(id){
+  const resumeLabels={manual:['继续单独练习','Einzelrunde fortsetzen'],guided:['继续学习路径','Lernpfad fortsetzen'],mixed:['继续随机练习','Gemischte Runde fortsetzen']};
+  const activeRound=(cursor,round,id)=>!!cursor&&cursor.id===id&&roundModes.has(cursor.kind)&&round?.id===id&&practicePhase(round).kind!=='done';
+  function rememberManual(){
+    const id=manual?.cursor.id;
+    if(activeRound(manual?.cursor,manual?.round,id))manualRounds.set(id,manual);
+  }
+  function resumeModes(id){
+    const local=manualRounds.get(id);
+    return [
+      ...(activeRound(local?.cursor,local?.round,id)?['manual']:[]),
+      ...(guidedResumable&&activeRound(s.cursor,guided,id)?['guided']:[]),
+      ...(activeRound(mixed.cursor,mixed.round,id)?['mixed']:[]),
+    ];
+  }
+  function launch(id,requested){
     if(!byId.has(id)||view!=='overview')return;
+    const modes=resumeModes(id);
+    if(requested&&!modes.includes(requested))return;
+    const mode=requested??modes[0];
     listScroll=window.scrollY;lastVerb=id;rh.replace(snapshot());
-    manual={cursor:{kind:'card',id},feedback:null,origin:'overview',navDepth:1};
+    if(mode==='guided'||mode==='mixed'){
+      manual=null;mixedRoute=mode==='mixed';go('flow',true);return;
+    }
+    mixedRoute=false;
+    manual=mode==='manual'?{...manualRounds.get(id),origin:'overview',navDepth:1}:
+      {cursor:{kind:'card',id},feedback:null,origin:'overview',navDepth:1};
     if(!go('flow',true)){manual.navDepth=0;rh.replace(snapshot());}
   }
   function roundFor(owner,c){
     if(owner===s){
-      if(!guided||guided.id!==c.id)guided=firstPracticeRound(c.id,pendingCard(c));
+      if(!guided||guided.id!==c.id){guided=firstPracticeRound(c.id,pendingCard(c));guidedResumable=true;}
       return guided;
     }
     if(!owner.round||owner.round.id!==c.id)owner.round=firstPracticeRound(c.id,pendingCard(c));
@@ -284,16 +324,18 @@ export async function boot(legacy){
     if(kind==='overview'){manual=null;go('overview',true);return;}
     if(kind==='practice'){manual=null;go('practice',true);return;}
     if(kind==='progress'){manual=null;go('progress',true);return;}
-    if(kind==='overviewReview'||kind==='overviewAll'){
+    if(kind==='overviewReview'||kind==='overviewAll'||kind==='overviewStatus'){
+      if(kind==='overviewStatus'&&(view!=='progress'||!Object.prototype.hasOwnProperty.call(msg,el.dataset.status)))return;
       if(view==='overview')rh.replace(snapshot());
-      query={query:'',group:'',progress:kind==='overviewReview'?'review':'',grammar:''};listScroll=0;lastVerb='';manual=null;
+      const progress=kind==='overviewStatus'?el.dataset.status:kind==='overviewReview'?'review':'';
+      query={query:'',group:'',progress,grammar:''};listScroll=0;lastVerb='';manual=null;
       go('overview',true);return;
     }
     if(kind==='settings'){
       if(settings){settings.open=true;settings.querySelector('summary')?.focus();}
       return;
     }
-    if(kind==='launch'){launch(el.dataset.verb);return;}
+    if(kind==='launch'||kind==='resumeListed'){launch(el.dataset.verb??el.dataset.resumeVerb,el.dataset.resumeMode);return;}
     if(kind==='backList'){finish();return;}
     if(kind==='resetFilters'){query={query:'',group:'',progress:'',grammar:''};render(false);rh.replace(snapshot());mount.querySelector('#gv-query')?.focus();return;}
     if(kind==='legacy'){exerciseView=el.dataset.mode;go('legacy',true);return;}
@@ -346,8 +388,8 @@ export async function boot(legacy){
     }else if(kind==='task'&&c.kind==='card'){
       markSeen(s,v.id);owner.cursor={kind:'task',id:v.id};owner.feedback=null;
       if(owner!==s)owner.round=firstPracticeRound(v.id);
-      else if(!guided||guided.id!==v.id)guided=firstPracticeRound(v.id);
-      legacy.stop();save();render(true);
+      else if(!guided||guided.id!==v.id){guided=firstPracticeRound(v.id);guidedResumable=true;}
+      rememberManual();legacy.stop();save();render(true);
       if(manual?.origin==='overview'&&manual.navDepth===1){
         manual.navDepth=2;
         if(!rh.push(snapshot())){manual.navDepth=0;rh.replace(snapshot());}
@@ -358,6 +400,7 @@ export async function boot(legacy){
       if(r.plus&&!plus)return;
       const item=practicePrompt(r,v,exercises.get(v.id),plus?.get(v.id));
       if(!answerPracticeRound(r,item,Number(el.dataset.choice)))return;
+      if(owner===s)guidedResumable=true;
       save();render(false);rh.replace(snapshot());
       mount.querySelector('[data-round-feedback]')?.focus();
       return;
@@ -367,6 +410,7 @@ export async function boot(legacy){
       const completingLegacyMain=!r.plus&&r.main.length===5;
       if(!advancePracticeRound(r,practicePrompt(r,v,exercises.get(v.id),plus?.get(v.id))))return;
       if(r.plus)settleElevenRound(r,(first,end)=>{
+        if(manual)finishedManualRounds.add(manualRoundKey(r));
         recordVerbPerformance(s,v.id,first);
         record(s,v.id,end.still===0);
         if(owner===mixed)scoreMixedEleven(mixed,v.id,r);
@@ -383,7 +427,11 @@ export async function boot(legacy){
       if(end.kind!=='done'||(r.plus&&!r.settled))return;
       activeRoundBonus=null;
       if(!r.settled){r.settled=true;record(s,v.id,end.still===0);}
-      if(manual){save();rh.replace(snapshot());finish();return;}
+      if(manual){
+        finishedManualRounds.add(manualRoundKey(r));
+        if(manualRounds.get(v.id)?.round.seed===r.seed)manualRounds.delete(v.id);
+        save();rh.replace(snapshot());finish();return;
+      }
       if(owner===mixed)newMixedCard();
       else {
       guided=null;
@@ -493,7 +541,17 @@ export async function boot(legacy){
     const found=search(verbs,s,query), label=mount.querySelector('#gv-count'), list=mount.querySelector('#gv-results');
     if(!list||!label)return;
     label.textContent=found.length+' 个动词 · '+found.length+' Verben';
-    list.innerHTML=found.length?found.map(v=>'<li class="gv-result"><button class="gv-name" data-action="launch" data-verb="'+esc(v.id)+'"><strong lang="de">'+esc(v.de)+'</strong><span lang="zh-Hans"> '+esc(v.zh)+'</span>'+(v.disambiguationZh?'<small lang="zh-Hans">'+esc(v.disambiguationZh)+'</small>':'')+'<small class="gv-state" data-state="'+status(s,v.id)+'">'+words(...msg[status(s,v.id)])+(manualRepeatStatus(s,v.id)?' · '+words('手动','Manuell'):'')+'</small>'+performanceMarkup(v.id)+'<small class="gv-grammar-line">'+grammarMarkup(v,words)+'</small></button>'+(ui.hasAudio(v.spokenLemma||v.de)?audio(v.spokenLemma||v.de):'')+'</li>').join(''):'<li>'+(query.progress==='review'&&!reviewVerbIds(s).length?
+    list.innerHTML=found.length?found.map(v=>{
+      const [first,...others]=resumeModes(v.id), id=esc(v.id), state=status(s,v.id);
+      return '<li class="gv-result"><button type="button" class="gv-name" data-action="launch" data-verb="'+id+'"'+
+        (first?' data-resume-mode="'+first+'"':'')+'><strong lang="de">'+esc(v.de)+'</strong><span lang="zh-Hans"> '+esc(v.zh)+'</span>'+
+        (v.disambiguationZh?'<small lang="zh-Hans">'+esc(v.disambiguationZh)+'</small>':'')+
+        '<small class="gv-state" data-state="'+state+'">'+words(...msg[state])+(manualRepeatStatus(s,v.id)?' · '+words('手动','Manuell'):'')+'</small>'+
+        (first?'<small class="gv-resume-label">'+words(...resumeLabels[first])+'</small>':'')+performanceMarkup(v.id)+
+        '<small class="gv-grammar-line">'+grammarMarkup(v,words)+'</small></button>'+
+        (ui.hasAudio(v.spokenLemma||v.de)?audio(v.spokenLemma||v.de):'')+
+        others.map(mode=>action('resumeListed',...resumeLabels[mode],'class="gv-resume-other" data-resume-verb="'+id+'" data-resume-mode="'+mode+'"')).join('')+'</li>';
+    }).join(''):'<li>'+(query.progress==='review'&&!reviewVerbIds(s).length?
       note('目前没有待复习的动词。可在动词卡中勾选“继续复习”。','Noch keine Verben zum Wiederholen. Markiere sie auf einer Verbkarte mit „Weiter wiederholen“.'):
       note('没有找到动词。请换个词或清除筛选。','Kein Treffer. Suche ändern oder Filter löschen.'))+'</li>';
   }

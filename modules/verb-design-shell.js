@@ -59,7 +59,9 @@ export function progressMarkup(counts){
   return '<article class="card gv-design-progress" data-verb-accent="verb"><h2 tabindex="-1" data-gv-focus>'+designLabel('Dein Fortschritt','学习进度')+'</h2>'+
     '<p class="gv-design-lemma">'+designLabel(counts.learned+' von '+counts.total+' gelernt','已掌握 '+counts.learned+'／'+counts.total)+'</p>'+
     '<progress aria-label="Gelernte Verben · 已学会的动词" max="'+counts.total+'" value="'+counts.learned+'"></progress>'+
-    '<dl class="gv-design-counts">'+list.map(([key,de,zh,accent])=>'<div data-verb-accent="'+accent+'"><dt>'+designLabel(de,zh)+'</dt><dd>'+counts[key]+'</dd></div>').join('')+'</dl>'+
+    '<ul class="gv-design-counts">'+list.map(([key,de,zh,accent])=>'<li>'+
+      btn('overviewStatus','<span class="gv-count-label">'+designLabel(de,zh)+'</span><strong>'+counts[key]+'</strong>',
+        'data-status="'+key+'" data-verb-accent="'+accent+'"')+'</li>').join('')+'</ul>'+
     '<p class="hint">'+designLabel(counts.rated+(counts.rated===1?' bewertetes Verb':' bewertete Verben'),'已测评 '+counts.rated+' 个动词')+'</p>'+
     '<div class="gv-design-grid">'+tile('overviewReview','repeat','Wiederholen','复习','review')+
     btn('settings',designLabel('Einstellungen und Sicherung','设置与备份'))+'</div></article>';
