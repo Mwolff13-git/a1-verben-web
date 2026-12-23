@@ -1,5 +1,5 @@
-import {INSIGHT_PERSONS,INSIGHT_SKILLS,addInsightAttempt,blankInsights,createInsightsSchema,localReviewDay,mergeInsights,
-  reviewedHistory,summarizeInsights,validInsightRoundId,validateInsights,verbTaskInsight} from './verb-insights-model.js?v=28-insights';
+import {INSIGHT_PERSONS,INSIGHT_SKILLS,addInsightAttempt,applicationInsightPerson,blankInsights,createInsightsSchema,localReviewDay,mergeInsights,
+  reviewedHistory,summarizeInsights,validInsightRoundId,validateInsights,verbTaskInsight} from './verb-insights-model.js?v=29-application';
 
 export const INSIGHTS_KEY='a1-verben-insights-v1';
 export const insightResetWrite=()=>[INSIGHTS_KEY,null];
@@ -97,7 +97,13 @@ export function createVerbInsights({storage,verbs=[],groups=[],grammarTopics=[],
     }
     return mutate(x=>addInsightAttempt(x,token,'focused',verbId,0,kind==='skill'?p+6:p,ok));
   }
-  return {read,recordVerb,completeVerb,recordGrammar,recordLegacy,recordFocused,
+  function recordApplication(token,{mode,verbId,index,person,ok}={}){
+    if(!validInsightRoundId(token)||typeof ok!=='boolean'||!['typed','dialogue'].includes(mode))return false;
+    const actual=applicationInsightPerson(schema,mode,verbId,index);
+    if(actual===null||person!==actual)return false;
+    return mutate(x=>addInsightAttempt(x,token,mode,verbId,index,actual,ok));
+  }
+  return {read,recordVerb,completeVerb,recordGrammar,recordLegacy,recordFocused,recordApplication,
     validate:raw=>validateInsights(raw,schema),
     importedWrite:raw=>[INSIGHTS_KEY,JSON.stringify(mergeInsights(read({strict:true}),raw))],
     summary:(statusFor,now=clock())=>summarizeInsights(read(),schema,statusFor,now)};

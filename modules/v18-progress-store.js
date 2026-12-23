@@ -1,4 +1,4 @@
-import {createVerbInsights} from './verb-insights-store.js?v=28-insights';
+import {createVerbInsights} from './verb-insights-store.js?v=29-application';
 import {blank,normalizeState,status} from './learning-model.js?v=24-eleven';
 import {readRepeatPins,repeatPinWrites,useRepeatPins,validRepeatPin} from './verb-repeat-pin.js';
 import {phase,prompt} from './v16-round-model.js?v=17';

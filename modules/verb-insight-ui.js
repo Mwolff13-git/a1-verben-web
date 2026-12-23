@@ -17,7 +17,13 @@ const persons={
   ich:['ich','我'],du:['du','你'],'er/sie/es':['er / sie / es','他／她／它'],
   wir:['wir','我们'],ihr:['ihr','你们'],'sie/Sie':['sie / Sie','他们／您'],
 };
+const modes={
+  choice:['Auswahlaufgaben (Lernrunde / gezielte Übung)','选择题（常规练习／专项练习）'],
+  typed:['Verbformen selbst eingeben','自己输入动词形式'],
+  dialogue:['Verben im Dialog anwenden','在对话中运用动词'],
+};
 export function insightName(stat,actualGrammar=[]){
+  if(stat.kind==='mode')return modes[stat.key]??['Weitere Übungen','其他练习'];
   if(stat.kind==='person')return persons[stat.key];
   if(stat.kind==='skill')return skills[stat.key];
   if(stat.kind==='type')return ['Trennbare Verben','可分动词'];
@@ -39,7 +45,7 @@ export function homeDueMarkup(due=[]){
     '</h3>'+dueButton(due[0],'primary')+'</article>';
 }
 export function progressInsightsMarkup(summary,verbs,grammar){
-  const {totals,person,skill,grammar:grammarRows,types=[],recommendation:rec,scheduled,due,topics,sampleLimited}=summary;
+  const {totals,person,skill,grammar:grammarRows,types=[],recommendation:rec,scheduled,due,topics,sampleLimited,byMode=[]}=summary;
   const target=verbs.get(rec.verbId), specific=rec.kind==='grammar'||!!target;
   const top=rec.kind==='continue'||!specific?
     hint(totals.attempts?'Noch keine klare Schwäche. Übe weiter, damit die Empfehlung aussagekräftiger wird.':'Nach deinen ersten Übungen findest du hier passende Empfehlungen.',
@@ -48,14 +54,17 @@ export function progressInsightsMarkup(summary,verbs,grammar){
     '<p><strong>'+bi(...insightName(rec,grammar))+'</strong> '+(target?bi('mit „'+target.de+'“','用「'+target.de+'」练习'):'')+'</p><p class="hint">'+misses(rec.attempts,rec.wrong)+'</p>'+
     button('insightRecommend',bi('Gezielte Übung öffnen','打开专项练习'),'class="primary"');
   const list=(rows)=>'<ul class="gv-insight-stats">'+rows.map(row=>'<li data-insight-kind="'+esc(row.kind)+'" data-insight-key="'+esc(row.key)+'" data-attempts="'+row.attempts+'" data-wrong="'+row.wrong+'"><strong>'+bi(...insightName(row,grammar))+'</strong><small>'+correct(row.attempts,row.wrong)+'</small></li>').join('')+'</ul>';
+  const modeRows=Object.keys(modes).map(key=>byMode.find(x=>x.key===key)??{kind:'mode',key,attempts:0,wrong:0});
+  const applicationAnalysis='<h4>'+bi('Nach Trainingsform','按训练方式')+'</h4>'+list(modeRows)+
+    hint('Die Trainingsformen sind getrennt. Ältere oder andere Antworten erscheinen nur in der Gesamtauswertung, wenn ihre Trainingsform nicht eindeutig ist.','各训练方式单独统计。训练方式不明确的旧答案或其他答案只计入总体分析。');
   const analysis=totals.attempts?'<details class="gv-insight-details"><summary>'+bi('Auswertung ansehen','查看答题分析')+'</summary>'+
-    '<h4>'+bi('Konjugation: nach Person','动词变位：按人称')+'</h4>'+list(person)+
+    applicationAnalysis+'<h4>'+bi('Konjugation: nach Person','动词变位：按人称')+'</h4>'+list(person)+
     '<h4>'+bi('Satzbau und weitere Fertigkeiten','语序及其他技能')+'</h4>'+list(skill)+
     '<h4>'+bi('Grammatik-Vertiefungen','语法进阶练习')+'</h4>'+
     (grammarRows.length?list(grammarRows):hint('Noch keine ausgewerteten Grammatikaufgaben.','还没有可统计的语法练习。'))+
     (types.length?'<h4>'+bi('Typische Stolperstellen','常见难点')+'</h4>'+list(types):'')+
     '</details>':hint('Noch keine auswertbaren Erstantworten. Ältere Bewertungen werden nicht nachträglich als Antworten gezählt.',
-      '还没有可统计的首次作答。旧评分不会换算成答题记录。');
+      '还没有可统计的首次作答。旧评分不会换算成答题记录。')+applicationAnalysis;
   const reviewRows=scheduled.map(entry=>{
     // A validated civil date near 9999-12-31 can have a review interval
     // that runs beyond the supported calendar. Do not format or offer it.
@@ -74,7 +83,7 @@ export function progressInsightsMarkup(summary,verbs,grammar){
     heading('gv-insight-recommend','Als Nächstes üben','下一步练习')+top+'</section>'+
     '<section class="card gv-insight" aria-labelledby="gv-insight-analysis">'+
     heading('gv-insight-analysis','Stärken und Schwächen','掌握情况与薄弱项')+
-    hint('Nur erste Antworten zählen. Wiederholungsversuche, freies Schreiben und alte Sterne zählen hier nicht.','这里只统计首次作答，不计入重试、自由写作和旧星级。')+
+    hint('Nur erste Antworten auf bewertbare Aufgaben zählen. Wiederholungsversuche und alte Sterne zählen nicht.','这里只统计可评估题目的首次作答，不计入重试和旧星级。')+
     (totals.attempts?'<p>'+correct(totals.attempts,totals.wrong)+'</p>':'')+
     (sampleLimited?hint('Die Auswertung umfasst die zuletzt erfassten Übungsrunden.','此处仅统计最近记录的练习轮次。'):'')+analysis+'</section>'+
     '<section class="card gv-insight" data-verb-accent="review" aria-labelledby="gv-insight-repeat">'+

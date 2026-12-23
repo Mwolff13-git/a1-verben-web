@@ -147,3 +147,20 @@ body[data-verben-view] .gv-nav button[data-action][aria-current=page]{color:var(
 .gv-insight-topics button{display:grid;align-content:start;gap:.24rem;width:100%;height:100%;line-height:1.3}
 .gv-insight-topics progress{inline-size:100%;block-size:.38rem;accent-color:var(--tone,var(--vocab))}
 .gv-insight-topics strong [lang=zh-Hans]{display:block}
+
+/* Application practice: no overflow at phone sizes, and readable native input. */
+.gv-application :is(select,input[type=text]){
+  display:block;inline-size:100%;max-inline-size:100%;min-block-size:44px;box-sizing:border-box;
+  background:var(--page);color:var(--text);border:1px solid var(--line);border-radius:.55rem;
+  padding:.55rem;line-height:1.4;font:inherit;margin:.3rem 0 .6rem;
+}
+.gv-application section{margin-block:1rem}
+.gv-application section+section{border-block-start:1px solid var(--line);padding-block-start:.75rem}
+.gv-application button:not(.word){min-block-size:44px;max-inline-size:100%;overflow-wrap:anywhere}
+.gv-application form{margin-block:.65rem}
+.gv-application form button,.gv-application>button{margin-block:.45rem}
+.gv-application progress{display:block;inline-size:100%;block-size:.6rem}
+.gv-application-context{padding:.6rem;border-radius:.6rem;border:1px solid var(--line)}
+.gv-application-context>div+div{border-block-start:1px solid var(--line);padding-block-start:.5rem;margin-block-start:.5rem}
+.gv-application-feedback:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.gv-application-speaker{color:var(--muted);margin-bottom:0}

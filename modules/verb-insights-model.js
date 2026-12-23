@@ -1,3 +1,4 @@
+import {applicationDialogueTurn} from './verb-application-scenes.js';
 /** Small, replay-safe first-answer sample and independent civil-date review plan. */
 export const INSIGHTS_VERSION=1;
 export const INSIGHTS_SAMPLE_LIMIT=384;
@@ -46,6 +47,13 @@ export function addReviewDays(day,days){
 }
 function key(row){return row[0]+'|'+row[1]+'|'+row[2];}
 const sortRows=(a,b)=>cmp(key(a),key(b));
+/** Validate the specific authored position and actual grammatical person. */
+export function applicationInsightPerson(schema,lane,subject,index){
+  if(!schema.verbIds.has(subject)||!safeInt(index,127))return null;
+  const person=lane==='typed'&&index<6?schema.exercises.get(subject)?.rounds?.[index]?.person:
+    lane==='dialogue'?applicationDialogueTurn(index,subject)?.person:null;
+  return safeInt(person,5)?person:null;
+}
 export function blankInsights(){return {version:INSIGHTS_VERSION,cutoff:null,rounds:[],schedule:{}};}
 
 export function createInsightsSchema({verbs=[],groups=[],grammarTopics=[],exercises=new Map()}={}){
@@ -68,9 +76,9 @@ export function validateInsights(raw,schema){
   for(const row of raw.rounds){
     if(!Array.isArray(row)||row.length!==5)return null;
     const [token,lane,subject,attempts,lastAnswerDay]=row;
-    const v=lane==='verb', g=lane==='grammar', l=legacyModes.has(lane), f=lane==='focused';
+    const v=lane==='verb', g=lane==='grammar', l=legacyModes.has(lane), f=lane==='focused', a=lane==='typed'||lane==='dialogue';
     if(!validInsightRoundId(token)||(out.cutoff!==null&&token<=out.cutoff)||
-       (g?!schema.grammar.has(subject):(!(v||l||f)||!schema.verbIds.has(subject)))||
+       (g?!schema.grammar.has(subject):(!(v||l||f||a)||!schema.verbIds.has(subject)))||
        (lastAnswerDay!==null&&(!v||civil(lastAnswerDay)===null))||
        !Array.isArray(attempts)||attempts.length<1||attempts.length>(v?11:128)||seen.has(key(row)))return null;
     const positions=new Set(), sanitized=[];
@@ -82,6 +90,7 @@ export function validateInsights(raw,schema){
         const actual=schema.exercises.get(subject)?.rounds?.[i]?.person;
         if(i<6?(!(safeInt(detail,5)||detail===11)||(actual!=null&&actual!==detail)):detail!==i)return null;
       }
+      if(a&&(applicationInsightPerson(schema,lane,subject,i)===null||detail!==applicationInsightPerson(schema,lane,subject,i)))return null;
       if(f&&(i!==0||!safeInt(detail,10)))return null;
       if(g&&(detail!==0||!schema.grammar.get(subject).entry.drills[i]))return null;
       if(l&&(!safeInt(detail,6)||(['gap','order'].includes(lane)&&detail!==6)))return null;
@@ -171,8 +180,12 @@ export function summarizeInsights(state,schema,statusFor=()=>null,now=new Date()
     skill=INSIGHT_SKILLS.map(k=>stat('skill',k)), grammar=new Map(), perVerb=new Map(), separable=stat('type','separable');
   const per=(map,k,kid)=>{if(!map.has(k))map.set(k,stat(kid,k));return map.get(k);};
   const totals={attempts:0,wrong:0};
+  const byMode=['choice','typed','dialogue'].map(key=>stat('mode',key));
   for(const [,lane,id,tasks] of state.rounds)for(const [,detail,ok] of tasks){
     increment(totals,ok);
+    // Only lanes known to use explicit answer choices are classified as such.
+    const mode=lane==='verb'||lane==='focused'?byMode[0]:lane==='typed'?byMode[1]:lane==='dialogue'?byMode[2]:null;
+    if(mode)increment(mode,ok);
     if(lane==='grammar'){
       increment(per(grammar,id,'grammar'),ok);continue;
     }
@@ -215,7 +228,7 @@ export function summarizeInsights(state,schema,statusFor=()=>null,now=new Date()
     }
   }
   const dateSort=(a,b)=>cmp(a.dueDay??'9999',b.dueDay??'9999')||cmp(a.id,b.id);
-  return {today,totals,person,skill,types:[separable],grammar:[...grammar.values()].sort((a,b)=>cmp(a.key,b.key)),weaknesses,recommendation,
+  return {today,totals,byMode,person,skill,types:[separable],grammar:[...grammar.values()].sort((a,b)=>cmp(a.key,b.key)),weaknesses,recommendation,
     scheduled:scheduled.sort(dateSort),due:due.sort(dateSort),topics:[...topicMembers.values()],
     sampleLimited:state.cutoff!==null};
 }
