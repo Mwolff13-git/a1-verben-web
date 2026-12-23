@@ -23,7 +23,8 @@ test('tense lesson is additive, bilingual and all six forms are represented',()=
  const markup=ruleMarkup(t);
  for(const name of ['Präsens','Perfekt','Präteritum','Futur I','Plusquamperfekt','Futur II','我明天去学校'])assert.ok(markup.includes(name),name);
  assert.ok(markup.includes('Ich gehe morgen zur Schule.'));
- assert.ok(markup.includes('Ich ging zur Schule.')&&markup.includes('Ich bin zur Schule gegangen.'));
+ const visibleText=markup.replace(/<[^>]*>/g,'');
+ assert.ok(visibleText.includes('Ich ging zur Schule.')&&visibleText.includes('Ich bin zur Schule gegangen.'));
  assert.ok(t.lessonSections.find(s=>s.id==='plusquamperfekt').de.includes('nur Überblick'));
  assert.ok(t.lessonSections.find(s=>s.id==='futur2').de.includes('nur Überblick'));
  const grammar=new Map(grammarTopics.map(x=>[x.id,x]));
