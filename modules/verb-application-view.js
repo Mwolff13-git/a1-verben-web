@@ -3,16 +3,58 @@ import {wrongFormExplanation} from './v19-form-feedback.js?v=19';
 import {mediaKey} from './verb-exercise-media.js';
 import {designLabel as bi,tile} from './verb-design-shell.js?v=28-insights';
 
-export function applicationMenuMarkup({verbs,eligible,active,paused=false},ui){
+const statusLabels={
+  new:['Neu','新动词'],working:['In Arbeit','学习中'],review:['Wiederholen','待复习'],learned:['Gelernt','已学会']
+};
+export function applicationSelectionRows(verbs,statusFor,selected,ui){
+  const {esc}=ui;
+  return verbs.length?verbs.map(v=>{
+    const status=statusFor(v.id),label=statusLabels[status]??statusLabels.new;
+    return '<label class="gv-application-choice"><input type="checkbox" data-application-choice="'+esc(v.id)+'"'+
+      (selected.has(v.id)?' checked':'')+'><span><strong lang="de">'+esc(v.de)+'</strong><span lang="zh-Hans">'+esc(v.zh)+'</span>'+
+      (v.disambiguationZh?'<small lang="zh-Hans">'+esc(v.disambiguationZh)+'</small>':'')+
+      '<small class="gv-state" data-state="'+esc(status)+'">'+bi(...label)+'</small></span></label>';
+  }).join(''):'<p class="hint">'+bi('Keine Verben gefunden. Ändere die Filter.','未找到动词。请调整筛选条件。')+'</p>';
+}
+export function applicationSelectionCount(count,total,visibleSelected){
+  const hidden=count-visibleSelected;
+  return bi(total+' Treffer · '+count+' ausgewählt · '+(6*count)+' Aufgaben',
+    total+' 个结果 · 已选 '+count+' 个 · '+(6*count)+' 道题')+
+    (hidden?' <small>'+bi(hidden+' ausgewählte Verben außerhalb der aktuellen Anzeige',hidden+' 个已选动词不在当前列表中')+'</small>':'');
+}
+export function applicationDifficultyNote(difficult){
+  return difficult.length?bi('Bis zu fünf Verben nach dokumentierten Fehlern in Erstantworten.','根据首次作答的错误记录，最多添加五个动词。'):bi('Noch keine Fehler in Erstantworten erfasst.','目前还没有首次作答的错误记录。');
+}
+function selectionMarkup({verbs,groups=[],statusFor=()=> 'new',selected=new Set(),filters={},difficult=[]},ui){
+  const {esc}=ui;
+  const option=(id,de,zh,value)=>'<option value="'+esc(id)+'"'+(id===value?' selected':'')+'>'+esc(de+' · '+zh)+'</option>';
+  return '<div data-application-selection>'+
+    '<label for="gv-application-query">'+bi('Grundform, Verbform oder Chinesisch suchen','搜索原形、变位或中文')+'</label>'+
+    '<input id="gv-application-query" type="search" value="'+esc(filters.query??'')+'" placeholder="fahren / fährst / 乘车" autocomplete="off">'+
+    '<div class="gv-filters"><label for="gv-application-group">'+bi('Thema','主题')+'<select id="gv-application-group">'+
+      option('','Alle Themen','所有主题',filters.group??'')+groups.map(g=>option(g.id,g.de,g.zh,filters.group)).join('')+'</select></label>'+
+      '<label for="gv-application-progress">'+bi('Lernstand','进度')+'<select id="gv-application-progress">'+
+      option('','Alle Lernstände','所有进度',filters.progress??'')+Object.entries(statusLabels).map(([id,label])=>option(id,...label,filters.progress)).join('')+'</select></label></div>'+
+    '<div class="gv-application-selection-actions">'+
+    '<button type="button" data-action="applicationDifficult"'+(!difficult.length?' disabled':'')+'>'+bi('Schwierige Verben hinzufügen','添加易错动词')+'</button>'+
+    '<button type="button" data-action="applicationResetFilters">'+bi('Filter löschen','清除筛选')+'</button></div>'+
+    '<p class="hint" data-application-difficult-note>'+ applicationDifficultyNote(difficult)+'</p>'+
+    '<label class="gv-application-selected-only"><input type="checkbox" id="gv-application-selected-only"'+(filters.selectedOnly?' checked':'')+'>'+bi('Nur ausgewählte anzeigen','仅显示已选动词')+'</label>'+
+    '<p data-application-selection-count role="status">'+applicationSelectionCount(selected.size,verbs.length,verbs.filter(v=>selected.has(v.id)).length)+'</p>'+
+    '<div class="gv-application-selection-actions"><button type="button" data-action="applicationTyped" class="primary"'+(selected.size?'':' disabled')+'>'+bi('Eingabetraining starten','开始输入练习')+'</button>'+
+    '<button type="button" data-action="applicationClear"'+(selected.size?'':' disabled')+'>'+bi('Auswahl aufheben','取消所有选择')+'</button></div>'+
+    '<div class="gv-application-choices" data-application-choices role="group" aria-label="Verben auswählen · 选择动词">'+applicationSelectionRows(verbs,statusFor,selected,ui)+'</div></div>';
+}
+
+export function applicationMenuMarkup({verbs,eligible,active,paused=false,groups,statusFor,selected,filters,difficult},ui){
   const {title,note,esc,action}=ui;
   return '<article class="card gv-application" data-application="menu">'+title('运用动词','Anwenden')+
     note('独立练习：只统计首次作答，不改变原有星级和复习计划。','Eigenständiges Training: Nur Erstantworten werden ausgewertet. Sterne und Wiederholungsplan bleiben unverändert.')+
     (paused?'<p class="hint" data-application-paused-note>'+bi('Dein begonnener Dialog wartet, bis alle nötigen Verben wieder als gelernt gelten.','已开始的对话会保留，直到所需动词重新标记为已掌握。')+'</p>':'')+
     (active?action('applicationResume','继续本页的未完成练习','Aktuelle Anwendung fortsetzen','',true):'')+
     '<section aria-labelledby="gv-typed-title"><h3 id="gv-typed-title">'+bi('Verbformen selbst eingeben','自己输入动词形式')+'</h3>'+
-    note('选择一个动词，自行输入句子缺少的动词形式。无需从选项中挑选。','Wähle ein Verb und tippe die fehlende Form in den Satz. Es gibt keine Antwortoptionen.')+
-    '<label for="gv-application-verb">'+bi('Verb wählen','选择动词')+'</label><select id="gv-application-verb">'+verbs.map(v=>'<option value="'+esc(v.id)+'">'+esc(v.de+' · '+v.zh)+'</option>').join('')+'</select>'+
-    action('applicationTyped','开始输入练习','Eingabetraining starten','',true)+'</section>'+
+    note('选择一个或多个动词，自行输入句子缺少的动词形式。每个动词六道题。','Wähle ein oder mehrere Verben und tippe die fehlenden Formen selbst. Pro Verb gibt es sechs Aufgaben.')+
+    selectionMarkup({verbs,groups,statusFor,selected,filters,difficult},ui)+'</section>'+
     '<section aria-labelledby="gv-dialogue-title"><h3 id="gv-dialogue-title">'+bi('Verben im Dialog anwenden','在对话中运用动词')+'</h3>'+
     note('在一个真实的日常情景中，练习多个已学会的动词。','Übe mehrere bereits gelernte Verben gemeinsam in einer Alltagssituation.')+
     (eligible.length?'<p class="hint">'+bi(eligible.length+' passende Dialoge','有 '+eligible.length+' 个适合的对话')+'</p>'+

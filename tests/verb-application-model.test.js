@@ -134,3 +134,22 @@ test('application evidence is compatible with old backups and idempotent on new-
   b.apply(b.validate(old).state);assert.deepEqual(receiver.summary().totals,{attempts:2,wrong:1});
   const [k,v]=insightResetWrite();assert.equal(v,null);dst.removeItem(k);assert.deepEqual(receiver.read(),blankInsights());
 });
+
+test('multi-verb training retains the six authored indices per distinct verb, and scores once per token/lane/subject/index',()=>{
+  const items=[...application.typed.get('sein'),...application.typed.get('fahren')];
+  const t=token(),s=storage(),insights=store(s);
+  let session=newApplicationSession('typed',items,t);
+  assert.ok(session);assert.equal(session.items.length,12);
+  for(const item of items){
+    session=answerApplication(session,item.answer);
+    assert.equal(insights.recordApplication(t,{mode:'typed',verbId:item.verbId,index:item.index,person:item.person,ok:session.feedback.ok}),true);
+    session=advanceApplication(session);
+  }
+  assert.equal(session.i,12);assert.deepEqual(session.first,Array(12).fill(true));
+  assert.deepEqual(insights.summary().totals,{attempts:12,wrong:0});
+  assert.equal(insights.read().rounds.filter(r=>r[1]==='typed').length,2);
+  assert.equal(newApplicationSession('typed',[...items.slice(0,6),...items.slice(0,6)],t),null);
+  assert.equal(newApplicationSession('typed',[...items.slice(0,5),...items.slice(6)],t),null);
+  const wrong=[...items];[wrong[5],wrong[6]]=[wrong[6],wrong[5]];
+  assert.equal(newApplicationSession('typed',wrong,t),null);
+});

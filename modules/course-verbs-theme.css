@@ -164,3 +164,23 @@ body[data-verben-view] .gv-nav button[data-action][aria-current=page]{color:var(
 .gv-application-context>div+div{border-block-start:1px solid var(--line);padding-block-start:.5rem;margin-block-start:.5rem}
 .gv-application-feedback:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .gv-application-speaker{color:var(--muted);margin-bottom:0}
+
+/* Application selection: predictable fit, visible count/start and touch-sized cards. */
+.gv-application input[type=search]{
+  display:block;inline-size:100%;max-inline-size:100%;min-block-size:44px;box-sizing:border-box;
+  background:var(--page);color:var(--text);border:1px solid var(--line);border-radius:.55rem;
+  padding:.55rem;font:inherit;margin:.3rem 0 .6rem;
+}
+.gv-application-selection-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr));gap:.42rem;margin:.45rem 0}
+.gv-application-selection-actions button:disabled{opacity:.55;cursor:not-allowed}
+.gv-application-selected-only,.gv-application-choice{display:flex;gap:.6rem;align-items:center;min-block-size:44px;cursor:pointer;}
+.gv-application :is(.gv-application-selected-only,.gv-application-choice)>input[type=checkbox]{
+  inline-size:1.3rem;block-size:1.3rem;min-block-size:0;flex:none;accent-color:var(--verb);margin:0;
+}
+.gv-application-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11rem,100%),1fr));gap:.4rem;
+  max-block-size:20rem;overflow-y:auto;padding:.25rem;border:1px solid var(--line);border-radius:.65rem;scrollbar-width:thin}
+.gv-application-choice{border:1px solid var(--line);border-radius:.55rem;padding:.55rem;overflow-wrap:anywhere;}
+.gv-application-choice:has(input:checked){border-color:var(--verb)}
+.gv-application-choice:focus-within{outline:2px solid var(--focus);outline-offset:-2px}
+.gv-application-choice>span{min-inline-size:0;display:grid;gap:.12rem}
+[data-application-selection-count] small{display:block;color:var(--muted)}

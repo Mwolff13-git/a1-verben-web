@@ -60,10 +60,10 @@ export function eligibleDialogues(corpus,statusFor,summary={}){
 function withState(session,patch){return Object.freeze({...session,...patch});}
 export function newApplicationSession(mode,items,token){
   if(!modeSet.has(mode)||!validInsightRoundId(token)||!Array.isArray(items)||
-    items.length<3||items.length>6||items.some(t=>!t||!validPerson(t.person)||!text(t.verbId)||!text(t.answer)||!t.model)||
-    (mode==='typed'&&items.length!==6)||
+    items.length<3||items.length>912||items.some(t=>!t||!validPerson(t.person)||!text(t.verbId)||!text(t.answer)||!t.model)||
+    (mode==='typed'&&items.length%6!==0)||
     (mode==='dialogue'&&(items.length>4||new Set(items.map(t=>t.verbId)).size!==items.length))||
-    (mode==='typed'&&(new Set(items.map(t=>t.verbId)).size!==1||items.some((t,i)=>t.index!==i))))return null;
+    (mode==='typed'&&(new Set(items.map(t=>t.verbId)).size!==items.length/6||items.some((t,i)=>t.index!==i%6||t.verbId!==items[i-i%6].verbId))))return null;
   return Object.freeze({mode,token,items:Object.freeze([...items]),i:0,first:Object.freeze([]),feedback:null});
 }
 function score(item,raw,attempt){

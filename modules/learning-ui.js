@@ -1,6 +1,7 @@
-import {createApplicationCorpus,eligibleDialogues,newApplicationSession,answerApplication,retryApplication,advanceApplication} from './verb-application-model.js?v=29-application';
-import {applicationMenuMarkup,applicationSessionMarkup,applicationExplanation} from './verb-application-view.js?v=29-application';
-import {createVerbInsights,insightResetWrite} from './verb-insights-store.js?v=29-application';
+import {createApplicationCorpus,eligibleDialogues,newApplicationSession,answerApplication,retryApplication,advanceApplication} from './verb-application-model.js?v=30-selection';
+import {applicationMenuMarkup,applicationSessionMarkup,applicationExplanation,applicationSelectionRows,applicationSelectionCount,applicationDifficultyNote} from './verb-application-view.js?v=30-selection';
+import {filterApplicationVerbs,difficultApplicationVerbs,selectedApplicationItems} from './verb-application-selection.js?v=30-selection';
+import {INSIGHTS_KEY,createVerbInsights,insightResetWrite} from './verb-insights-store.js?v=29-application';
 import {newInsightRoundId,validInsightRoundId} from './verb-insights-model.js';
 import {homeDueMarkup,progressInsightsMarkup,coachingItem,coachingMarkup} from './verb-insight-ui.js?v=29-application';
 import exerciseRecordings from './verb-exercise-recordings.js';
@@ -111,6 +112,8 @@ export async function boot(legacy){
   const applicationCorpus=createApplicationCorpus({verbs,exercises});
   const applicationSessions=new Map();
   let applicationSession=null, applicationLast=null;
+  let applicationFilters={query:'',group:'',progress:'',selectedOnly:false};
+  const applicationSelected=new Set();
   // Evaluate eligibility against the current stored learner state, including
   // changes made in another tab. Never merge it into this tab's paused guided
   // rounds or overwrite the original first-answer evidence.
@@ -119,6 +122,30 @@ export async function boot(legacy){
     useRepeatPins(fresh,readRepeatPins(storage,mixedIds));
     return id=>status(fresh,id);
   };
+  const applicationVerbs=verbs.filter(v=>applicationCorpus.typed.has(v.id));
+  const applicationFiltered=(statusFor=applicationStatuses())=>filterApplicationVerbs(applicationVerbs,statusFor,applicationFilters,applicationSelected);
+  const applicationDifficult=()=>difficultApplicationVerbs(applicationVerbs,insights.read());
+  function refreshApplicationDifficult(){
+    const button=mount.querySelector('[data-action=applicationDifficult]'),note=mount.querySelector('[data-application-difficult-note]');
+    if(view!=='application'||!button||!note)return;
+    const difficult=applicationDifficult();
+    button.disabled=!difficult.length;
+    note.innerHTML=applicationDifficultyNote(difficult);
+  }
+  function updateApplicationSelection({rows=true,resetScroll=false}={}){
+    if(view!=='application')return;
+    const list=mount.querySelector('[data-application-choices]');
+    if(!list)return;
+    const statusFor=applicationStatuses(),found=applicationFiltered(statusFor);
+    if(rows){
+      const previous=document.activeElement?.dataset?.applicationChoice,scroll=list.scrollTop;
+      list.innerHTML=applicationSelectionRows(found,statusFor,applicationSelected,ui);
+      list.scrollTop=resetScroll?0:scroll;
+      if(previous) ([...list.querySelectorAll('[data-application-choice]')].find(el=>el.dataset.applicationChoice===previous)??mount.querySelector('#gv-application-selected-only'))?.focus({preventScroll:true});
+    }
+    mount.querySelector('[data-application-selection-count]').innerHTML=applicationSelectionCount(applicationSelected.size,found.length,found.filter(v=>applicationSelected.has(v.id)).length);
+    for(const kind of ['applicationTyped','applicationClear'])mount.querySelector('[data-action='+kind+']').disabled=!applicationSelected.size;
+  }
   const availableDialogues=()=>eligibleDialogues(applicationCorpus,applicationStatuses(),insightSummary());
   const applicationEligible=record=>{
     if(!record?.scene)return true;
@@ -273,7 +300,7 @@ export async function boot(legacy){
       return;
     }
     legacy.clearLocalProgress?.();storageWarning.hidden=true;
-    transformRounds.clear();manualRounds.clear();finishedManualRounds.clear();activeRoundBonus=null;grammarSessions.clear();grammarFocus=null;grammarQuery='';coaching=null;applicationSessions.clear();applicationSession=applicationLast=null;epoch++;
+    transformRounds.clear();manualRounds.clear();finishedManualRounds.clear();activeRoundBonus=null;grammarSessions.clear();grammarFocus=null;grammarQuery='';coaching=null;applicationSessions.clear();applicationSession=applicationLast=null;applicationSelected.clear();applicationFilters={query:'',group:'',progress:'',selectedOnly:false};epoch++;
     s=next;useRepeatPins(s,{});lastTargetedReview='';guided=null;guidedResumable=false;mixed=blankMixed();mixedRoute=false;manual=null;listScroll=0;lastVerb='';
     query={query:'',group:'',progress:'',grammar:''};
     go('home',true,'replace');
@@ -426,9 +453,28 @@ export async function boot(legacy){
         else render(true);
         return;
       }
+      if(view==='application'&&['applicationDifficult','applicationResetFilters','applicationClear'].includes(kind)){
+        if(kind==='applicationDifficult'){
+          const difficult=applicationDifficult();
+          if(!difficult.length)return;
+          for(const {id} of difficult)applicationSelected.add(id);
+          applicationFilters={query:'',group:'',progress:'',selectedOnly:true};
+          render(false);mount.querySelector('#gv-application-selected-only')?.focus({preventScroll:true});
+        }else if(kind==='applicationResetFilters'){
+          applicationFilters={query:'',group:'',progress:'',selectedOnly:false};
+          render(false);mount.querySelector('#gv-application-query')?.focus({preventScroll:true});
+        }else{
+          applicationSelected.clear();
+          applicationFilters.selectedOnly=false;
+          const only=mount.querySelector('#gv-application-selected-only');
+          if(only)only.checked=false;
+          updateApplicationSelection({resetScroll:true});
+          mount.querySelector('#gv-application-query')?.focus({preventScroll:true});
+        }
+        return;
+      }
       if(kind==='applicationTyped'&&view==='application'){
-        const selected=mount.querySelector('#gv-application-verb')?.value;
-        startApplication('typed',applicationCorpus.typed.get(selected));return;
+        startApplication('typed',selectedApplicationItems(applicationCorpus,applicationSelected));return;
       }
       if(kind==='applicationDialogue'&&view==='application'){
         const selected=mount.querySelector('#gv-application-scene')?.value;
@@ -629,7 +675,23 @@ export async function boot(legacy){
     record.session=next;record.why=applicationExplanation(byId.get(item.verbId),item,raw,next.feedback);
     render(false);rh.replace(snapshot());mount.querySelector('[data-application-feedback]')?.focus();
   });
-  mount.addEventListener('input',e=>{if(e.target.id==='gv-application-answer')e.target.setCustomValidity('');});
+  mount.addEventListener('input',e=>{
+    if(e.target.id==='gv-application-answer')e.target.setCustomValidity('');
+    if(view==='application'&&e.target.id==='gv-application-query'){
+      applicationFilters.query=e.target.value;
+      updateApplicationSelection({resetScroll:true});
+    }
+  });
+  mount.addEventListener('change',e=>{
+    if(view!=='application'||document.body.hasAttribute?.('data-exam-blocked'))return;
+    const el=e.target,id=el.dataset?.applicationChoice;
+    if(applicationCorpus.typed.has(id)){
+      if(el.checked)applicationSelected.add(id);else applicationSelected.delete(id);
+      updateApplicationSelection({rows:applicationFilters.selectedOnly});return;
+    }
+    const field={'gv-application-group':'group','gv-application-progress':'progress','gv-application-selected-only':'selectedOnly'}[el.id];
+    if(field){applicationFilters[field]=field==='selectedOnly'?el.checked:el.value;updateApplicationSelection({resetScroll:true});}
+  });
   function statusCopy(id){
     const pin=manualRepeatStatus(s,id);
     return pin==='review'?words('已手动加入复习列表。','Manuell auf der Wiederholen-Liste.'):
@@ -677,6 +739,25 @@ export async function boot(legacy){
     }catch{updateRepeatControl(true);return;}
     updateRepeatControl();
   });
+  function refreshApplicationMenu(){
+    const focused=mount.contains(document.activeElement)?document.activeElement:null;
+    const choice=focused?.dataset?.applicationChoice,action=focused?.dataset?.action,id=focused?.id;
+    const caret=id==='gv-application-query'?[focused.selectionStart,focused.selectionEnd]:null;
+    const listScroll=mount.querySelector('[data-application-choices]')?.scrollTop??0;
+    const pageScroll=window.scrollY,sceneId=mount.querySelector('#gv-application-scene')?.value;
+    render(false);
+    const list=mount.querySelector('[data-application-choices]'),scene=mount.querySelector('#gv-application-scene');
+    if(list)list.scrollTop=listScroll;
+    if(scene&&[...scene.options].some(o=>o.value===sceneId))scene.value=sceneId;
+    if(focused){
+      const target=(id?document.getElementById(id):choice?[...mount.querySelectorAll('[data-application-choice]')].find(el=>el.dataset.applicationChoice===choice):
+        action?[...mount.querySelectorAll('[data-action]')].find(el=>el.dataset.action===action):null)??mount.querySelector('#gv-application-query');
+      const safe=target?.disabled?mount.querySelector('#gv-application-query'):target;
+      safe?.focus({preventScroll:true});
+      if(caret&&safe?.id===id)safe.setSelectionRange(...caret);
+    }
+    window.scrollTo(0,pageScroll);
+  }
   function updatePinView(){
     if(view==='legacy')return;
     if(view==='overview'){
@@ -685,6 +766,7 @@ export async function boot(legacy){
       if(focused)([...mount.querySelectorAll('[data-verb]')].find(el=>el.dataset.verb===focused)??mount.querySelector('#gv-query'))?.focus({preventScroll:true});
       legacy.header(verbs.filter(v=>status(s,v.id)==='learned').length,verbs.length);
     }else if(view==='flow')updateRepeatControl();
+    else if(view==='application')refreshApplicationMenu();
     else if(view==='applicationSession'){
       // Preserve all scored answers and avoid replacing unrelated input drafts.
       const blocked=applicationBlocked(applicationRecord()),visible=!!mount.querySelector('[data-application=paused]');
@@ -698,6 +780,7 @@ export async function boot(legacy){
   };
   const verbStoragePrefix='';
   window.addEventListener('storage',e=>{
+    if(e.key===INSIGHTS_KEY&&view==='application'){refreshApplicationDifficult();return;}
     if(e.key===null){syncAllPins();if(['application','applicationSession'].includes(view))updatePinView();return;}
     if((e.key===key||e.key==='a1-verben-v2')&&['application','applicationSession'].includes(view)){updatePinView();return;}
     if(!e.key?.startsWith(verbStoragePrefix))return;
@@ -845,7 +928,10 @@ export async function boot(legacy){
     if(view==='application'||view==='applicationSession'){
       const active=applicationRecord(),last=applicationSessions.get(applicationLast);
       if(view==='applicationSession'&&active)mount.innerHTML=applicationSessionMarkup({...active,byId,blocked:applicationBlocked(active)},ui);
-      else mount.innerHTML=applicationMenuMarkup({verbs:verbs.filter(v=>applicationCorpus.typed.has(v.id)),eligible:availableDialogues(),active:!!last&&last.session.i<last.session.items.length&&!applicationBlocked(last),paused:applicationBlocked(last)},ui);
+      else {
+        const statusFor=applicationStatuses();
+        mount.innerHTML=applicationMenuMarkup({verbs:applicationFiltered(statusFor),groups,statusFor,selected:applicationSelected,filters:applicationFilters,difficult:applicationDifficult(),eligible:availableDialogues(),active:!!last&&last.session.i<last.session.items.length&&!applicationBlocked(last),paused:applicationBlocked(last)},ui);
+      }
       translations(mount,legacy.zh());
       if(focus){scrollToTop();mount.querySelector('[data-gv-focus]')?.focus();}
       return;
