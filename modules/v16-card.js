@@ -12,6 +12,7 @@ export function cardMarkup(v,entry,g,i,total,ui,manual,includeAlternates){
     '<p class="gv-grammar-line">'+grammarMarkup(v,words)+'</p>'+
     (ui.performance?.(v.id)??'')+
     (ui.repeatPin?.(v.id)??'')+
+    (ui.grammarLinks?.(v.id)??'')+
     (v.newGoethe&&!hasAudio(v.spokenLemma||v.de)?'<p class="hint">'+words('这个动词还没有录音。','Für dieses Verb fehlt noch eine Aufnahme.')+'</p>':'')+
     (v.id==='möchten'?'<p class="hint">'+words('mögen 的礼貌愿望形式。','Höfliche Wunschform von mögen.')+'</p>':'')+
     (v.disambiguationZh?'<p class="zh gv-translation" lang="zh-Hans">'+esc(v.disambiguationZh)+'</p>':'')+

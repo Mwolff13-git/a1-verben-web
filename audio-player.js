@@ -12,21 +12,22 @@
    ++serial;
    if (active) { active.pause(); active = null; }
   }
-  function speak(text, exactClip) {
+  function speak(text, exactClip, report=()=>{}) {
    stop();
+   const emit=state=>{onStatus(state);report(state);};
    const id=serial, relative=exactClip===undefined?manifest[key(text)]:exactClip;
-   if (typeof relative !== 'string' || relative!==relative.trim() || !valid.test(relative)) { onStatus('missing'); return false; }
+   if (typeof relative !== 'string' || relative!==relative.trim() || !valid.test(relative)) { emit('missing'); return false; }
    let a;
    let terminal=false;
-   function fail(){ if(id!==serial || terminal) return; terminal=true; onStatus('error'); }
+   function fail(){ if(id!==serial || terminal) return; terminal=true; emit('error'); }
    try {
     // Relative path is intentionally beneath the Pages project, not origin root.
     const page=options.page||root.location.href, url=new URL(relative,page);
-    if(url.origin!==new URL(page).origin) { onStatus('missing'); return false; }
+    if(url.origin!==new URL(page).origin) { emit('missing'); return false; }
     a=makeAudio(url.href); active=a;
-    a.addEventListener('error',fail,{once:true}); a.addEventListener('ended',()=>{if(id===serial){ terminal=true; active=null; onStatus('ended'); }},{once:true});
+    a.addEventListener('error',fail,{once:true}); a.addEventListener('ended',()=>{if(id===serial&&!terminal){ terminal=true; active=null; emit('ended'); }},{once:true});
     const p=a.play(); // iOS requires the original click stack, no async fetch first.
-    if(p && typeof p.then==='function') p.then(()=>{if(id===serial&&!terminal) onStatus('playing');}, fail);
+    if(p && typeof p.then==='function') p.then(()=>{if(id===serial&&!terminal) emit('playing');}, fail);
     return true;
    } catch(e) { fail(); return false; }
   }

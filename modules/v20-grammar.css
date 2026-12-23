@@ -26,3 +26,15 @@
 .gv20-search-controls button { min-width:44px; max-width:100%; overflow-wrap:anywhere; }
 .gv20-search-controls input:focus-visible { outline:2px solid var(--focus,#d8b7ff); outline-offset:2px; }
 .gv20-search [role=status] { margin:0; overflow-wrap:anywhere; }
+
+.gv20-table-scroll { max-inline-size:100%; overflow:auto; border:1px solid var(--line,#4f6480); border-radius:.65rem; }
+.gv20-case-table { border-collapse:collapse; inline-size:100%; text-align:start; }
+.gv20-case-table caption { text-align:start; font-weight:700; padding:.6rem; }
+.gv20-case-table :is(th,td) { text-align:start; vertical-align:top; padding:.4rem; border-block-start:1px solid var(--line,#4f6480); overflow-wrap:anywhere; }
+.gv20-case-table tbody td { font-weight:600; }
+.gv20-case-table .zh { display:block; }
+.gv20-links { margin-block:.6rem; }
+.gv20-links ul { display:flex; flex-wrap:wrap; align-items:stretch; gap:.5rem; list-style:none; padding:0; margin:.4rem 0; }
+.gv20-links a { display:inline-flex; align-items:center; flex-wrap:wrap; gap:.25rem; min-height:44px; padding:.35rem .55rem; overflow-wrap:anywhere; }
+.gv20-listening { display:grid; gap:.45rem; justify-items:start; }
+.gv20-listening button { min-height:44px; }

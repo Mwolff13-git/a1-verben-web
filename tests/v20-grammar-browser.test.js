@@ -5,8 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import http from 'node:http';
 import {createRequire} from 'node:module';
-import {pilot} from '../modules/v20-grammar-pilot.js';
-import {more} from '../modules/v20-grammar-more.js';
+import {grammarTopics as which} from '../modules/v20-grammar-registry.js';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const folder=process.cwd();
 const server=http.createServer(async(req,res)=>{
@@ -20,7 +19,6 @@ const server=http.createServer(async(req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM||undefined});
-const which=[...pilot,...more];
 const takeState=p=>p.evaluate(()=>Object.fromEntries(Object.entries(localStorage)));
 test('320px: rules, fresh retry, keyboard/touch order, new sentence, navigation and only objective first-answer writes',async()=>{
  const ctx=await browser.newContext({viewport:{width:320,height:800},isMobile:true,hasTouch:true});
@@ -117,7 +115,7 @@ test('320px: rules, fresh retry, keyboard/touch order, new sentence, navigation 
   }
   await p.evaluate(()=>document.documentElement.style.fontSize='200%');
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
-  if(which.length===12){
+  if(which.some(x=>x.id==='pronomen')){
     const pc=p.locator('[data-v20-rule="pronomen"]');
     assert.match(await pc.innerText(),/Ihr macht ihr Bett/);
     assert.match(await pc.innerText(),/Ihr macht euer Bett/);

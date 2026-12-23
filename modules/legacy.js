@@ -51,7 +51,7 @@ function zh(t){return `<div class="zh" lang="zh-Hans" ${$('#showZh').checked?'':
 const mediaStatus=document.querySelector('#mediaStatus');
 const statusAudio={missing:'音频尚不可用。 · Audio noch nicht verfügbar.',error:'无法播放音频，请重试。 · Audio konnte nicht abgespielt werden.',playing:'正在播放。 · Wiedergabe läuft.',ended:'播放完毕。 · Wiedergabe beendet.'};
 const googlePlayer=window.A1VerbenAudio?.create(window.A1_VERBEN_GOOGLE_AUDIO,{onStatus:state=>{mediaStatus.textContent=statusAudio[state]||'';}});
-function speak(t,exactClip){if(!googlePlayer){mediaStatus.textContent=statusAudio.missing;return false;}return googlePlayer.speak(t,exactClip);}
+function speak(t,exactClip,report){if(!googlePlayer){mediaStatus.textContent=statusAudio.missing;report?.('missing');return false;}return googlePlayer.speak(t,exactClip,report);}
 function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function wordButtons(t){return t.split(/(\s+)/).map(part=>/^\s+$/.test(part)?part:`<button type="button" class="word" lang="de" data-sentence="${escapeHtml(t)}" data-word="${escapeHtml(part.replace(/^[^A-Za-zÄÖÜäöüß]+|[^A-Za-zÄÖÜäöüß]+$/g,''))}">${escapeHtml(part)}</button>`).join('')}
 // Plain fallback keeps the legacy view usable if guided boot is unavailable.

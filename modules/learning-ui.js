@@ -17,16 +17,17 @@ import {createRouteHistory,ROUTE_HISTORY_SLOT} from './v16-history.js';
 import {practiceCorpus} from './v16-round-model.js?v=28-insights';
 import {plusCorpus,firstPracticeRound,sanitizePracticeRound,matchesPracticeSnapshot,practicePhase,practicePrompt,answerPracticeRound,advancePracticeRound,settleElevenRound} from './verb-eleven-round.js?v=28-insights';
 import {plusMarkup,elevenResultMarkup,unavailableRoundMarkup} from './verb-eleven-view.js';
-import {cardMarkup} from './v16-card.js?v=25-design';
+import {cardMarkup} from './v16-card.js?v=32-topics';
 import {designIcon,homeMarkup,navMarkup,practiceModes,progressMarkup,resumeInfo,tile} from './verb-design-shell.js?v=28-insights';
 import {extendGoethe,grammarMarkup} from './v17-goethe.js?v=19';
 import {roundMarkup} from './v16-round-view.js?v=23-exercise';
 import {appendRules,openTraining} from './grammar-training.js?v=22-praep';
-import {enhanceRules,practiceEntry,renderLesson} from './v20-grammar-view.js?v=28-insights';
-import {grammarSearchValue,mountGrammarSearch} from './grammar-search.js';
-import {pilot} from './v20-grammar-pilot.js?v=22-praep';
-import {more} from './v20-grammar-more.js?v=20';
-const newGrammar=[...pilot,...more];
+import {enhanceRules,practiceEntry,renderLesson} from './v20-grammar-view.js?v=32-topics';
+import {grammarSearchValue,mountGrammarSearch} from './grammar-search.js?v=32-topics';
+import {resolveCourseEntry} from './course-entry.js';
+import {grammarTopics as newGrammar,newGrammarTopics} from './v20-grammar-registry.js?v=1';
+import {grammarTopicLinks,grammarVerbLinks} from './v20-grammar-view.js?v=32-topics';
+import {exactGrammarRecordings,grammarWordMeaning} from './v20-grammar-exact-media.js?v=1';
 import {wordTips} from './v16-wordtip.js?v=23-exercise';
 import {attachBackup} from './v18-backup.js?v=31-levels';
 import {createProgressTransfer} from './v18-progress-store.js?v=31-levels';
@@ -431,7 +432,22 @@ export async function boot(legacy){
   const tips=wordTips(mount), ui={esc,words,pair,title,note,action,audio,repeatPin:repeatPinMarkup,
     performance:performanceMarkup,audioNames:Object.keys(window.A1_VERBEN_GOOGLE_AUDIO||{}),
     hasAudio:t=>Object.prototype.hasOwnProperty.call(window.A1_VERBEN_GOOGLE_AUDIO||{},t.trim().normalize('NFC'))};
+  ui.grammarLinks=id=>grammarTopicLinks(newGrammarTopics.filter(t=>t.relatedVerbIds?.includes(id)));
+  const grammarLinks=t=>grammarTopicLinks((t.relatedTopicIds??[]).map(id=>grammarById.get(id)).filter(Boolean))+
+    grammarVerbLinks((t.relatedVerbIds??[]).map(id=>byId.get(id)).filter(Boolean));
+  const grammarText=(text,id,opts={})=>ui.exercise.textMarkup(text,{id,...opts});
+  const exactGrammarClip=clip=>clip;
+  const playGrammar=(recording,report)=>legacy.play(recording.text,exactGrammarClip(recording.clip),report);
+  const grammarAllowed=()=>view==='legacy'&&!document.body.hasAttribute('data-exam-blocked');
   const exercisePlaybacks=new Map();
+  const grammarListenRecordings=new Map(newGrammarTopics.flatMap(t=>t.drills.filter(d=>d.listen).map(d=>[d.listen.text,d.listen.clip])));
+  const grammarExampleAudio=text=>{
+    const clip=Object.hasOwn(exactGrammarRecordings,text)?exactGrammarRecordings[text]:grammarListenRecordings.get(text);
+    if(typeof text!=='string'||typeof clip!=='string'||!/^audio\/[a-f0-9]{24}\.mp3$/.test(clip))return '';
+    const id='grammar-example:'+text;
+    exercisePlaybacks.set(id,{text,clip:exactGrammarClip(clip)});
+    return action('exerciseSentence','听整句','Ganzen Satz anhören','data-exercise-id="'+esc(id)+'"');
+  };
   const exerciseMedia=createExerciseMedia(exerciseRecordings,ui.hasAudio,window.A1_VERBEN_GOOGLE_AUDIO);
   ui.exercise=createExerciseMarkup(ui,exerciseMedia,(id,recording)=>exercisePlaybacks.set(id,recording));
   function clearExerciseMedia(){stopCourseLevelAudio();tips.close();exercisePlaybacks.clear();legacy.stop();}
@@ -690,7 +706,9 @@ export async function boot(legacy){
       const key=w.toLocaleLowerCase('de-DE');
       const v=byId.get(wordVerb);
       const detail=exerciseWordDetail(w,sentence);
-      const meaning=applicationWordTip(w,sentence,wordVerb)||exerciseMeaning(v,w,sentence)||detail.contextualZh||
+      const grammarMeaning=view==='legacy'&&(exerciseView==='grammar'||exerciseView?.startsWith('depth:'))?
+        grammarWordMeaning(sentence,w,wordId):null;
+      const meaning=grammarMeaning||applicationWordTip(w,sentence,wordVerb)||exerciseMeaning(v,w,sentence)||detail.contextualZh||
         (v?.newGoethe&&v.forms.some(f=>f.toLocaleLowerCase('de-DE')===key)?v.zh:null)||
         legacy.wordMeaning(w,sentence)||detail.zh||verbs.find(x=>[x.de,...x.forms].some(f=>f.toLocaleLowerCase('de-DE')===key))?.zh;
       const clip=exerciseMedia.word(wordId,w);
@@ -1205,7 +1223,8 @@ export async function boot(legacy){
       if(exerciseView?.startsWith('depth:')){
         const t=grammarById.get(exerciseView.slice(6));
         if(t){legacy.open('grammar');if(focus)scrollToTop();renderLesson(mount,t,grammarSessions,{onBack:backToGrammar,onZh:refreshGrammarZh,focus,
-          newSessionId:newInsightRoundId,onObjective:(topic,prior,result)=>insights.recordGrammar(topic,prior,result)});return;}
+          newSessionId:newInsightRoundId,onObjective:(topic,prior,result)=>insights.recordGrammar(topic,prior,result),
+          related:grammarLinks,text:grammarText,exampleAudio:grammarExampleAudio,playRecording:playGrammar,stopRecording:legacy.stop,allowed:grammarAllowed});return;}
         exerciseView='grammar';
       }
       if(exerciseView==='practice' || exerciseView?.startsWith('grammar:')){
@@ -1216,7 +1235,7 @@ export async function boot(legacy){
       legacy.open(exerciseView==='practice-v17'?'practice':exerciseView);
       if(exerciseView==='grammar'){
         appendRules(mount,id=>{grammarFocus=id;rh.replace(snapshot());exerciseView='grammar:'+id;go('legacy',true);});
-        const entries=enhanceRules(mount,newGrammar,{open:openDepth,onZh:refreshGrammarZh,restoreId:focus?grammarFocus:null});
+        const entries=enhanceRules(mount,newGrammar,{open:openDepth,onZh:refreshGrammarZh,restoreId:focus?grammarFocus:null,related:grammarLinks,text:grammarText,exampleAudio:grammarExampleAudio});
         mountGrammarSearch(entries,{value:grammarQuery,onQuery:value=>{grammarQuery=value;rh.replace(snapshot());}});
       }
       if(focus){mount.querySelector('h2')?.setAttribute('tabindex','-1');mount.querySelector('h2')?.focus();scrollToTop();}return;
@@ -1285,11 +1304,19 @@ export async function boot(legacy){
   window.addEventListener('storage',e=>{if(e.key===epochKey)refreshImportedProgress();});
   window.addEventListener('pageshow',e=>{if(e.persisted)refreshImportedProgress();});
   const previous=window.history.state?.[ROUTE_HISTORY_SLOT];
+  const linked=resolveCourseEntry(window.location.search,byId,grammarById);
   if(previous?.version===1&&previous.page===window.location.href&&previous.snapshot?.epoch===epoch&&
      ((previous.snapshot.view==='flow'&&((previous.snapshot.routeKey==='mixed'&&mixed.cursor)||
       (typeof previous.snapshot.routeKey==='string'&&previous.snapshot.routeKey.startsWith('free:')&&byId.has(previous.snapshot.manual?.cursor?.id))))||
       ['overview','progress','insight','application','applicationSession','levelMenu','levelSession'].includes(previous.snapshot.view)))restore(previous.snapshot);
-  else render(false);
+  else if(linked?.type==='grammatik'){
+    grammarFocus=linked.id;exerciseView='depth:'+linked.id;view='legacy';render(true);
+  }else if(linked?.type==='basics'){
+    exerciseView='grammar';view='legacy';render(true);
+  }else if(linked?.type==='verb'){
+    manual={cursor:{kind:'card',id:linked.id},feedback:null,origin:'overview',navDepth:0};
+    lastVerb=linked.id;view='flow';render(true);
+  }else render(false);
   rh.init(snapshot());
   window.addEventListener('pagehide',stopCourseLevelAudio);
   document.querySelector('#jsWarning')?.setAttribute('hidden','');

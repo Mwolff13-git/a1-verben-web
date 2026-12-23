@@ -12,7 +12,9 @@ const tags={
   'ort-zeit':'Präposition Ort Richtung Zeit Kasus Wechselpräpositionen 介词 地点 方向 时间',
   pronomen:'Personalpronomen Possessivpronomen Akkusativ Dativ 人称代词 物主代词 第四格 第三格',
   bitten:'Imperativ Aufforderung Höflichkeit 祈使句 礼貌请求',
-  wuensche:'Höflichkeit Wunsch Bitte 礼貌 愿望 请求'
+  wuensche:'Höflichkeit Wunsch Bitte 礼貌 愿望 请求',
+  personalpronomen:'ich mich mir du dich dir Personalpronomen Reflexivpronomen Nominativ Akkusativ Dativ 人称代词 反身代词 第一格 第四格 第三格',
+  'trennbare-verben':'trennbar untrennbar Präfix Vorsilbe Verbzusatz Satzklammer 可分动词 不可分动词 前缀 动词框架'
 };
 const umlauts={ä:'ae',ö:'oe',ü:'ue'};
 const raw=value=>String(value??'').normalize('NFKC').toLocaleLowerCase('de-DE').replaceAll('ß','ss');
@@ -27,7 +29,10 @@ export function grammarRuleIndex({id,legacyText=[],lesson}){
   const fields=[...legacyText,tags[id],...bilingual(lesson),
     ...['lead','summary','why','trap'].flatMap(key=>bilingual(lesson?.[key])),
     ...(lesson?.contrast??[]).flatMap(bilingual),
-    ...(lesson?.practiceSections??[]).flatMap(section=>[
+    ...(lesson?.searchTerms??[]).filter(word=>typeof word==='string'),
+    ...bilingual(lesson?.caseTable?.title),...(lesson?.caseTable?.columns??[]).flatMap(bilingual),
+    ...(lesson?.caseTable?.rows??[]).flatMap(row=>[...bilingual(row.person),row.nom,row.akk,row.dat]),
+    ...[...(lesson?.ruleSections??[]),...(lesson?.lessonSections??[]),...(lesson?.practiceSections??[])].flatMap(section=>[
       ...bilingual(section),...bilingual(section.rule),...(section.examples??[]).flatMap(bilingual)
     ])];
   const text=raw(fields.join(' '));
