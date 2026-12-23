@@ -12,9 +12,9 @@ import recordingData from '../modules/verb-exercise-recordings.js';
 
 const [p,s]=newGrammarTopics;
 test('canonical registry leaves twelve original rule IDs unchanged; nine case-complete personal rows',()=>{
- assert.equal(grammarTopics.length,14);
- assert.equal(new Set(grammarTopics.map(t=>t.id)).size,14);
- assert.deepEqual(newGrammarTopics.map(t=>t.id),['personalpronomen','trennbare-verben']);
+ assert.equal(grammarTopics.length,15);
+ assert.equal(new Set(grammarTopics.map(t=>t.id)).size,15);
+ assert.deepEqual(newGrammarTopics.map(t=>t.id),['personalpronomen','trennbare-verben','zeitformen']);
  assert.deepEqual(p.caseTable.rows.map(r=>[r.nom,r.akk,r.dat]),[
   ['ich','mich','mir'],['du','dich','dir'],['er','ihn','ihm'],['sie','sie','ihr'],['es','es','ihm'],
   ['wir','uns','uns'],['ihr','euch','euch'],['sie','sie','ihnen'],['Sie','Sie','Ihnen']]);

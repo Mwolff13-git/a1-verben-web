@@ -11,11 +11,17 @@ export const exactGrammarRecordings={
   "Wir kommen heute.": "audio/16e9d2acfbcce82acf8a616a.mp3",
   "Ihr kommt am Montag.": "audio/45282c8dcb096997206cf02e.mp3",
   "Du hilfst mir heute.": "audio/4f49f366f87318d64a24f8ef.mp3",
-  "Meldest du dich an?": "audio/e6d59953a681150d92f2db0b.mp3"
+  "Meldest du dich an?": "audio/e6d59953a681150d92f2db0b.mp3",
+  "Du arbeitest morgen im Büro.": "audio/4e7f27cc91144d4a07753b67.mp3",
+  "Ich stehe morgen um sieben Uhr auf.": "audio/fcf9b46cec64adcbc3d77965.mp3",
+  "Du hast schon gegessen. Die Rechnung liegt auf dem Tisch. Was möchtest du jetzt tun?": "audio/3179729ca65800d55752bd8e.mp3",
+  "Im Garten konnte ich die Vögel hören.": "audio/c8a10f65b544e73188ee83fe.mp3",
+  "Entschuldigen Sie bitte, das war mein Fehler.": "audio/47bbb3f61a245fe117c56ea0.mp3"
 };
 const grammarWordTips={
   "Ich lerne Deutsch.": {
-    "Ich": "我（第一格主语）"
+    "Ich": "我（第一格主语）",
+    "lerne": "学习（lernen 的现在时）"
   },
   "Du bist heute früh hier.": {
     "Du": "你（第一格主语）"
@@ -105,12 +111,12 @@ const grammarWordTips={
     "dir": "你（收到地址的人，第三格）"
   },
   "Ich melde mich an. / Ich melde dich an.": {
-    "mich": "我自己：给自己报名",
-    "dich": "你：给对方报名",
     "4": "办理报名（anmelden 的变位部分）",
     "15": "anmelden（报名）的可分前缀",
     "25": "办理报名（anmelden 的变位部分）",
-    "36": "anmelden（报名）的可分前缀"
+    "36": "anmelden（报名）的可分前缀",
+    "mich": "我自己：给自己报名",
+    "dich": "你：给对方报名"
   },
   "Er heißt Ben.": {
     "Er": "他（主语，第一格）"
@@ -645,6 +651,160 @@ const grammarWordTips={
     "Fülle": "填写（ausfüllen 的祈使形式）",
     "Formular": "表格",
     "aus": "ausfüllen（填写）的可分前缀"
+  },
+  "Ich gehe morgen zur Schule.": {
+    "gehe": "去（gehen 的现在时形式，虽然动作在明天）",
+    "morgen": "明天",
+    "zur": "去往（zu der）"
+  },
+  "Ich bin zur Schule gegangen.": {
+    "bin": "sein 的现在时变位，这里是构成现在完成时的助动词",
+    "gegangen": "gehen 的第二分词（去了）"
+  },
+  "Ich ging zur Schule.": {
+    "ging": "gehen 的简单过去时形式（去了）"
+  },
+  "Ich arbeite jeden Montag.": {
+    "arbeite": "工作（arbeiten 的现在时）",
+    "jeden": "每一个",
+    "Montag": "星期一"
+  },
+  "Berlin liegt in Deutschland.": {
+    "liegt": "位于（liegen 的现在时）"
+  },
+  "Du arbeitest morgen im Büro.": {
+    "arbeitest": "工作（arbeiten 的现在时第二人称单数）",
+    "morgen": "明天",
+    "Büro": "办公室"
+  },
+  "Ich stehe morgen um sieben Uhr auf.": {
+    "stehe": "起床（aufstehen 的现在时变位部分）",
+    "auf": "aufstehen（起床）的可分前缀",
+    "morgen": "明天"
+  },
+  "Ich habe gestern Deutsch gelernt.": {
+    "habe": "haben 的变位，这里是构成现在完成时的助动词",
+    "gelernt": "lernen 的第二分词（学了）",
+    "gestern": "昨天"
+  },
+  "Ich bin nach Hause gegangen.": {
+    "bin": "构成现在完成时的助动词 sein 的变位",
+    "gegangen": "gehen 的第二分词（去了）",
+    "nach": "朝向，此处与 Hause 搭配表示回家"
+  },
+  "Du hast schon gegessen. Die Rechnung liegt auf dem Tisch. Was möchtest du jetzt tun?": {
+    "hast": "构成现在完成时的助动词 haben 的变位",
+    "gegessen": "essen 的第二分词（吃过）",
+    "schon": "已经"
+  },
+  "Ich habe gearbeitet.": {
+    "habe": "构成现在完成时的助动词 haben",
+    "gearbeitet": "arbeiten 的第二分词（工作过）"
+  },
+  "Wir sind nach Hause gegangen.": {
+    "sind": "sein 的复数变位，这里构成现在完成时",
+    "gegangen": "gehen 的第二分词（去了）"
+  },
+  "Ich bin zu Hause geblieben.": {
+    "bin": "这里是构成现在完成时的助动词",
+    "geblieben": "bleiben 的第二分词（留下了）"
+  },
+  "Ich habe eingekauft.": {
+    "habe": "这里是构成现在完成时的助动词",
+    "eingekauft": "einkaufen 的第二分词（买东西了）；ge- 位于可分前缀 ein- 之后"
+  },
+  "Ich habe bezahlt.": {
+    "habe": "这里是构成现在完成时的助动词",
+    "bezahlt": "bezahlen 的第二分词（付款了），be- 为不可分前缀"
+  },
+  "Ich habe in Berlin studiert.": {
+    "habe": "这里是构成现在完成时的助动词",
+    "studiert": "studieren 的第二分词（读大学），-ieren 动词不加 ge-"
+  },
+  "Ich habe das Buch gelesen.": {
+    "habe": "这里是构成现在完成时的助动词",
+    "gelesen": "lesen 的第二分词（读过）"
+  },
+  "Ich war gestern zu Hause.": {
+    "war": "sein 的简单过去时形式（当时在）",
+    "gestern": "昨天"
+  },
+  "Ich hatte keine Zeit.": {
+    "hatte": "haben 的简单过去时形式（当时有）",
+    "keine": "没有"
+  },
+  "Ich musste gestern arbeiten.": {
+    "musste": "müssen 的简单过去时形式（当时不得不）",
+    "arbeiten": "工作（原形）",
+    "gestern": "昨天"
+  },
+  "Im Garten konnte ich die Vögel hören.": {
+    "konnte": "können 的简单过去时形式（当时能够）",
+    "hören": "听见（原形）"
+  },
+  "Entschuldigen Sie bitte, das war mein Fehler.": {
+    "war": "sein 的简单过去时（当时是）",
+    "Fehler": "错误"
+  },
+  "Ich lernte gestern Deutsch.": {
+    "lernte": "lernen 的简单过去时形式（学了）",
+    "gestern": "昨天"
+  },
+  "Ich werde morgen arbeiten.": {
+    "werde": "构成第一将来时的助动词 werden",
+    "arbeiten": "工作（原形）",
+    "morgen": "明天"
+  },
+  "Ich arbeite morgen.": {
+    "arbeite": "工作（现在时形式，此处表达明天的计划）",
+    "morgen": "明天"
+  },
+  "Es wird morgen regnen.": {
+    "wird": "构成第一将来时的助动词 werden",
+    "regnen": "下雨（原形）"
+  },
+  "Als ich ankam, hatte Mia schon gegessen.": {
+    "Als": "当……时（过去的一次事件）",
+    "ankam": "ankommen 的简单过去时形式（到达了，位于从句末）",
+    "hatte": "构成过去完成时的助动词 haben 的过去时形式",
+    "gegessen": "essen 的第二分词（吃过）",
+    "schon": "已经"
+  },
+  "Als ich ankam, war Ben schon gegangen.": {
+    "Als": "当……时（过去的一次事件）",
+    "ankam": "ankommen 的简单过去时形式（到达了）",
+    "war": "构成过去完成时的助动词 sein 的过去时形式",
+    "gegangen": "gehen 的第二分词（走了）"
+  },
+  "Bis morgen werde ich die Aufgabe erledigt haben.": {
+    "Bis": "直到……，此处表示截止时间",
+    "werde": "第一将来时或第二将来时的助动词 werden",
+    "erledigt": "erledigen 的第二分词（完成）",
+    "haben": "与 erledigt 一起构成第二将来时的完成结构",
+    "Aufgabe": "任务"
+  },
+  "Ich gehe heute zur Schule.": {
+    "gehe": "去（现在时）",
+    "heute": "今天"
+  },
+  "Ich bin gestern zur Schule gegangen.": {
+    "bin": "构成现在完成时的助动词",
+    "gestern": "昨天",
+    "gegangen": "gehen 的第二分词（去了）"
+  },
+  "Ich ging gestern zur Schule.": {
+    "ging": "gehen 的简单过去时形式（去了）",
+    "gestern": "昨天"
+  },
+  "Ich werde morgen zur Schule gehen.": {
+    "werde": "构成第一将来时的助动词 werden",
+    "gehen": "去（原形）",
+    "morgen": "明天"
+  },
+  "Ich habe gestern gearbeitet.": {
+    "habe": "构成现在完成时的助动词",
+    "gearbeitet": "arbeiten 的第二分词（工作过）",
+    "gestern": "昨天"
   }
 };
 // Word IDs from the common renderer contain the token's UTF-16 offset.
