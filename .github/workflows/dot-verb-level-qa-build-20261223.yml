@@ -1,0 +1,41 @@
+name: Verben QA – geprüften Quellstand reproduzieren
+on:
+  push:
+    branches: ['dot/verb-level-qa-build-20261223']
+permissions:
+  contents: write
+concurrency:
+  group: verb-level-qa-build-20261223
+  cancel-in-progress: false
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Exakte Korrektur rekonstruieren, prüfen und ausschließlich im Kandidatenzweig sichern
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 'bc98ae737d296ce74801a28e4559ff00989e8799'
+          git archive HEAD .qa-verb-level-payload | tar -x -C "$RUNNER_TEMP"
+          git checkout --detach bc98ae737d296ce74801a28e4559ff00989e8799
+          payload="$RUNNER_TEMP/.qa-verb-level-payload"
+          python3 "$payload/apply.py" data/verb-levels-v1.json "$payload/bank-delta.b64"
+          cp "$payload/modules/learning-ui.js" "modules/learning-ui.js"
+          cp "$payload/modules/verb-insights-store.js" "modules/verb-insights-store.js"
+          cp "$payload/modules/verb-level-model.js" "modules/verb-level-model.js"
+          cp "$payload/modules/verb-level-view.js" "modules/verb-level-view.js"
+          cp "$payload/tests/verb-r1-level-qa.test.js" "tests/verb-r1-level-qa.test.js"
+          node --test tests/verb-r1-level-qa.test.js tests/verb-levels.test.js tests/verb-insights-model.test.js tests/verb-exercise-media.test.js tests/verb-level-bank.test.js
+          git add -A
+          test "$(git write-tree)" = '43da1065c92c82441c1ce71ed559caefc5c84b7e'
+          test -z "$(git ls-remote --heads origin refs/heads/dot/verb-level-qa-20261223)"
+          git -c user.name='A1 QA' -c user.email='a1-qa@users.noreply.github.com' commit -m 'QA: Verben-Level 1–3 in zwei Prüfrunden korrigiert'
+          git push origin HEAD:refs/heads/dot/verb-level-qa-20261223
+          git rev-parse HEAD HEAD^{tree}
