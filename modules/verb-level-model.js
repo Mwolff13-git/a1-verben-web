@@ -72,11 +72,94 @@ export function normalizeLevelAnswer(value){
 }
 export const answerMatches=(raw,answers)=>answers.some(a=>normalizeLevelAnswer(raw)===normalizeLevelAnswer(a));
 
+// Strict numeric clock aliases, only in verified clock-labelled fact fields,
+// with at least one numeric author answer. Spoken forms remain authored aliases.
+const clockFields=new Set(['Uhrzeit (24-Stunden-Format)','neue Uhrzeit im 24-Stunden-Format',
+  'Abfahrt im 24-Stunden-Format','späteste Uhrzeit','Arbeitsbeginn','Beginn der Pause',
+  'Filmbeginn','Treffzeit','Beginn vom Kurs','Uhrzeit','Startzeit']);
+function numericClock(value){
+  const s=value.trim().replace(/\s+/gu,' ').replace(/\s*:\s*/gu,':');
+  const m=s.match(/^(\d{1,2}):(\d{2})(?: Uhr)?$/u)??s.match(/^(\d{1,2}) Uhr(?: (\d{2}))?$/u);
+  if(!m||Number(m[1])>23||Number(m[2]??0)>59)return null;
+  return m[1].padStart(2,'0')+':'+(m[2]??'00');
+}
+
+// Only known explicit opening constraints are graded negatively. This is
+// not a grammar parser; a different continuation remains unassessed.
+function requiresOpeningFailure(task,raw,fallback,level){
+  const item=fallback?task.objective:task, p=item?.prompt?.de??'';
+  const normalized=normalizeLevelAnswer(raw).toLocaleLowerCase('de-DE');
+  const lower=s=>normalizeLevelAnswer(s).toLocaleLowerCase('de-DE');
+  const starts=(value,prefix)=>value.startsWith(prefix)&&
+    (value.length===prefix.length||!/[\p{L}\p{N}_-]/u.test(value[prefix.length]));
+  if((!fallback&&task.kind==='transform'&&(level===2||level===3))||
+     (fallback&&level===2&&task.kind==='translate'&&p.startsWith('Neue Übersetzung:'))){
+    const literal=p.match(/(?:[Bb]eginne mit „([^“]+)“|Aussagesatz mit „([^“]+)“ am Anfang|Aussage mit „([^“]+)“ am Anfang|Stelle „([^“]+)“ an den Anfang|Ersetze den Ort durch „([^“]+)“ am Satzanfang)/u);
+    const prefix=literal?.slice(1).find(Boolean);
+    if(prefix&&starts(lower(item.model.de),lower(prefix))){
+      if(!starts(normalized,lower(prefix)))return true;
+      const stock=!fallback&&level===3&&prefix==='In diesem Beispiel'&&
+        p.match(/^Formuliere aus der Vorlage einen Aussagesatz\. Verwende „(ich|du|wir|ihr)“ als Subjekt,/u);
+      if(stock){
+        const required=stock[1], tail=normalized.slice(lower(prefix).length).trim().split(' '),
+          example=lower(item.model.de).slice(lower(prefix).length).trim().split(' ');
+        if(tail[0]===example[0]&&example[1]===required&&/^(ich|du|wir|ihr)$/u.test(tail[1]??'')&&
+           tail[1]!==required&&!normalized.split(/[^\p{L}]+/u).includes(required)&&
+           !/[,;:]|\b(?:und|oder|aber|denn|sondern)\b/u.test(normalized))return true;
+      }
+    }
+    if(!fallback&&level===3&&/\bbeginne mit dem Verb\b/iu.test(p)&&
+       /^(ich|du|er|sie|es|wir|ihr|wer|was|wann|wo|wohin|woher|warum|wieso|weshalb|wie|wem|wen|welche[rs]?)\b/u.test(normalized))return true;
+  }
+  if(fallback&&level===3&&task.kind==='dialogue'&&
+    /^Neue Situation: Frage in einer Ja-nein-Frage, ob (Frau Ebert|Herr Sato) dasselbe tut\. Behalte die Details der Notiz bei und stelle das gebeugte Verb an den Anfang\.$/u.test(p)&&
+    (/^(frau ebert|herr sato)\b/u.test(normalized)||
+     /^(wer|was|wann|wo|wohin|woher|warum|wieso|weshalb|wie|wem|wen|welche[rs]?)\b/u.test(normalized)))return true;
+  return false;
+}
+
+// A Level 3 listening alternative asks for an authored, finite tuple of facts.
+function gradeListeningTuple(task,raw){
+  const item=task.objective;
+  if(!Array.isArray(item?.answers)||!item.answers.length||!item.answers.every(a=>a.includes('|')))return null;
+  const fields=item.context?.de?.split('|').map(x=>x.trim())??[];
+  const explicit=item.prompt.de.includes('geforderten Fakten');
+  // Only separately labelled factual fields have independent aliases. The two
+  // interchangeable goods of einkaufen form a coupled pair.
+  const coupled=explicit&&fields[0]==='Ware 1'&&fields[1]==='Ware 2';
+  const numericFields=fields.map((label,i)=>explicit&&clockFields.has(label)&&
+    item.answers.some(a=>numericClock(a.split('|')[i]??'')!==null));
+  const canonical=(value,i)=>{
+    let v=String(value).trim().normalize('NFC').replace(/[’‘]/g,"'").replace(/\s+/gu,' ').replace(/\s*:\s*/gu,':');
+    if(explicit&&/Nummer in Ziffern/i.test(fields[i]??'')&&/^\d(?:[\d ]*\d)?$/u.test(v))v=v.replace(/ /g,'');
+    if(numericFields[i])v=numericClock(v)??v;
+    return v;
+  };
+  const split=a=>normalizeLevelAnswer(a).split('|').map(canonical);
+  const allowed=item.answers.map(split), size=allowed[0].length;
+  if(size<2||size>4||allowed.some(a=>a.length!==size||a.some(v=>!v)))return null;
+  const report=item.prompt.de.includes('Name: Angabe');
+  const input=split(raw);
+  if(input.length!==size||input.some(v=>!v)||(report&&input.some(v=>!/^.+:.+$/u.test(v))))return 'format';
+  if(allowed.some(a=>a.every((v,i)=>v===input[i])))return 'right';
+  if(explicit&&fields.length===size){
+    const aliasesMatch=allowed[0].every((_,i)=>allowed.some(a=>a[i]===input[i]));
+    if(aliasesMatch&&(!coupled||allowed.some(a=>a[0]===input[0]&&a[1]===input[1])))return 'right';
+  }
+  return 'wrong';
+}
+
 export function gradeLevelAnswer(task,raw,fallback=false,level=2){
-  if(!task||typeof raw!=='string'||raw.length>450||!normalizeLevelAnswer(raw))return null;
+  if(!task||typeof raw!=='string'||raw.length>450)return null;
   const item=fallback?task.objective:task;
   if(!item)return null;
   if(answerMatches(raw,item.answers))return 'right';
+  if(fallback&&level===3&&task.kind==='listen'){
+    const tuple=gradeListeningTuple(task,raw);
+    if(tuple!==null)return tuple;
+  }
+  if(!normalizeLevelAnswer(raw))return null;
+  if(requiresOpeningFailure(task,raw,fallback,level))return 'wrong';
   if(!fallback&&task.objective)return 'unclear';
   if(fallback&&!item.closed&&item.answers.some(a=>/\s/u.test(a.trim())))return 'unclear';
   // If the author supplies no objectively finite answer space, unknown is

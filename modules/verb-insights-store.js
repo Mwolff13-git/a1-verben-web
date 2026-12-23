@@ -1,6 +1,8 @@
 import {INSIGHT_PERSONS,INSIGHT_SKILLS,addInsightAttempt,applicationInsightPerson,blankInsights,createInsightsSchema,localReviewDay,mergeInsights,
   reviewedHistory,summarizeInsights,validInsightRoundId,validateInsights,verbTaskInsight} from './verb-insights-model.js?v=29-application';
 
+import {LEVEL_SIZE,levelRowId,levelValue} from './verb-level-model.js';
+
 export const INSIGHTS_KEY='a1-verben-insights-v1';
 export const insightResetWrite=()=>[INSIGHTS_KEY,null];
 const modeSet=new Set(['conjugation','gap','order','test']);
@@ -85,6 +87,28 @@ export function createVerbInsights({storage,verbs=[],groups=[],grammarTopics=[],
       return true;
     });
   }
+  // Higher Level daily mistake reviews update only the independent schedule.
+  // Ordinary mistake training, abandoned or ungraded tasks never update it.
+  function recordDailyLevelReview(round,entry){
+    const id=round?.id,picked=round?.picked,results=round?.results;
+    if(!schema.verbIds.has(id)||round?.dailyReview!==true||round.errors!==true||
+       !levelValue(round.level)||!validInsightRoundId(round.token)||!Array.isArray(picked)||
+       picked.length<1||picked.length>LEVEL_SIZE||new Set(picked).size!==picked.length||
+       !entry?.byId||!picked.every(p=>levelRowId(p)&&entry.byId.has(p))||
+       round.i!==picked.length||round.feedback!==false||!Array.isArray(results)||
+       results.length!==picked.length||!results.every(v=>v===0||v===1))return false;
+    const day=localReviewDay(clock()),good=results.filter(v=>v===1).length*5>=picked.length*4;
+    try{
+      const past=read({strict:true}).schedule[id]??[];
+      if(JSON.stringify(reviewedHistory(past,[[day,good]]))===JSON.stringify(past))return true;
+    }catch{return false;}
+    return mutate(x=>{
+      const previous=owns(x.schedule,id)?x.schedule[id]:[];
+      const next=reviewedHistory(previous,[[day,good]]);
+      Object.defineProperty(x.schedule,id,{value:next,enumerable:true,writable:true,configurable:true});
+      return true;
+    });
+  }
   function recordGrammar(topic,state,result){
     if(!state||state.alternate||state.feedback||!schema.grammar.has(topic?.id)||
        !validInsightRoundId(state.insightId)||!['yes','no'].includes(result)||
@@ -116,7 +140,7 @@ export function createVerbInsights({storage,verbs=[],groups=[],grammarTopics=[],
     if(actual===null||person!==actual)return false;
     return mutate(x=>addInsightAttempt(x,token,mode,verbId,index,actual,ok));
   }
-  return {read,recordVerb,completeVerb,recordDailyVerbReview,recordGrammar,recordLegacy,recordFocused,recordApplication,
+  return {read,recordVerb,completeVerb,recordDailyVerbReview,recordDailyLevelReview,recordGrammar,recordLegacy,recordFocused,recordApplication,
     validate:raw=>validateInsights(raw,schema),
     importedWrite:raw=>[INSIGHTS_KEY,JSON.stringify(mergeInsights(read({strict:true}),raw))],
     summary:(statusFor,now=clock())=>summarizeInsights(read(),schema,statusFor,now)};
