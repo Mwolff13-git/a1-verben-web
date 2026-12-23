@@ -1,3 +1,4 @@
+import {createLevelStore,levelsNotEmpty} from './verb-level-store.js?v=1';
 import {createVerbInsights} from './verb-insights-store.js?v=29-application';
 import {blank,normalizeState,status} from './learning-model.js?v=24-eleven';
 import {readRepeatPins,repeatPinWrites,useRepeatPins,validRepeatPin} from './verb-repeat-pin.js';
@@ -32,13 +33,16 @@ function table(src,allowed,check){
 const parse=(storage,k)=>{try{return JSON.parse(storage.getItem(k)||'null');}catch{return null;}};
 export function createProgressTransfer({storage,verbs,groups,exercises,live,grammarTopics=[]}){
  const byId=new Map(verbs.map(v=>[v.id,v])),ids=new Set(byId.keys()),names=new Set(verbs.flatMap(v=>[v.id,v.de]));
+ const levels=createLevelStore({storage,ids});
  const insights=createVerbInsights({storage,verbs,groups,grammarTopics,exercises});
  const extra=new Set(groups.flatMap(g=>[...(g.contrast||[]).map((_,i)=>g.id+'-c'+i),...(g.dialogueTask?[g.id+'-dialogue']:[])]));
  function read(){
   const src=live();
   const log=insights.read({strict:true});
+  const levelState=levels.read({strict:true});
   const guided={...(src.guided??blank()),repeatPins:readRepeatPins(storage,ids,{strict:true})};
   if(log.cutoff!==null||log.rounds.length||Object.keys(log.schedule).length)guided.insightsV1=log;
+  if(levelsNotEmpty(levelState))guided.levelsV1=levelState;
   return {guided,
     round:src.round??null,mixed:src.mixed??null,
     mastered:parse(storage,keys.mastered)||{},mistakes:parse(storage,keys.mistakes)||{},
@@ -68,6 +72,9 @@ export function createProgressTransfer({storage,verbs,groups,exercises,live,gram
   if(g&&has(g,'insightsV1')){
    const log=insights.validate(g.insightsV1);insist(log!==null);guided.insightsV1=log;
   }
+  if(g&&has(g,'levelsV1')){
+   const levelState=levels.validate(g.levelsV1);insist(levelState!==null);guided.levelsV1=levelState;
+  }
   const rr=raw.round;
   let round=null;
   if(rr!==null){
@@ -93,11 +100,12 @@ export function createProgressTransfer({storage,verbs,groups,exercises,live,gram
     completed,attempts:Object.values(guided.status).filter(v=>v.attempted).length,cursors,snapshots}};
  }
  function apply(state){
-  const {repeatPins,insightsV1,...guided}=state.guided??{};
+  const {repeatPins,insightsV1,levelsV1,...guided}=state.guided??{};
   // Old backups have no manual choices. They must not erase newer marks.
   const next=Object.entries(keys).map(([k,n])=>[n,state[k]===null?null:JSON.stringify(k==='guided'?guided:state[k])]);
   if(repeatPins!==undefined)next.push(...repeatPinWrites(ids,repeatPins));
   if(insightsV1!==undefined)next.push(insights.importedWrite(insightsV1));
+  if(levelsV1!==undefined)next.push(levels.importWrite(levelsV1));
   const epoch=parse(storage,epochKey);next.push([epochKey,String(count(epoch)?epoch+1:1)]);
   const changes=next.map(([k,val])=>[k,val,storage.getItem(k)]).filter(([,val,old])=>val!==old);
   function write(k,val){if(val===null)storage.removeItem(k);else storage.setItem(k,val);}

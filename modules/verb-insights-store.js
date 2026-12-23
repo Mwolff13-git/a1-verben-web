@@ -72,6 +72,19 @@ export function createVerbInsights({storage,verbs=[],groups=[],grammarTopics=[],
       return true;
     });
   }
+  function recordDailyVerbReview(round){
+    const id=round?.id, first=round?.plus?[...round.main,...round.plus.first]:round?.main;
+    const size=round?.plus?11:6;
+    if(!schema.verbIds.has(id)||!Array.isArray(first)||first.length!==size||!first.every(x=>typeof x==='boolean'))return false;
+    return mutate(x=>{
+      const d=localReviewDay(clock()), good=first.filter(Boolean).length*5>=size*4;
+      const previous=owns(x.schedule,id)?x.schedule[id]:[];
+      const next=reviewedHistory(previous,[[d,good]]);
+      if(JSON.stringify(next)===JSON.stringify(previous))return false;
+      Object.defineProperty(x.schedule,id,{value:next,enumerable:true,writable:true,configurable:true});
+      return true;
+    });
+  }
   function recordGrammar(topic,state,result){
     if(!state||state.alternate||state.feedback||!schema.grammar.has(topic?.id)||
        !validInsightRoundId(state.insightId)||!['yes','no'].includes(result)||
@@ -103,7 +116,7 @@ export function createVerbInsights({storage,verbs=[],groups=[],grammarTopics=[],
     if(actual===null||person!==actual)return false;
     return mutate(x=>addInsightAttempt(x,token,mode,verbId,index,actual,ok));
   }
-  return {read,recordVerb,completeVerb,recordGrammar,recordLegacy,recordFocused,recordApplication,
+  return {read,recordVerb,completeVerb,recordDailyVerbReview,recordGrammar,recordLegacy,recordFocused,recordApplication,
     validate:raw=>validateInsights(raw,schema),
     importedWrite:raw=>[INSIGHTS_KEY,JSON.stringify(mergeInsights(read({strict:true}),raw))],
     summary:(statusFor,now=clock())=>summarizeInsights(read(),schema,statusFor,now)};

@@ -240,6 +240,8 @@ test('old manual history entries cannot repeat a round scored via progress resum
   assert.deepEqual([...m],saved);
   // A new intentional round for this verb is still possible and begins at 1.
   click(mount,'launch',0,{verb:'sein'},list);
+  assert.match(mount.innerHTML,/data-level-verb="sein"/);
+  click(mount,'levelStart',0,{level:'1'});
   click(mount,'task');
   assert.match(mount.innerHTML,/1 von 11/);
 });
@@ -260,14 +262,15 @@ test('leaving the rated manual recap protects it while a new round remains resum
   const saved=[...m];
   openStatus(mount,'learned'); // Leave the scored recap without pressing Finish.
   click(mount,'launch',0,{verb:'sein'},list);
+  click(mount,'levelStart',0,{level:'1'});
   click(mount,'task');
   const newRound=mount.innerHTML;
   assert.match(newRound,/1 von 11/);
   window.history.go(-7); // An old task-2 snapshot from the now-scored round.
   assert.match(mount.innerHTML,/id="gv-query"/);
   assert.doesNotMatch(mount.innerHTML,/data-action="roundAnswer"/);
-  assert.match(list.innerHTML,/data-verb="sein" data-resume-mode="manual"/);
-  click(mount,'launch',0,{verb:'sein',resumeMode:'manual'},list);
+  assert.match(list.innerHTML,/data-resume-verb="sein" data-resume-mode="manual"/);
+  click(mount,'resumeListed',0,{resumeVerb:'sein',resumeMode:'manual'},list);
   assert.equal(mount.innerHTML,newRound);
   assert.deepEqual([...m],saved);
 });

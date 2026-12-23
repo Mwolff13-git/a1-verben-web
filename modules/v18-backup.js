@@ -1,7 +1,7 @@
 /* Local V18 progress transfer. The host owns the exact learner-state schema. */
 export const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
 const FORMAT = 'a1-verben-lernstand';
-const VERSION = 1;
+const isLevelPayload = state => record(state?.guided) && Object.hasOwn(state.guided,'levelsV1');
 const counts = ['completed', 'attempts', 'cursors', 'snapshots'];
 const badKeys = new Set(['__proto__', 'prototype', 'constructor']);
 const record = v => v !== null && typeof v === 'object' && !Array.isArray(v) &&
@@ -50,7 +50,7 @@ export function createBackup(payload, validate, date = new Date()) {
   const {state} = inspect(payload, validate);
   const exportedAt = date.toISOString();
   if (!validDate(exportedAt)) throw new Error('date');
-  const json = JSON.stringify({format: FORMAT, version: VERSION, exportedAt, payload: state});
+  const json = JSON.stringify({format: FORMAT, version: isLevelPayload(state) ? 2 : 1, exportedAt, payload: state});
   const bytes = new Blob([json]).size;
   if (bytes > MAX_BACKUP_BYTES) throw new Error('too large');
   return {json, filename: 'a1-verben-lernstand-' + exportedAt.slice(0, 10) + '.json'};
@@ -61,10 +61,12 @@ export function readBackup(json, validate) {
       new Blob([json]).size > MAX_BACKUP_BYTES) throw new Error('too large');
   const doc = JSON.parse(json.replace(/^\uFEFF/, ''));
   if (!record(doc) || Object.keys(doc).sort().join(',') !== 'exportedAt,format,payload,version' ||
-      doc.format !== FORMAT || doc.version !== VERSION || !validDate(doc.exportedAt)) {
+      doc.format !== FORMAT || doc.version !== (isLevelPayload(doc.payload) ? 2 : 1) || !validDate(doc.exportedAt)) {
     throw new Error('format');
   }
-  return {...inspect(doc.payload, validate), exportedAt: doc.exportedAt};
+  const result=inspect(doc.payload, validate);
+  if(isLevelPayload(result.state)!==isLevelPayload(doc.payload))throw new Error('levels preservation');
+  return {...result, exportedAt: doc.exportedAt};
 }
 
 function fileText(file, win) {
@@ -137,14 +139,16 @@ export function attachBackup({mount, read, validate, apply, after}) {
   const warning = make('p', preview);
   // The old payload remains replacement-only; the optional analytics extension
   // is additive and never changes manual selection or ordinary scores.
-  function explainReplacement(mergeInsights) {
+  function explainReplacement(mergeInsights,replaceLevels) {
     phrase(warning,
       'Der Lernstand und enthaltene Wiederholungsmarkierungen werden ersetzt. Sichere den bisherigen Stand bei Bedarf zuerst. '+
       (mergeInsights?'Die Auswertung von Erstantworten und der Wiederholungsplan werden ohne doppelte Einträge zusammengeführt.':
-        'Der Ersatz führt keine Lernstände zusammen. Eine vorhandene Erstantwort-Auswertung und der Wiederholungsplan bleiben erhalten.'),
+        'Der Ersatz führt keine Lernstände zusammen. Eine vorhandene Erstantwort-Auswertung und der Wiederholungsplan bleiben erhalten.')+
+      (replaceLevels?' Der Fortschritt für Level 1 bis 3 wird ebenfalls ersetzt.':' Bestehender Levelfortschritt bleibt erhalten.'),
       '学习进度和备份中包含的手动复习标记将被替换。如需保留，请先导出。'+
       (mergeInsights?'首次作答分析和复习计划会合并，重复记录不会再次计入。':
-        '两份进度不会合并；现有的首次作答分析和复习计划会保留。'));
+        '两份进度不会合并；现有的首次作答分析和复习计划会保留。')+
+      (replaceLevels?'第 1 至 3 级的进度也将被替换。':'现有的级别进度会保留。'));
   }
   const decide = make('div', preview);
   decide.className = 'toolbar v18-backup-actions';
@@ -213,7 +217,7 @@ export function attachBackup({mount, read, validate, apply, after}) {
     counts.forEach((key, i) => {
       phrase(totals[i], labels[i][0] + ': ' + candidate.summary[key], labels[i][1] + '：' + candidate.summary[key]);
     });
-    explainReplacement(!!candidate.state.guided?.insightsV1);
+    explainReplacement(!!candidate.state.guided?.insightsV1,isLevelPayload(candidate.state));
     selected = candidate.state;
     status.hidden = true;
     preview.hidden = false;
