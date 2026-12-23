@@ -1,0 +1,99 @@
+# Inert example: activate only after independent listening and exact public
+# transport review. The TRANSPORT BRANCH ITSELF IS PUBLIC. Include no private data.
+name: Voice27 | verify and stage A1 Verben audio candidate
+on:
+  push:
+    branches: [dot/voice27-public-transport-20261223]
+permissions:
+  contents: write
+concurrency:
+  group: a1-verben-voice27-public-candidate
+  cancel-in-progress: false
+jobs:
+  candidate:
+    if: >-
+      github.repository == 'Mwolff13-git/a1-verben-web' &&
+      !github.event.repository.private && github.run_attempt == '1' &&
+      !github.event.forced && github.event.before == 'a597cdeb47c67a173bce171abca9e38d456c7dec' && github.event.head_commit.message == 'Stage verified Voice27 candidate'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      ARCHIVE_COMMIT: 0f53117b650922c561710be8d1e33e2cc8eee0f1
+      TRANSPORT_SHA: 351b6978a80c76d9da3684cfeb1d111221a7f3c3f0ff76c3711ee5210dd64668
+      # Explicit independent pin. Example at preparation:
+      # c5378ed327e1210e54986de55015a199b66d5019.
+      PUBLIC_BASE: a597cdeb47c67a173bce171abca9e38d456c7dec
+      CANDIDATE: dot/voice27-public-candidate-20261223
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+      - name: Unpack only into scratch, verify and commit candidate from clean public base
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$ARCHIVE_COMMIT" =~ ^[0-9a-f]{40}$ && "$TRANSPORT_SHA" =~ ^[0-9a-f]{64}$ &&
+             "$PUBLIC_BASE" =~ ^[0-9a-f]{40}$ ]]
+          test "$GITHUB_REF" = refs/heads/dot/voice27-public-transport-20261223
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$PUBLIC_BASE"
+          test "$(sha256sum tools/voice27_transport.py | cut -d' ' -f1)" = 83fefcb232063340c34cd320a76e2496ab9bbb6d4fffba1743c20322796bbb22
+          python3 - <<'PY2'
+          import json,subprocess
+          from pathlib import Path
+          m=json.loads(Path('voice27-public-payload/transport.json').read_bytes())
+          paths=set(subprocess.check_output(['git','ls-tree','-r','--name-only','HEAD'],text=True).splitlines())
+          exp={'.github/workflows/voice27-public-candidate.yml','tools/voice27_transport.py','voice27-public-payload/transport.json'}|{'voice27-public-payload/'+x['name'] for x in m['chunks']}
+          assert len(m['chunks'])==171 and len(m['files'])==3797 and paths==exp, (len(paths),len(exp))
+          PY2
+          # Check main by readback before doing any materialization.
+          test "$(git ls-remote --exit-code --refs origin refs/heads/main | cut -f1)" = "$PUBLIC_BASE"
+          test "$(git ls-remote --exit-code --refs origin "refs/heads/$CANDIDATE" | cut -f1)" = "$PUBLIC_BASE"
+          git fetch --no-tags --depth=1 origin refs/heads/main
+          test "$(git rev-parse FETCH_HEAD)" = "$PUBLIC_BASE"
+          scratch="$(mktemp -d)"
+          trap 'git -C "$GITHUB_WORKSPACE" worktree remove --force "$scratch/base" 2>/dev/null || true; rm -rf -- "$scratch"' EXIT
+          python3 tools/voice27_transport.py unpack --pack voice27-public-payload \
+            --transport-sha256 "$TRANSPORT_SHA" --source-commit "$ARCHIVE_COMMIT" \
+            --public-base-sha "$PUBLIC_BASE" --out "$scratch/stage"
+          git worktree add --detach "$scratch/base" "$PUBLIC_BASE"
+          cd "$scratch/base"
+          test "$(git rev-parse HEAD)" = "$PUBLIC_BASE"
+          python3 - "$scratch/stage" <<'PY'
+          import shutil
+          import sys
+          from pathlib import Path
+          stage = Path(sys.argv[1])
+          target = Path("audio")
+          registry = Path("modules/verb-exercise-recordings.js")
+          assert target.is_dir() and not target.is_symlink()
+          assert registry.is_file() and not registry.is_symlink() and not registry.parent.is_symlink()
+          files = sorted((stage / "audio").glob("*.mp3"))
+          assert len(files) == 3795
+          assert all(not (target / f.name).exists() and not (target / f.name).is_symlink() for f in files)
+          for f in files:
+              place = target / f.name
+              with f.open("rb") as src, place.open("xb") as dst:
+                  shutil.copyfileobj(src, dst)
+          shutil.copyfile(stage / registry, registry)
+          PY
+          node --test $(find tests -maxdepth 1 -name '*.test.js' ! -name '*browser*' | sort)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- audio modules/verb-exercise-recordings.js
+          python3 - <<'PY'
+          import re
+          import subprocess
+          rows = subprocess.check_output(["git","diff","--cached","--name-status"], text=True).splitlines()
+          assert rows.count("M\tmodules/verb-exercise-recordings.js") == 1
+          assert len(rows) == 3796
+          assert sum(bool(re.fullmatch(r"A\taudio/[0-9a-f]{24}\.mp3", s)) for s in rows) == 3795
+          PY
+          git commit -m 'Add independently reviewed Voice27 recordings'
+          test "$(git rev-parse HEAD^)" = "$PUBLIC_BASE"
+          test "$(git ls-remote --exit-code --refs origin refs/heads/main | cut -f1)" = "$PUBLIC_BASE"
+          test "$(git ls-remote --exit-code --refs origin "refs/heads/$CANDIDATE" | cut -f1)" = "$PUBLIC_BASE"
+          git push origin "HEAD:refs/heads/$CANDIDATE"
+          printf 'Candidate: %s\n' "$(git rev-parse HEAD)"
+          # Never push main here. Approved connector promotion triggers Pages.
