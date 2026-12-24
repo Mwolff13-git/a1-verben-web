@@ -1,11 +1,11 @@
-import {createLevelBank,assessedL1History,canStartLevel,gradeLevelAnswer,isBankRound,levelAudioPath,pickLevelRows,planVerbDay,matchesDailyCompletion} from './verb-level-model.js?v=34-r3';
+import {createLevelBank,assessedL1History,canStartLevel,gradeLevelAnswer,isBankRound,levelAudioPath,pickLevelRows,planVerbDay,matchesDailyCompletion} from './verb-level-model.js?v=34-r4';
 import {createLevelStore,LEVELS_KEY} from './verb-level-store.js?v=1';
-import {levelBadge,levelFilters,levelName,levelOptionMatch,levelResultMarkup,levelsPracticeMarkup,levelsProgressMarkup,levelTaskMarkup,verbLevelMenu} from './verb-level-view.js?v=34-r3';
+import {levelBadge,levelFilters,levelName,levelOptionMatch,levelResultMarkup,levelsPracticeMarkup,levelsProgressMarkup,levelTaskMarkup,verbLevelMenu} from './verb-level-view.js?v=34-r4';
 import {scoreParts,verbScore} from './verb-eleven-score.js';
 import {createApplicationCorpus,eligibleDialogues,newApplicationSession,answerApplication,retryApplication,advanceApplication} from './verb-application-model.js?v=30-selection';
 import {applicationMenuMarkup,applicationSessionMarkup,applicationExplanation,applicationSelectionRows,applicationSelectionCount,applicationDifficultyNote} from './verb-application-view.js?v=30-selection';
 import {filterApplicationVerbs,difficultApplicationVerbs,selectedApplicationItems} from './verb-application-selection.js?v=30-selection';
-import {INSIGHTS_KEY,createVerbInsights,insightResetWrite} from './verb-insights-store.js?v=34-r3';
+import {INSIGHTS_KEY,createVerbInsights,insightResetWrite} from './verb-insights-store.js?v=34-r4';
 import {INSIGHT_PERSONS,INSIGHT_SKILLS,newInsightRoundId,validInsightRoundId} from './verb-insights-model.js';
 import {homeDueMarkup,progressInsightsMarkup,coachingItem,coachingMarkup} from './verb-insight-ui.js?v=29-application';
 import exerciseRecordings from './verb-exercise-recordings.js';
@@ -53,14 +53,14 @@ function translations(mount,zh) {mount.querySelectorAll('.gv-translation').forEa
 function read(k=key){try{return JSON.parse(localStorage.getItem(k)||'null');}catch{return null;}}
 export async function boot(legacy){
   const getPlus=async()=>{
-    const response=await fetch(new URL('../data/verb-vertiefung-v1.json',import.meta.url));
+    const response=await fetch(new URL('../data/verb-vertiefung-v1.json',import.meta.url),{cache:'no-cache'});
     if(!response.ok)throw Error('Verb extension unavailable');
     return response.json();
   };
   const firstPlusLoad=getPlus().catch(()=>null);
   const names=['verb-expansion.json','v16-practice.json','v17-catalogue.json',...[1,2,3,4].map(i=>'v17-source/batch-'+i+'.txt')];
   const [exp,legacyPractice,meta,...batches]=await Promise.all(names.map(async(name,i)=>{
-    const response=await fetch(new URL('../data/'+name,import.meta.url), /^v17-source\/batch-[23]\.txt$/.test(name)?{cache:'no-cache'}:undefined);
+    const response=await fetch(new URL('../data/'+name,import.meta.url), /^v17-source\/batch-[1-4]\.txt$/.test(name)?{cache:'no-cache'}:undefined);
     if(!response.ok)throw Error('Verb-Inhalte fehlen: '+name);
     return i<3?response.json():response.text();
   }));
@@ -128,6 +128,7 @@ export async function boot(legacy){
   const levelState=()=>levelStore.read();
   const liveLevelFilter=value=>value==='2'||value==='3';
   const dayUsesLevelBank=()=>Object.keys(levelState().verbs).length>0;
+  const dayBankPending=()=>!levelQueue.length&&dayUsesLevelBank()&&levelLoad!=='ready';
   const routeUsesLevelBank=()=>view==='levelMenu'||view==='levelSession'||(view==='levelDay'&&dayUsesLevelBank());
   function clearLevelSubmitted(){
     levelSubmitted=null;mount.querySelector('[data-level-own-answer]')?.remove();
@@ -155,7 +156,10 @@ export async function boot(legacy){
       const data=await res.json();
       if(!levelGuard()){levelLoad='idle';return;}
       if(data?.version!==1)throw Error('level catalogue version');
-      levelBank=createLevelBank(data,mixedIds);
+      const candidate=createLevelBank(data,mixedIds);
+      if(candidate.size!==mixedIds.length||!mixedIds.every(id=>candidate.get(id)?.[2]&&candidate.get(id)?.[3]))
+        throw Error('incomplete level catalogue');
+      levelBank=candidate;
       levelLoad='ready';
     }catch{levelLoad='failed';}
     if(view==='overview')overviewRows();
@@ -346,6 +350,10 @@ export async function boot(legacy){
   }
   function beginDay(index,expected){
     if(!levelGuard())return;
+    if(dayBankPending()){
+      if(levelLoad==='idle')void fetchLevels();
+      render(false);return;
+    }
     const previousQueue=levelQueue, queue=levelQueue.length?levelQueue:dayPlan();
     const item=queue[index];
     if(index!==dailyCompletedIndex+1||!item||!expected||item.id!==expected.id||item.level!==expected.level||item.lane!==expected.lane){
@@ -365,6 +373,13 @@ export async function boot(legacy){
     if(failed)mount.querySelector('article')?.insertAdjacentHTML('afterbegin',note('未能开始练习。请重试。','Die Runde konnte nicht gestartet werden. Bitte versuche es erneut.'));
   }
   function dayMarkup(){
+    if(dayBankPending()){
+      if(levelLoad==='idle')void fetchLevels();
+      return '<article class="card">'+title('今日练习','Tagesrunde')+
+        (levelLoad==='failed'?note('未能加载完整的动词等级练习。请重试。','Die vollständigen Level-Aufgaben konnten nicht geladen werden. Bitte versuche es erneut.')+
+          ui.action('levelRetry','重新加载练习','Aufgaben erneut laden'):
+          note('正在加载练习。','Aufgaben werden geladen.'))+'</article>';
+    }
     const queue=dailyIndex>=0?levelQueue:dayPlan();
     const names={due:['到期复习','Fällig zur Wiederholung'],new:['新动词','Neues Verb'],open:['继续下一等级','Offenes Level']};
     return '<article class="card">'+title('今日练习','Tagesrunde')+
@@ -736,7 +751,7 @@ export async function boot(legacy){
         resetDay();if(dayUsesLevelBank())void fetchLevels();go('levelDay',true);return;
       }
       if(kind==='levelBack'&&view==='levelMenu'){manual=null;go('overview',true,'replace');restoreList();return;}
-      if(kind==='levelRetry'&&view==='levelMenu'){void fetchLevels();render(false);return;}
+      if(kind==='levelRetry'&&(view==='levelMenu'||(view==='levelDay'&&dayBankPending()))){void fetchLevels();render(false);return;}
       if(kind==='levelCard'&&view==='levelMenu'){launchLevel1(levelVerb,'levelMenu',{card:true});return;}
       if(kind==='levelStart'&&view==='levelMenu'){startVerbLevel(n);return;}
       if(kind==='levelErrors'&&view==='levelMenu'){

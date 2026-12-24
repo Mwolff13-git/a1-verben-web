@@ -149,11 +149,40 @@ function gradeListeningTuple(task,raw){
   return 'wrong';
 }
 
+// The two numbered primary hearing notes remain open to paraphrase. Only an
+// exact reversal of the two recorded notes is a demonstrably wrong assignment.
+function gradePrimaryListeningNotes(task,raw){
+  const prompt='Schreib für jede Meldung einen Stichpunkt: zuerst die Person oder Sache, danach die Ergänzung. Lass das gebeugte Verb weg. Format: 1: Subjekt | Ergänzung; 2: Subjekt | Ergänzung. Zahlen als Wörter.';
+  if(!task.id?.endsWith('-notes')||task.kind!=='listen'||task.prompt?.de!==prompt||
+     task.audio?.filter(a=>a.role==='prompt').length!==2)return null;
+  const parse=value=>{
+    const m=normalizeLevelAnswer(value).match(/^1\s*:\s*([^|;]+)\|([^|;]+);\s*2\s*:\s*([^|;]+)\|([^|;]+)$/u);
+    if(!m)return null;
+    const parts=m.slice(1).map(v=>v.trim());
+    return parts.every(Boolean)?parts:null;
+  };
+  const input=parse(raw), model=parse(task.model?.de);
+  if(!input||!model)return null;
+  const equal=(a,b)=>a.every((v,i)=>v===b[i]);
+  const allowed=task.answers.map(parse).filter(Boolean);
+  if(allowed.some(p=>equal(input,p)))return 'right';
+  // Do not invent a grammar/semantic parser; this known reversed tuple is
+  // enough to detect a false recording-to-person assignment objectively.
+  if(allowed.some(p=>equal(p,model))&&
+     (model[0]!==model[2]||model[1]!==model[3])&&
+     equal(input,[model[2],model[3],model[0],model[1]]))return 'wrong';
+  return null;
+}
+
 export function gradeLevelAnswer(task,raw,fallback=false,level=2){
   if(!task||typeof raw!=='string'||raw.length>450)return null;
   const item=fallback?task.objective:task;
   if(!item)return null;
   if(answerMatches(raw,item.answers))return 'right';
+  if(!fallback&&level===3&&task.kind==='listen'){
+    const notes=gradePrimaryListeningNotes(task,raw);
+    if(notes!==null)return notes;
+  }
   if(fallback&&level===3&&task.kind==='listen'){
     const tuple=gradeListeningTuple(task,raw);
     if(tuple!==null)return tuple;
