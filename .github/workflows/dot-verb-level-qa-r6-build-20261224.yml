@@ -1,0 +1,43 @@
+name: Verben QA Runde 6 – geprüften Stand sichern
+on:
+  push:
+    branches: ['dot/verb-level-qa-r6-build-20261224']
+permissions:
+  contents: write
+concurrency:
+  group: verb-level-qa-r6-build-20261224
+  cancel-in-progress: false
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Exakten Kandidaten rekonstruieren, testen und sichern
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 'b88684d4315bd20e74b8bb709121268f82a451eb'
+          git archive HEAD .qa-verb-r6-payload | tar -x -C "$RUNNER_TEMP"
+          git checkout --detach b88684d4315bd20e74b8bb709121268f82a451eb
+          payload="$RUNNER_TEMP/.qa-verb-r6-payload"
+          python3 "$payload/apply.py" data/verb-levels-v1.json "$payload/bank-delta.b64"
+          base64 -d "$payload/data/verb-vertiefung-v1.json.gz.b64" | gzip -d > "data/verb-vertiefung-v1.json"
+          cp "$payload/index.html" "index.html"
+          base64 -d "$payload/modules/learning-ui.js.gz.b64" | gzip -d > "modules/learning-ui.js"
+          cp "$payload/modules/verb-level-model.js" "modules/verb-level-model.js"
+          base64 -d "$payload/tests/verb-r3-content.test.js.gz.b64" | gzip -d > "tests/verb-r3-content.test.js"
+          cp "$payload/tests/verb-r4-logic.test.js" "tests/verb-r4-logic.test.js"
+          cp "$payload/tools/verb-qa-inventory.mjs" "tools/verb-qa-inventory.mjs"
+          node --test tests/verb-r1-level-qa.test.js tests/verb-r3-content.test.js tests/verb-r3-logic.test.js tests/verb-r4-logic.test.js tests/verb-levels.test.js tests/verb-insights-model.test.js tests/verb-exercise-media.test.js tests/verb-level-bank.test.js 
+          git add -A
+          test "$(git write-tree)" = '126dec90d72274c58c70b9d9b52f3f1b13da1b70'
+          test -z "$(git ls-remote --heads origin refs/heads/dot/verb-level-qa-r6-20261224)"
+          git -c user.name='A1 QA' -c user.email='a1-qa@users.noreply.github.com' commit -m 'QA: sechste Prüfrunde der Verben-Level'
+          git push origin HEAD:refs/heads/dot/verb-level-qa-r6-20261224
+          git rev-parse HEAD HEAD^{tree}
