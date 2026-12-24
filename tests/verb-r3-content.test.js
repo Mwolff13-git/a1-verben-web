@@ -21,6 +21,50 @@ const r6Delta=[["trinken","2","l2-s06-a",[[["answers"],["Vor dem"],["Vor dem","V
 const r6Vertiefung=[["kommen",5,[[["cueZh"],"从说话者的角度表达妹妹来自己家。","从说话者的角度表达姐姐或妹妹来自己家。"]]],["antworten",5,[[["cueZh"],"奶奶问明天来不来；你会来，十点左右到。","奶奶或外婆问明天来不来；你会来，十点左右到。"],[["modelZh"],"奶奶问：“你明天来吗？”我回复：“来，十点左右。”","奶奶或外婆问：“你明天来吗？”我回复：“来，十点左右。”"]]],["danken",2,[[["cueZh"],"问两位朋友是否感谢奶奶送的礼物。","问两位朋友是否感谢奶奶或外婆送的礼物。"]]],["erzählen",2,[[["cueZh"],"问孩子在跟爷爷说什么。","问孩子在跟爷爷或外公说什么。"]]],["frühstücken",1,[[["cueZh"],"出发前，我和妹妹在火车站吃早餐。","出发前，我和姐姐或妹妹在火车站吃早餐。"]]],["gefallen",1,[[["cueZh"],"我姐姐喜欢这两幅画。","我姐姐或妹妹喜欢这两幅画。"]]],["gefallen",3,[[["cueZh"],"我儿子喜欢这件大衣，他妹妹不喜欢。选词形。","我儿子喜欢这件大衣，他姐姐或妹妹不喜欢。选词形。"]]],["kennen",3,[[["cueZh"],"尼娜认识我哥哥，他们来自同一个合唱团。选词形。","尼娜通过合唱团认识我的哥哥或弟弟。选词形。"]]],["tanzen",3,[[["cueZh"],"我和妹妹是舞伴。请选择合适的介词。","我和姐姐或妹妹是舞伴。请选择合适的介词。"]]]];
 
 
+// R10 aligns the visible Chinese cue with the explicitly female German role.
+const r10Gender=[
+  ["Ich spreche morgen mit der Lehrerin über den Test.","我明天跟老师谈考试的事。","我明天跟女老师谈考试的事。",[["sprechen",2,"l2-s09-a",true],["sprechen",2,"l2-s09-b",true],["sprechen",3,"l3-s11-a",false],["sprechen",3,"l3-s11-b",true]],[],null],
+  ["Unsere neue Nachbarin spricht Deutsch und Chinesisch.","我们的新邻居会说德语和中文。","我们的新女邻居会说德语和中文。",[["sprechen",2,"l2-s10-a",true],["sprechen",2,"l2-s10-b",true],["sprechen",3,"l3-s12-a",false],["sprechen",3,"l3-s12-b",true]],[],"Unser neuer Nachbar spricht Deutsch und Chinesisch."],
+  ["Ich schreibe meiner Lehrerin nach dem Kurs.","我下课后给老师写消息。","我下课后给我的女老师写消息。",[["schreiben",2,"l2-s09-a",true],["schreiben",2,"l2-s09-b",true],["schreiben",3,"l3-s11-a",false],["schreiben",3,"l3-s11-b",true]],[],null],
+  ["Wir antworten der Lehrerin per E-Mail.","我们用邮件回复老师。","我们用邮件回复女老师。",[["antworten",2,"l2-s10-a",true],["antworten",2,"l2-s10-b",true],["antworten",3,"l3-s12-a",false],["antworten",3,"l3-s12-b",true]],[],null],
+  ["Wir danken der Lehrerin für den Deutschkurs.","我们感谢老师带来的德语课。","我们感谢女老师带来的德语课。",[["danken",2,"l2-s10-a",true],["danken",2,"l2-s10-b",true],["danken",3,"l3-s12-a",false],["danken",3,"l3-s12-b",true]],[],null],
+  ["Unsere Lehrerin empfiehlt einen deutschen Film.","我们的老师推荐一部德国电影。","我们的女老师推荐一部德国电影。",[["empfehlen",2,"l2-s10-a",true],["empfehlen",2,"l2-s10-b",true],["empfehlen",3,"l3-s12-a",false],["empfehlen",3,"l3-s12-b",true]],[],"Unser Lehrer empfiehlt einen deutschen Film."],
+  ["Ich erkläre meiner Freundin den Fahrplan.","我向朋友解释列车时刻表。","我向我的一位女性朋友解释列车时刻表。",[["erklären",2,"l2-s09-a",true],["erklären",2,"l2-s09-b",true],["erklären",3,"l3-s11-a",false],["erklären",3,"l3-s11-b",true]],[],null],
+  ["Die Verkäuferin sagt mir, dass die Jacke heute nur dreißig Euro kostet.","售货员告诉我，这件夹克今天只要三十欧元。","女售货员告诉我，这件夹克今天只要三十欧元。",[["sagen",2,"l2-s10-a",true],["sagen",2,"l2-s10-b",true],["sagen",3,"l3-s12-a",false],["sagen",3,"l3-s12-b",true]],[],"Der Verkäufer sagt mir, dass die Jacke heute nur dreißig Euro kostet."],
+  ["Ich schlafe heute Nacht bei meiner Freundin.","我今晚睡在朋友家。","我今晚在我的一位女性朋友家过夜。",[["schlafen",2,"l2-s09-a",true],["schlafen",2,"l2-s09-b",true],["schlafen",3,"l3-s11-a",false],["schlafen",3,"l3-s11-b",true]],[],null],
+  ["Am Samstag treffe ich meine Nachbarin auf dem Markt.","星期六我在市场上跟邻居碰面。","星期六我在市场上和我的女邻居碰面。",[["treffen",2,"l2-s10-a",true],["treffen",2,"l2-s10-b",true],["treffen",3,"l3-s12-a",false],["treffen",3,"l3-s12-b",true]],[],null],
+  ["Wie heißt deine Ärztin mit Nachnamen?","你的医生姓什么？","你的女医生姓什么？",[["heißen",2,"l2-s10-a",false],["heißen",2,"l2-s09-b",false]],[["heißen",2]],null],
+  ["Wo wohnt eure Nachbarin jetzt?","你们的邻居现在住在哪里？","你们的女邻居现在住在哪里？",[["wohnen",2,"l2-s10-a",false],["wohnen",2,"l2-s09-b",false]],[["wohnen",2]],null],
+  ["Jeden Mittwoch lernt meine Nachbarin mit einer App.","我邻居每周三用一款应用学习。","我的女邻居每周三用一款应用学习。",[["lernen",2,"l2-s10-a",false],["lernen",2,"l2-s09-b",false],["lernen",3,"l3-s05-a",false]],[["lernen",2]],null],
+  ["Wir fragen eine Passantin nach dem Weg.","向一位路人问路。","向一位女性路人问路。",[["fragen",3,"l3-s04-a",false]],[["fragen",5]],null],
+  ["Kannst du die Kassiererin nach dem Preis fragen?","你能向收银员问一下价格吗？","你能向女收银员问一下价格吗？",[["fragen",2,"l2-s10-a",false],["fragen",2,"l2-s09-b",false]],[["fragen",3]],null],
+  ["Wir geben die Bücher bei der Bibliothekarin ab.","我们把书交给图书管理员。","我们把书交给女图书管理员。",[["abgeben",2,"l2-s06-a",false],["abgeben",2,"l2-s10-b",false],["abgeben",3,"l3-s05-a",false],["abgeben",3,"l3-s11-a",true],["abgeben",3,"l3-s11-b",false],["abgeben",3,"l3-s12-a",true],["abgeben",3,"l3-s12-b",false]],[["abgeben",3]],null],
+];
+
+function beforeR10(){
+  const restored=structuredClone(bank);
+  for(const [de,old,fixed,locations] of r10Gender)for(const [verb,level,id,objective] of locations){
+    const row=restored.verbs[verb][level].find(r=>r.id===id);
+    const task=objective?row.objective:row;
+    assert.ok(task.model.de.includes(de),verb+' '+id);
+    for(const key of ['model','context']){
+      assert.equal(task[key].zh.split(fixed).length,2,verb+' '+id+' '+key);
+      task[key].zh=task[key].zh.replace(fixed,old);
+    }
+  }
+  return restored;
+}
+function extraBeforeR10(){
+  const extra=JSON.parse(read('verb-vertiefung-v1.json'));
+  for(const [de,old,fixed,,locations] of r10Gender)for(const [verb,slot] of locations){
+    const task=extra.find(e=>e.verbId===verb).items.find(r=>r.slot===slot);
+    assert.ok(task.modelDe.includes(de),verb+' '+slot);
+    assert.equal(task.modelZh.split(fixed).length,2,verb+' '+slot);
+    task.modelZh=task.modelZh.replace(fixed,old);
+  }
+  return extra;
+}
+
 // R9 supplies the explicitly named person in two translation cues and one mirrored dialogue note.
 const r9Mia=[
   ['anklicken',' / 她点击第一个单词。',' / 米娅点击第一个单词。'],
@@ -31,14 +75,14 @@ const r9TeacherNote='对方回答的大意：我们周一把表格交给那位�
 const r9Police=[[2,'l2-s09-a'],[2,'l2-s10-b'],[3,'l3-s05-a']];
 const r9PoliceOld='警员在长椅下找到钥匙。', r9PoliceFixed='女警察在长椅下找到钥匙。';
 function extraBeforeR9(){
-  const extra=JSON.parse(read('verb-vertiefung-v1.json'));
+  const extra=extraBeforeR10();
   const task=extra.find(e=>e.verbId==='finden').items.find(r=>r.slot===3);
   assert.equal(task.modelZh,r9PoliceFixed);
   task.modelZh=r9PoliceOld;
   return extra;
 }
 function beforeR9(){
-  const restored=JSON.parse(JSON.stringify(bank));
+  const restored=beforeR10();
   for(const [verb,old,fixed] of r9Mia){
     const task=restored.verbs[verb][3].find(r=>r.id==='l3-s06-a');
     for(const key of ['model','context']){
@@ -479,7 +523,7 @@ test('R8 restores explicit ownership only in the six selected variants and two s
 });
 
 test('R9 names Mia across sentence boundaries, identifies the teacher in the question cues, and preserves the explicit gender of Polizistin',()=>{
-  assert.equal(digest(read('verb-levels-v1.json')),'6a6cedd376cc4c3a88e4bc31304c55334179a2f3143fefdf258588537d03a7e4');
+  assert.equal(digest(JSON.stringify(beforeR10())+'\n'),'6a6cedd376cc4c3a88e4bc31304c55334179a2f3143fefdf258588537d03a7e4');
   const all=Object.values(bank.verbs).flatMap(levels=>[...levels[2],...levels[3]]);
   assert.equal(all.length,6504);
   for(const task of all)for(const part of [task,task.objective].filter(Boolean)){
@@ -496,7 +540,7 @@ test('R9 names Mia across sentence boundaries, identifies the teacher in the que
   assert.equal(parallel.objective.model.de,primary.model.de);
   assert.equal(primary.context.zh,r9TeacherNote);
   assert.equal(parallel.objective.context.zh,r9TeacherNote);
-  assert.equal(digest(read('verb-vertiefung-v1.json')),'06fb8489eff529635810d6412cb44eeb2a5442d26ec0b7d3204e08575b85ff8f');
+  assert.equal(digest(JSON.stringify(extraBeforeR10())+'\n'),'06fb8489eff529635810d6412cb44eeb2a5442d26ec0b7d3204e08575b85ff8f');
   const police=JSON.parse(read('verb-vertiefung-v1.json')).find(e=>e.verbId==='finden').items.find(r=>r.slot===3);
   assert.equal(police.stemDe,'Die Polizistin findet ___ Schlüssel unter der Bank.');
   assert.equal(police.modelDe,'Die Polizistin findet den Schlüssel unter der Bank.');
@@ -511,4 +555,36 @@ test('R9 names Mia across sentence boundaries, identifies the teacher in the que
   const answerNote='对方问：你们把表格交给老师吗？  你的便条：我们周一把表格交给她。她周五不在。';
   assert.equal(row('geben',3,'l3-s12-a').context.zh,answerNote);
   assert.equal(row('geben',3,'l3-s12-b').objective.context.zh,answerNote);
+});
+
+
+test('R10 explicit feminine reference in exact Chinese cues removes ambiguity without changing scoring or source audio',()=>{
+  const before=beforeR10();
+  const rows=new Set(), extras=new Set();
+  let fields=0, previouslyAmbiguous=0;
+  assert.equal(r10Gender.length,16);
+  for(const [de,old,fixed,locations,extraLocations,masculine] of r10Gender){
+    for(const [verb,level,id,objective] of locations){
+      const now=row(verb,level,id);
+      const was=before.verbs[verb][level].find(r=>r.id===id);
+      const task=objective?now.objective:now, prior=objective?was.objective:was;
+      assert.ok(task.model.de.includes(de));
+      for(const key of ['model','context']){
+        assert.equal(task[key].zh,prior[key].zh.replace(old,fixed));
+        assert.ok(task[key].zh.includes(fixed));
+        fields++;
+      }
+      for(const answer of task.answers)assert.equal(gradeLevelAnswer(now,answer,objective,level),'right',verb+' '+id);
+      if(masculine&&level===2){
+        assert.equal(objective,true);
+        assert.match(task.prompt.de,/Übersetzung/u);
+        assert.equal(gradeLevelAnswer(now,masculine,true,2),'wrong');
+        assert.equal(gradeLevelAnswer(was,masculine,true,2),'wrong');
+        previouslyAmbiguous++;
+      }
+      rows.add([verb,level,id].join('/'));
+    }
+    for(const [verb,slot] of extraLocations)extras.add(verb+'/'+slot);
+  }
+  assert.deepEqual([rows.size,fields,extras.size,previouslyAmbiguous],[57,114,6,6]);
 });
