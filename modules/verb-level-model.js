@@ -84,6 +84,34 @@ function numericClock(value){
   return m[1].padStart(2,'0')+':'+(m[2]??'00');
 }
 
+// These reviewed V1 tasks explicitly demand the finite verb first. The
+// exact declarative inverse violates that instruction; other paraphrases
+// are not interpreted as grammatical failures. Include the full task
+// signature because row IDs repeat in different verb banks.
+const reviewedV1Reverse=new Map([
+  [3,"l3-s02-a","Fahrt ihr am Sonntag mit dem Fahrrad zum See?","Formuliere daraus eine Ja-nein-Frage an zwei Freunde. Ändere Samstag zu Sonntag und Auto zu Fahrrad. Beginne mit dem gebeugten Verb.","Ihr fahrt am Sonntag mit dem Fahrrad zum See."],
+  [2,"l2-s04-a","Kostet ein Brötchen fünfzig Cent?","Formuliere eine Ja-nein-Frage für nur ein Brötchen und den Preis „fünfzig Cent“. Beginne mit dem gebeugten Verb.","Ein Brötchen kostet fünfzig Cent."],
+  [3,"l3-s02-a","Kostet eine Tasse Tee zwei Euro?","Ändere Brötchen und Preis zu „eine Tasse Tee“ und „zwei Euro“. Die Frage bleibt eine Ja-nein-Frage. Beginne mit dem gebeugten Verb.","Eine Tasse Tee kostet zwei Euro."],
+  [2,"l2-s04-a","Dauert der Kurs zwei Wochen?","Bilde eine Ja-nein-Frage zu einem Kurs und zwei Wochen. Beginne mit dem gebeugten Verb.","Der Kurs dauert zwei Wochen."],
+  [3,"l3-s02-a","Dauert die Pause fünf Minuten?","Ändere Kurs und Wochen zu „die Pause“ und „fünf Minuten“. Bilde eine Ja-nein-Frage. Beginne mit dem gebeugten Verb.","Die Pause dauert fünf Minuten."],
+  [2,"l2-s04-a","Gefällt dir das Bild?","Bilde eine Ja-nein-Frage mit „dir“ und mit dem Bild statt den Blumen. Beginne mit dem gebeugten Verb.","Dir gefällt das Bild."],
+  [3,"l3-s01-a","Gefallen meinem Vater die Schuhe?","Verwende „meinem Vater“ und „die Schuhe“. Bilde eine Ja-nein-Frage. Beginne mit dem gebeugten Verb.","Meinem Vater gefallen die Schuhe."],
+  [2,"l2-s04-a","Regnet es am Sonntag in Bonn?","Frage nach Sonntag statt Samstag. Stelle das Verb an den Anfang.","Es regnet am Sonntag in Bonn."],
+  [3,"l3-s01-a","Regnet es am Sonntag in Bonn?","Ändere Tag und Ort zu Sonntag und Bonn. Bilde eine Ja-nein-Frage. Beginne mit dem gebeugten Verb.","Es regnet am Sonntag in Bonn."],
+  [3,"l3-s02-a","Regnet es am Freitag in Köln?","Ändere den Tag zu Freitag und den Ort zu Köln. Bilde eine Ja-nein-Frage. Beginne mit dem gebeugten Verb.","Es regnet am Freitag in Köln."],
+  [2,"l2-s03-a","Scheint morgen die Sonne?","Ändere die Zeit zu „morgen“. Bilde eine Ja-nein-Frage mit Verb am Anfang.","Morgen scheint die Sonne."],
+  [3,"l3-s02-a","Scheint morgen die Sonne?","Ändere Zeit und Subjekt zu „morgen“ und „die Sonne“. Bilde eine Ja-nein-Frage. Beginne mit dem gebeugten Verb.","Morgen scheint die Sonne."],
+  [3,"l3-s01-a","Schmecken dir die Birnen gut?","Ändere die Person zu „dir“ und die Äpfel zu Birnen. Formuliere eine Ja-nein-Frage. Beginne mit dem gebeugten Verb.","Dir schmecken die Birnen gut."],
+  [3,"l3-s02-a","Schmecken euch die Tomaten gut?","Verwende „euch“ und die Tomaten statt der Suppe. Bilde eine Ja-nein-Frage. Beginne mit dem gebeugten Verb.","Euch schmecken die Tomaten gut."],
+  [2,"l2-s04-a","Tut dir ein Fuß weh?","Frage die Person nach einem einzelnen Fuß. Gib zuerst das Verb an.","Dir tut ein Fuß weh."]
+].map(([level,id,model,prompt,reverse])=>[JSON.stringify([level,id,model,prompt]),normalizeLevelAnswer(reverse).toLocaleLowerCase('de-DE')]));
+
+function reviewedV1Failure(task,raw,fallback,level){
+  if(fallback||task.kind!=='transform'||(level!==2&&level!==3))return false;
+  const reverse=reviewedV1Reverse.get(JSON.stringify([level,task.id,task.model?.de,task.prompt?.de]));
+  return reverse!==undefined&&normalizeLevelAnswer(raw).toLocaleLowerCase('de-DE')===reverse;
+}
+
 // Only known explicit opening constraints are graded negatively. This is
 // not a grammar parser; a different continuation remains unassessed.
 function requiresOpeningFailure(task,raw,fallback,level){
@@ -188,7 +216,7 @@ export function gradeLevelAnswer(task,raw,fallback=false,level=2){
     if(tuple!==null)return tuple;
   }
   if(!normalizeLevelAnswer(raw))return null;
-  if(requiresOpeningFailure(task,raw,fallback,level))return 'wrong';
+  if(reviewedV1Failure(task,raw,fallback,level)||requiresOpeningFailure(task,raw,fallback,level))return 'wrong';
   if(!fallback&&task.objective)return 'unclear';
   if(fallback&&!item.closed&&item.answers.some(a=>/\s/u.test(a.trim())))return 'unclear';
   // If the author supplies no objectively finite answer space, unknown is

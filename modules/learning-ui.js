@@ -1,11 +1,11 @@
-import {createLevelBank,assessedL1History,canStartLevel,gradeLevelAnswer,isBankRound,levelAudioPath,pickLevelRows,planVerbDay,matchesDailyCompletion} from './verb-level-model.js?v=34-r4';
+import {createLevelBank,assessedL1History,canStartLevel,gradeLevelAnswer,isBankRound,levelAudioPath,pickLevelRows,planVerbDay,matchesDailyCompletion} from './verb-level-model.js?v=34-r5';
 import {createLevelStore,LEVELS_KEY} from './verb-level-store.js?v=1';
-import {levelBadge,levelFilters,levelName,levelOptionMatch,levelResultMarkup,levelsPracticeMarkup,levelsProgressMarkup,levelTaskMarkup,verbLevelMenu} from './verb-level-view.js?v=34-r4';
+import {levelBadge,levelFilters,levelName,levelOptionMatch,levelResultMarkup,levelsPracticeMarkup,levelsProgressMarkup,levelTaskMarkup,verbLevelMenu} from './verb-level-view.js?v=34-r5';
 import {scoreParts,verbScore} from './verb-eleven-score.js';
 import {createApplicationCorpus,eligibleDialogues,newApplicationSession,answerApplication,retryApplication,advanceApplication} from './verb-application-model.js?v=30-selection';
 import {applicationMenuMarkup,applicationSessionMarkup,applicationExplanation,applicationSelectionRows,applicationSelectionCount,applicationDifficultyNote} from './verb-application-view.js?v=30-selection';
 import {filterApplicationVerbs,difficultApplicationVerbs,selectedApplicationItems} from './verb-application-selection.js?v=30-selection';
-import {INSIGHTS_KEY,createVerbInsights,insightResetWrite} from './verb-insights-store.js?v=34-r4';
+import {INSIGHTS_KEY,createVerbInsights,insightResetWrite} from './verb-insights-store.js?v=34-r5';
 import {INSIGHT_PERSONS,INSIGHT_SKILLS,newInsightRoundId,validInsightRoundId} from './verb-insights-model.js';
 import {homeDueMarkup,progressInsightsMarkup,coachingItem,coachingMarkup} from './verb-insight-ui.js?v=29-application';
 import exerciseRecordings from './verb-exercise-recordings.js';
@@ -751,6 +751,9 @@ export async function boot(legacy){
         resetDay();if(dayUsesLevelBank())void fetchLevels();go('levelDay',true);return;
       }
       if(kind==='levelBack'&&view==='levelMenu'){manual=null;go('overview',true,'replace');restoreList();return;}
+      if(kind==='levelRetry'&&view==='overview'&&liveLevelFilter(query.level)&&levelLoad==='failed'){
+        void fetchLevels();overviewRows();mount.querySelector('#gv-count')?.focus({preventScroll:true});return;
+      }
       if(kind==='levelRetry'&&(view==='levelMenu'||(view==='levelDay'&&dayBankPending()))){void fetchLevels();render(false);return;}
       if(kind==='levelCard'&&view==='levelMenu'){launchLevel1(levelVerb,'levelMenu',{card:true});return;}
       if(kind==='levelStart'&&view==='levelMenu'){startVerbLevel(n);return;}
@@ -1205,9 +1208,19 @@ export async function boot(legacy){
     return '<small class="gv-performance" data-stars="'+stars+'" data-scored="'+(correct!==null)+'"><span class="gv-stars" aria-hidden="true"><span class="gv-stars-filled">'+'★'.repeat(stars)+'</span>'+'☆'.repeat(5-stars)+'</span><span>'+label+'</span></small>';
   }
   function overviewRows(){
-    const progress=levelState();
-    const found=search(verbs,s,query).filter(v=>levelOptionMatch(progress,levelBank,v.id,query.level)), label=mount.querySelector('#gv-count'), list=mount.querySelector('#gv-results');
+    const label=mount.querySelector('#gv-count'), list=mount.querySelector('#gv-results');
     if(!list||!label)return;
+    // Only availability filters for Levels 2/3 depend on the bank. Never
+    // announce zero hits before the complete release catalogue is loaded.
+    if(liveLevelFilter(query.level)&&levelLoad!=='ready'){
+      if(levelLoad==='idle')void fetchLevels();
+      const failed=levelLoad==='failed';
+      label.textContent=failed?'练习未能加载 · Aufgaben konnten nicht geladen werden':'正在加载练习 · Aufgaben werden geladen';
+      list.innerHTML='<li>'+(failed?action('levelRetry','重新加载练习','Aufgaben erneut laden'):'')+'</li>';
+      return;
+    }
+    const progress=levelState();
+    const found=search(verbs,s,query).filter(v=>levelOptionMatch(progress,levelBank,v.id,query.level));
     label.textContent=found.length+' 个动词 · '+found.length+' Verben';
     list.innerHTML=found.length?found.map(v=>{
       const modes=resumeModes(v.id), mastered=progress.verbs[v.id]?.l1;
@@ -1246,7 +1259,7 @@ export async function boot(legacy){
       '<input type="search" enterkeyhint="search" id="gv-query" value="'+esc(query.query)+'" placeholder="付款 / bezahlst" autocomplete="off">'+
       '<div class="gv-filters"><label>'+words('主题','Thema')+' <select id="gv-group"><option value="">所有主题 · Alle Themen</option>'+opts+'</select></label>'+
       '<label>'+words('进度','Lernstand')+' <select id="gv-progress"><option value="">全部 · Alle</option>'+prog+'</select></label><label>'+words('动词类型','Verbtyp')+' <select id="gv-grammar"><option value="">全部类型 · Alle Verbtypen</option><option value="regular"'+selected(query.grammar,'regular')+'>规则动词 · regelmäßig</option><option value="irregular"'+selected(query.grammar,'irregular')+'>不规则动词 · unregelmäßig</option></select></label>'+levelFilters(query.level,ui)+'</div>'+
-      action('resetFilters','清除筛选','Filter löschen')+'<p id="gv-count" aria-live="polite"></p>'+
+      action('resetFilters','清除筛选','Filter löschen')+'<p id="gv-count" aria-live="polite" tabindex="-1"></p>'+
       note('星级按最近一轮 11 道题首次答对的比例计算。旧版 6 题的评分保留到下一轮完整练习。复习不计分。','Die Sterne zeigen die richtigen Erstantworten der letzten 11er-Runde. Eine alte Bewertung aus sechs Aufgaben bleibt bis zur nächsten vollständigen Runde erhalten. Wiederholungen zählen nicht.')+'<ul id="gv-results" class="gv-results"></ul></article>';
   }
   function practice(){

@@ -25,7 +25,7 @@ test('all finite Level 3 Hörfallbacks: authored answers, wrong fields and corre
    assert.equal(gradeLevelAnswer(row,fake.join(' | '),true,3),'wrong',id+' '+row.id+' '+fake);bad++;
   }
  }
- assert.equal(authored,1266);assert.equal(bad,629);
+ assert.equal(authored,1267);assert.equal(bad,629);
  const sein=rowOf('sein','l3-s07-a');
  assert.equal(gradeLevelAnswer(sein,'Mona | Nummer vom Büro | 030 48 72',true,3),'right');
  assert.equal(gradeLevelAnswer(sein,'Hans | Handynummer | 1234',true,3),'wrong');

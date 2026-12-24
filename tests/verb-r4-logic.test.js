@@ -144,3 +144,76 @@ test('newcomer opens and launches L1 daily without any catalogue request',async(
   assert.ok(match);click(mount,'levelDayRun',{levelIndex:'0',dayId:match[1],dayLevel:'1',dayLane:'new'});
   assert.match(mount.innerHTML,/gv-card/);assert.equal(levelRequests,0);
 });
+
+// Runde 5: extend the same actual-controller harness instead of duplicating
+// the fixture and all earlier assertions in a second test file.
+const reviewedV1Cases=[
+  ["fahren",3,"l3-s02-a","Ihr fahrt am Sonntag mit dem Fahrrad zum See."],
+  ["kosten",2,"l2-s04-a","Ein Brötchen kostet fünfzig Cent."],
+  ["kosten",3,"l3-s02-a","Eine Tasse Tee kostet zwei Euro."],
+  ["dauern",2,"l2-s04-a","Der Kurs dauert zwei Wochen."],
+  ["dauern",3,"l3-s02-a","Die Pause dauert fünf Minuten."],
+  ["gefallen",2,"l2-s04-a","Dir gefällt das Bild."],
+  ["gefallen",3,"l3-s01-a","Meinem Vater gefallen die Schuhe."],
+  ["regnen",2,"l2-s04-a","Es regnet am Sonntag in Bonn."],
+  ["regnen",3,"l3-s01-a","Es regnet am Sonntag in Bonn."],
+  ["regnen",3,"l3-s02-a","Es regnet am Freitag in Köln."],
+  ["scheinen",2,"l2-s03-a","Morgen scheint die Sonne."],
+  ["scheinen",3,"l3-s02-a","Morgen scheint die Sonne."],
+  ["schmecken",3,"l3-s01-a","Dir schmecken die Birnen gut."],
+  ["schmecken",3,"l3-s02-a","Euch schmecken die Tomaten gut."],
+  ["weh-tun",2,"l2-s04-a","Dir tut ein Fuß weh."]
+];
+test('R5 exact reviewed declarative reverses are wrong only with V1 task signature',()=>{
+  assert.equal(reviewedV1Cases.length,15);
+  for(const [verb,level,id,reverse] of reviewedV1Cases){
+    const row=bank.get(verb)[level].byId.get(id);
+    assert.ok(row,id);assert.match(row.prompt.de,/(?:gebeugten Verb|Verb an den Anfang|Verb am Anfang|zuerst das Verb)/);
+    for(const a of row.answers)assert.equal(gradeLevelAnswer(row,a,false,level),'right',verb+' / '+id);
+    assert.equal(gradeLevelAnswer(row,reverse,false,level),'wrong',verb+' / '+id);
+    assert.equal(gradeLevelAnswer(row,' '+reverse.toLocaleLowerCase('de-DE').replace(/\.$/,'?').replaceAll(' ','  ')+' ',false,level),'wrong',verb+' / '+id);
+    assert.equal(gradeLevelAnswer(row,'Eine unbekannte Fortsetzung.',false,level),'unclear',verb+' / '+id);
+    assert.equal(gradeLevelAnswer({...row,prompt:{...row.prompt,de:'Formuliere einen Aussagesatz.'}},reverse,false,level),'unclear','no explicit V1 task');
+    assert.equal(gradeLevelAnswer({...row,id:'unreviewed-variant'},reverse,false,level),'unclear','unreviewed signature');
+  }
+});
+function overviewFilter(mount,id,value,type='change'){
+  const el=mount.querySelector('#'+id);
+  for(const listener of el.listeners[type]??[])listener({target:{value}});
+}
+test('R5 overview advanced filters distinguish loading, failure, retry and true empty while preserving other filters',async()=>{
+  stageDue();const mount=dom();await begin(mount);
+  const list=mount.querySelector('#gv-results'),count=mount.querySelector('#gv-count');
+  click(mount,'overviewAll');
+  assert.match(count.textContent,/152 Verben/);assert.equal(levelRequests,0);
+  overviewFilter(mount,'gv-query','wohnen','input');
+  overviewFilter(mount,'gv-level-filter','2');
+  const searchField=mount.querySelector('#gv-query');
+  assert.equal(levelRequests,1);assert.match(count.textContent,/Aufgaben werden geladen/);
+  assert.doesNotMatch(count.textContent,/0 Verben/);assert.doesNotMatch(list.innerHTML,/Kein Treffer/);
+  // A late request cannot suppress a history-only or beginner filter.
+  overviewFilter(mount,'gv-level-filter','done-1');assert.match(count.textContent,/1 Verben/);
+  assert.match(list.innerHTML,/data-verb="wohnen"/);
+  overviewFilter(mount,'gv-level-filter','1');assert.match(count.textContent,/1 Verben/);
+  overviewFilter(mount,'gv-level-filter','done-3');assert.match(count.textContent,/0 Verben/);
+  overviewFilter(mount,'gv-level-filter','3');assert.match(count.textContent,/Aufgaben werden geladen/);
+  overviewFilter(mount,'gv-level-filter','2');assert.equal(levelRequests,1);
+  await replyLevel({},false);
+  assert.match(count.textContent,/Aufgaben konnten nicht geladen werden/);assert.doesNotMatch(count.textContent,/0 Verben/);
+  assert.match(list.innerHTML,/Aufgaben erneut laden/);assert.doesNotMatch(list.innerHTML,/Kein Treffer/);
+  assert.equal(mount.querySelector('#gv-query'),searchField);
+  dispatch(mount,'levelRetry');
+  assert.match(count.textContent,/Aufgaben werden geladen/);
+  const incomplete={...data,verbs:{...data.verbs,wohnen:{2:data.verbs.wohnen[2]}}};
+  await replyLevel(incomplete);assert.match(list.innerHTML,/Aufgaben erneut laden/);assert.equal(levelRequests,2);
+  dispatch(mount,'levelRetry');
+  // Simulate leaving and restoring exactly this overview route.
+  dispatch(mount,'practice');window.history.go(-1);
+  assert.match(mount.innerHTML,/id="gv-query" value="wohnen"/);
+  assert.match(count.textContent,/Aufgaben werden geladen/);
+  await replyLevel(data);assert.match(count.textContent,/1 Verben/);assert.match(list.innerHTML,/data-verb="wohnen"/);
+  assert.doesNotMatch(list.innerHTML,/Kein Treffer/);assert.equal(levelRequests,3);
+  overviewFilter(mount,'gv-level-filter','3');assert.match(count.textContent,/0 Verben/);assert.match(list.innerHTML,/Kein Treffer/);
+  click(mount,'resetFilters');assert.match(count.textContent,/152 Verben/);
+  assert.equal(levelRequests,3);assert.doesNotMatch(list.innerHTML,/Aufgaben erneut laden/);
+});
