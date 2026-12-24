@@ -78,11 +78,14 @@ export function createVerbInsights({storage,verbs=[],groups=[],grammarTopics=[],
     const id=round?.id, first=round?.plus?[...round.main,...round.plus.first]:round?.main;
     const size=round?.plus?11:6;
     if(!schema.verbIds.has(id)||!Array.isArray(first)||first.length!==size||!first.every(x=>typeof x==='boolean'))return false;
+    const d=localReviewDay(clock()), good=first.filter(Boolean).length*5>=size*4;
+    try{
+      const previous=read({strict:true}).schedule[id]??[];
+      if(JSON.stringify(reviewedHistory(previous,[[d,good]]))===JSON.stringify(previous))return true;
+    }catch{return false;}
     return mutate(x=>{
-      const d=localReviewDay(clock()), good=first.filter(Boolean).length*5>=size*4;
       const previous=owns(x.schedule,id)?x.schedule[id]:[];
       const next=reviewedHistory(previous,[[d,good]]);
-      if(JSON.stringify(next)===JSON.stringify(previous))return false;
       Object.defineProperty(x.schedule,id,{value:next,enumerable:true,writable:true,configurable:true});
       return true;
     });

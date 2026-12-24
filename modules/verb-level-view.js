@@ -77,8 +77,32 @@ export function levelsPracticeMarkup(ui){
   return '<section class="gv-level-practice"><h3>'+ui.words('按级别练习','Nach Lernlevel üben')+'</h3>'+
     '<div class="gv-design-grid">'+[1,2,3].map(n=>ui.action('levelFilter','第 '+n+' 级','Level '+n,'data-level="'+n+'"')).join('')+'</div></section>';
 }
-const bipair=(pair,ui,task,verb,field='context')=>!pair?'':(pair.de?'<p lang="de">'+ui.exercise.textMarkup(pair.de,{id:'level:'+verb.id+':'+task.id+':'+field,verb:verb.id})+'</p>':'')+
-  '<p '+(pair.de?'class="gv-translation" ':'')+'lang="zh-Hans">'+ui.esc(pair.zh)+'</p>';
+const bipair=(pair,ui,task,verb,field='context',requiredSource=false)=>!pair?'':(pair.de?'<p lang="de">'+ui.exercise.textMarkup(pair.de,{id:'level:'+verb.id+':'+task.id+':'+field,verb:verb.id})+'</p>':'')+
+  '<p '+(requiredSource?'class="gv-required-source" ':pair.de?'class="gv-translation" ':'')+'lang="zh-Hans">'+ui.esc(pair.zh)+'</p>';
+// These contexts are source material for the answer, not optional translations.
+function requiredChineseSource(task,context){
+  return !!context&&(task.kind==='translate'||/chinesisch/i.test(context.de??'')||
+    context.de==='Beispiel aus dem Kurs; ändere nur die Person und den Satztyp.');
+}
+// Explicit task/model pairs with exact existing sentence recordings; never guess an
+// audio match from a similar text. The media resolver rechecks both ID and text.
+const objectiveAudioSources=[
+  ['wohnen',['l2-s09-a','l2-s09-b'],'Ich wohne jetzt in Bonn.',null],
+  ['aussteigen',['l2-s09-a','l2-s09-b'],'Ich steige am Bahnhof aus.',null],
+  ['kosten',['l3-s09-b'],'Was kostet das Zimmer pro Nacht?',['plus','kosten',2,'model']],
+  ['warten',['l2-s10-a','l2-s10-b'],'Der Zug kommt in zehn Minuten. Wir warten ab jetzt noch zehn Minuten.',['plus','warten',5,'model']],
+  ['helfen',['l2-s10-a','l2-s10-b'],'Mein älterer Bruder hilft im Laden beim Tragen.',['round','helfen','retry',2]],
+  ['öffnen',['l2-s10-a','l2-s10-b'],'Es ist zu warm im Zimmer. Öffne bitte das Fenster, dann kommt Luft herein.',['plus','öffnen',5,'model']],
+  ['besuchen',['l3-s09-b'],'Wen besuchst du am Wochenende?',['plus','besuchen',2,'model']],
+  ['duschen',['l3-s09-b'],'Wann duschst du heute?',['plus','duschen',2,'model']]
+];
+function objectiveAudioButtons(verb,task,ui){
+  const text=task.objective?.model?.de;
+  const source=objectiveAudioSources.find(([v,ids,t])=>v===verb.id&&ids.includes(task.id)&&t===text);
+  if(!source)return '';
+  const id=source[3]?JSON.stringify(source[3]):'level:'+verb.id+':'+task.id+':objective-model';
+  return ui.exercise.audioMarkup?.(id,text)??'';
+}
 function audioButtons(task,role,ui){
   return (task.audio??[]).map((a,i)=>a.role===role?ui.action('levelAudio',
     role==='prompt'?'听录音 '+(i+1):'听示范答案',
@@ -102,7 +126,7 @@ export function levelTaskMarkup({verb,round,task,navAway,unsaved=false,submitted
     '<h3>'+ui.words(...skills[task.kind])+'</h3>'+
     (round.objective?ui.note('原答案可能还有其他正确写法。请做一道新的同类题来验证。','Deine erste Formulierung kann gültig sein. Zeige dieselbe Fertigkeit in einer neuen, eindeutig prüfbaren Aufgabe.'):
       '')+
-    '<p>'+ui.words(item.prompt.zh,item.prompt.de)+'</p>'+bipair(item.context,ui,task,verb,round.objective?'objective':'context')+
+    '<p>'+ui.words(item.prompt.zh,item.prompt.de)+'</p>'+bipair(item.context,ui,task,verb,round.objective?'objective':'context',requiredChineseSource(task,item.context))+
     (prompt?'<div class="gv-actions">'+audioButtons(task,'prompt',ui)+'</div>':'')+
     (round.feedback?'<div class="feedback" tabindex="-1" data-level-feedback role="status"><strong>'+(
       result===1?ui.words('正确','Richtig'):result===0?ui.words('请看正确写法','Schau dir die richtige Form an'):
@@ -110,7 +134,7 @@ export function levelTaskMarkup({verb,round,task,navAway,unsaved=false,submitted
       (typeof submitted==='string'?'<div data-level-own-answer><strong>'+ui.words('你的答案','Deine Antwort')+'</strong><p lang="de" style="white-space:pre-wrap;overflow-wrap:anywhere">'+ui.esc(submitted)+'</p></div>':'')+
       bipair(item.model,ui,task,verb,round.objective?'objective-model':'model')+
       (!round.objective?audioButtons(task,'model',ui):
-        '<details><summary>'+ui.words('查看原题示范答案','Musterantwort zur ursprünglichen Aufgabe')+'</summary>'+
+        objectiveAudioButtons(verb,task,ui)+'<details><summary>'+ui.words('查看原题示范答案','Musterantwort zur ursprünglichen Aufgabe')+'</summary>'+
         bipair(task.model,ui,task,verb,'model')+audioButtons(task,'model',ui)+(reportNote?explain(task.why,task.rubric):'')+'</details>')+
       (reportNote?explain(reportWhy,reportRubric):explain(task.why,task.rubric))+
       '</div>'+ui.action('levelNext',round.i+1===round.picked.length?'查看结果':'下一题',round.i+1===round.picked.length?'Auswerten':'Weiter','',true):

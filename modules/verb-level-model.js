@@ -111,7 +111,7 @@ function requiresOpeningFailure(task,raw,fallback,level){
     if(!fallback&&level===3&&/\bbeginne mit dem Verb\b/iu.test(p)&&
        /^(ich|du|er|sie|es|wir|ihr|wer|was|wann|wo|wohin|woher|warum|wieso|weshalb|wie|wem|wen|welche[rs]?)\b/u.test(normalized))return true;
   }
-  if(fallback&&level===3&&task.kind==='dialogue'&&
+  if(level===3&&task.kind==='dialogue'&&
     /^Neue Situation: Frage in einer Ja-nein-Frage, ob (Frau Ebert|Herr Sato) dasselbe tut\. Behalte die Details der Notiz bei und stelle das gebeugte Verb an den Anfang\.$/u.test(p)&&
     (/^(frau ebert|herr sato)\b/u.test(normalized)||
      /^(wer|was|wann|wo|wohin|woher|warum|wieso|weshalb|wie|wem|wen|welche[rs]?)\b/u.test(normalized)))return true;
@@ -232,4 +232,15 @@ export function planVerbDay(verbs,progress,bank,{due=[],fresh=[],day=0}={}){
     if(row){out.push(row);seen.add(row.id);}
   }
   return out;
+}
+
+// A day advances only after its currently launched item reaches its terminal
+// screen. A cancelled launch, stale history entry or unrelated round cannot
+// consume that position.
+export function matchesDailyCompletion(queue,index,completed,attempt,round){
+  const item=queue[index];
+  return !!item&&index===completed+1&&!!attempt&&!!round&&attempt.index===index&&
+    typeof attempt.token==='string'&&attempt.token.length>0&&attempt.token===round.token&&
+    item.id===attempt.id&&item.id===round.id&&item.level===attempt.level&&item.level===round.level&&
+    item.lane===attempt.lane&&item.lane===round.lane;
 }
