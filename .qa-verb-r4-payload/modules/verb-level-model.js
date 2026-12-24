@@ -1,0 +1,275 @@
+/** One release-time catalogue; a syntactically incomplete level is never startable. */
+export const LEVEL_SLOTS = Object.freeze({
+  2:Object.freeze(['form','form','transform','transform','case','case','correct','correct','translate','translate','listen','listen']),
+  3:Object.freeze(['transform','transform','transform','translate','translate','translate','listen','listen','dialogue','dialogue','writing','writing'])
+});
+export const LEVEL_SIZE=12;
+export const LEVEL_MIN_FIVE=11;
+export const record=x=>!!x&&typeof x==='object'&&!Array.isArray(x)&&[Object.prototype,null].includes(Object.getPrototypeOf(x));
+export const levelRowId=x=>typeof x==='string'&&/^[a-z0-9][a-z0-9._:-]{0,119}$/.test(x);
+export const levelValue=x=>x===2||x===3;
+const text=(x,max=1200)=>typeof x==='string'&&x.trim()===x&&x.length>0&&x.length<=max;
+const pair=x=>record(x)&&text(x.de)&&text(x.zh);
+const contextPair=x=>record(x)&&(text(x.de)||x.de==='')&&text(x.zh);
+const answerList=(a,empty=false)=>Array.isArray(a)&&a.length>=(empty?0:1)&&a.length<=16&&a.every(x=>text(x,450));
+const own=(o,k)=>Object.hasOwn(o,k);
+export const exactLevelText=s=>typeof s==='string'?s.trim().normalize('NFC'):'';
+
+export function levelAudioPath(repo,clip){
+  if(typeof clip!=='string')return false;
+  return repo==='verben'?/^audio\/[a-f0-9]{24}\.(?:mp3|wav)$/.test(clip):
+    repo==='kurs'&&/^medien\/lernen\/[a-f0-9]{64}\.wav$/.test(clip);
+}
+function validAudio(a,model){
+  return record(a)&&['prompt','model'].includes(a.role)&&text(a.text)&&levelAudioPath(a.repo,a.clip)&&
+    (a.role!=='model'||exactLevelText(a.text)===exactLevelText(model.de));
+}
+const validObjective=x=>record(x)&&pair(x.prompt)&&(!own(x,'context')||contextPair(x.context))&&answerList(x.answers)&&pair(x.model)&&(!own(x,'closed')||typeof x.closed==='boolean');
+export function validLevelTask(row,level){
+  if(!record(row)||!levelRowId(row.id)||!Number.isInteger(row.slot)||LEVEL_SLOTS[level]?.[row.slot-1]!==row.kind||
+     !pair(row.prompt)||!pair(row.model)||!answerList(row.answers,!!row.objective)||
+     (own(row,'context')&&!contextPair(row.context))||(own(row,'why')&&!pair(row.why))||
+     (own(row,'objective')&&!validObjective(row.objective))||!Array.isArray(row.sources)||row.sources.length<1||
+     row.sources.length>12||!row.sources.every(s=>text(s,500)))return false;
+  if(own(row,'rubric')&&(!Array.isArray(row.rubric)||row.rubric.length>8||!row.rubric.every(pair)))return false;
+  const audio=row.audio??[];
+  if(!Array.isArray(audio)||audio.length>6||!audio.every(a=>validAudio(a,row.model)))return false;
+  if(row.kind==='listen'&&!audio.some(a=>a.role==='prompt'))return false;
+  if(['dialogue','writing'].includes(row.kind)&&!row.objective)return false;
+  if(row.objective&&normalizeLevelAnswer(row.objective.model.de)===normalizeLevelAnswer(row.model.de))return false;
+  return true;
+}
+export function createLevelBank(raw,ids){
+  const out=new Map();
+  if(raw?.version!==1||!record(raw.verbs))return out;
+  for(const id of ids){
+    const source=own(raw.verbs,id)?raw.verbs[id]:null;
+    if(!record(source))continue;
+    const levels={};
+    const claimed=new Set();
+    for(const level of [2,3]){
+      const rows=source[level];
+      if(!Array.isArray(rows)||rows.length<LEVEL_SIZE||rows.length>LEVEL_SIZE*12)continue;
+      const slots=Array.from({length:LEVEL_SIZE},()=>[]), byId=new Map();
+      let intact=true;
+      for(const row of rows){
+        if(!validLevelTask(row,level)||byId.has(row.id)||claimed.has(row.id)){intact=false;break;}
+        byId.set(row.id,row);slots[row.slot-1].push(row);
+      }
+      if(intact&&slots.every(s=>s.length)&&pickLevelRows({slots})){
+        for(const key of byId.keys())claimed.add(key);
+        levels[level]={slots,byId};
+      }
+    }
+    if(levels[2])out.set(id,levels);
+  }
+  return out;
+}
+// Keep inner punctuation, grammar, capitalization, tokens and accent distinctions.
+// A terminal full stop/question mark is not the intended skill in these tasks.
+export function normalizeLevelAnswer(value){
+  return typeof value==='string'?value.trim().normalize('NFC').replace(/[’‘]/g,"'").replace(/\s+/gu,' ').replace(/\s*[.!?]+$/u,''):'';
+}
+export const answerMatches=(raw,answers)=>answers.some(a=>normalizeLevelAnswer(raw)===normalizeLevelAnswer(a));
+
+// Strict numeric clock aliases, only in verified clock-labelled fact fields,
+// with at least one numeric author answer. Spoken forms remain authored aliases.
+const clockFields=new Set(['Uhrzeit (24-Stunden-Format)','neue Uhrzeit im 24-Stunden-Format',
+  'Abfahrt im 24-Stunden-Format','späteste Uhrzeit','Arbeitsbeginn','Beginn der Pause',
+  'Filmbeginn','Treffzeit','Beginn vom Kurs','Uhrzeit','Startzeit']);
+function numericClock(value){
+  const s=value.trim().replace(/\s+/gu,' ').replace(/\s*:\s*/gu,':');
+  const m=s.match(/^(\d{1,2}):(\d{2})(?: Uhr)?$/u)??s.match(/^(\d{1,2}) Uhr(?: (\d{2}))?$/u);
+  if(!m||Number(m[1])>23||Number(m[2]??0)>59)return null;
+  return m[1].padStart(2,'0')+':'+(m[2]??'00');
+}
+
+// Only known explicit opening constraints are graded negatively. This is
+// not a grammar parser; a different continuation remains unassessed.
+function requiresOpeningFailure(task,raw,fallback,level){
+  const item=fallback?task.objective:task, p=item?.prompt?.de??'';
+  const normalized=normalizeLevelAnswer(raw).toLocaleLowerCase('de-DE');
+  const lower=s=>normalizeLevelAnswer(s).toLocaleLowerCase('de-DE');
+  const starts=(value,prefix)=>value.startsWith(prefix)&&
+    (value.length===prefix.length||!/[\p{L}\p{N}_-]/u.test(value[prefix.length]));
+  if((!fallback&&task.kind==='transform'&&(level===2||level===3))||
+     (fallback&&level===2&&task.kind==='translate'&&p.startsWith('Neue Übersetzung:'))){
+    const literal=p.match(/(?:[Bb]eginne mit „([^“]+)“|Aussagesatz mit „([^“]+)“ am Anfang|Aussage mit „([^“]+)“ am Anfang|Stelle „([^“]+)“ an den Anfang|Ersetze den Ort durch „([^“]+)“ am Satzanfang)/u);
+    const prefix=literal?.slice(1).find(Boolean);
+    if(prefix&&starts(lower(item.model.de),lower(prefix))){
+      if(!starts(normalized,lower(prefix)))return true;
+      const stock=!fallback&&level===3&&prefix==='In diesem Beispiel'&&
+        p.match(/^Formuliere aus der Vorlage einen Aussagesatz\. Verwende „(ich|du|wir|ihr)“ als Subjekt,/u);
+      if(stock){
+        const required=stock[1], tail=normalized.slice(lower(prefix).length).trim().split(' '),
+          example=lower(item.model.de).slice(lower(prefix).length).trim().split(' ');
+        if(tail[0]===example[0]&&example[1]===required&&/^(ich|du|wir|ihr)$/u.test(tail[1]??'')&&
+           tail[1]!==required&&!normalized.split(/[^\p{L}]+/u).includes(required)&&
+           !/[,;:]|\b(?:und|oder|aber|denn|sondern)\b/u.test(normalized))return true;
+      }
+    }
+    if(!fallback&&level===3&&/\bbeginne mit dem Verb\b/iu.test(p)&&
+       /^(ich|du|er|sie|es|wir|ihr|wer|was|wann|wo|wohin|woher|warum|wieso|weshalb|wie|wem|wen|welche[rs]?)\b/u.test(normalized))return true;
+  }
+  if(level===3&&task.kind==='dialogue'&&
+    /^Neue Situation: Frage in einer Ja-nein-Frage, ob (Frau Ebert|Herr Sato) dasselbe tut\. Behalte die Details der Notiz bei und stelle das gebeugte Verb an den Anfang\.$/u.test(p)&&
+    (/^(frau ebert|herr sato)\b/u.test(normalized)||
+     /^(wer|was|wann|wo|wohin|woher|warum|wieso|weshalb|wie|wem|wen|welche[rs]?)\b/u.test(normalized)))return true;
+  return false;
+}
+
+// A Level 3 listening alternative asks for an authored, finite tuple of facts.
+function gradeListeningTuple(task,raw){
+  const item=task.objective;
+  if(!Array.isArray(item?.answers)||!item.answers.length||!item.answers.every(a=>a.includes('|')))return null;
+  const fields=item.context?.de?.split('|').map(x=>x.trim())??[];
+  const explicit=item.prompt.de.includes('geforderten Fakten');
+  // Only separately labelled factual fields have independent aliases. The two
+  // interchangeable goods of einkaufen form a coupled pair.
+  const coupled=explicit&&fields[0]==='Ware 1'&&fields[1]==='Ware 2';
+  const numericFields=fields.map((label,i)=>explicit&&clockFields.has(label)&&
+    item.answers.some(a=>numericClock(a.split('|')[i]??'')!==null));
+  const canonical=(value,i)=>{
+    let v=String(value).trim().normalize('NFC').replace(/[’‘]/g,"'").replace(/\s+/gu,' ').replace(/\s*:\s*/gu,':');
+    if(explicit&&/Nummer in Ziffern/i.test(fields[i]??'')&&/^\d(?:[\d ]*\d)?$/u.test(v))v=v.replace(/ /g,'');
+    if(numericFields[i])v=numericClock(v)??v;
+    return v;
+  };
+  const split=a=>normalizeLevelAnswer(a).split('|').map(canonical);
+  const allowed=item.answers.map(split), size=allowed[0].length;
+  if(size<2||size>4||allowed.some(a=>a.length!==size||a.some(v=>!v)))return null;
+  const report=item.prompt.de.includes('Name: Angabe');
+  const input=split(raw);
+  if(input.length!==size||input.some(v=>!v)||(report&&input.some(v=>!/^.+:.+$/u.test(v))))return 'format';
+  if(allowed.some(a=>a.every((v,i)=>v===input[i])))return 'right';
+  if(explicit&&fields.length===size){
+    const aliasesMatch=allowed[0].every((_,i)=>allowed.some(a=>a[i]===input[i]));
+    if(aliasesMatch&&(!coupled||allowed.some(a=>a[0]===input[0]&&a[1]===input[1])))return 'right';
+  }
+  return 'wrong';
+}
+
+// The two numbered primary hearing notes remain open to paraphrase. Only an
+// exact reversal of the two recorded notes is a demonstrably wrong assignment.
+function gradePrimaryListeningNotes(task,raw){
+  const prompt='Schreib für jede Meldung einen Stichpunkt: zuerst die Person oder Sache, danach die Ergänzung. Lass das gebeugte Verb weg. Format: 1: Subjekt | Ergänzung; 2: Subjekt | Ergänzung. Zahlen als Wörter.';
+  if(!task.id?.endsWith('-notes')||task.kind!=='listen'||task.prompt?.de!==prompt||
+     task.audio?.filter(a=>a.role==='prompt').length!==2)return null;
+  const parse=value=>{
+    const m=normalizeLevelAnswer(value).match(/^1\s*:\s*([^|;]+)\|([^|;]+);\s*2\s*:\s*([^|;]+)\|([^|;]+)$/u);
+    if(!m)return null;
+    const parts=m.slice(1).map(v=>v.trim());
+    return parts.every(Boolean)?parts:null;
+  };
+  const input=parse(raw), model=parse(task.model?.de);
+  if(!input||!model)return null;
+  const equal=(a,b)=>a.every((v,i)=>v===b[i]);
+  const allowed=task.answers.map(parse).filter(Boolean);
+  if(allowed.some(p=>equal(input,p)))return 'right';
+  // Do not invent a grammar/semantic parser; this known reversed tuple is
+  // enough to detect a false recording-to-person assignment objectively.
+  if(allowed.some(p=>equal(p,model))&&
+     (model[0]!==model[2]||model[1]!==model[3])&&
+     equal(input,[model[2],model[3],model[0],model[1]]))return 'wrong';
+  return null;
+}
+
+export function gradeLevelAnswer(task,raw,fallback=false,level=2){
+  if(!task||typeof raw!=='string'||raw.length>450)return null;
+  const item=fallback?task.objective:task;
+  if(!item)return null;
+  if(answerMatches(raw,item.answers))return 'right';
+  if(!fallback&&level===3&&task.kind==='listen'){
+    const notes=gradePrimaryListeningNotes(task,raw);
+    if(notes!==null)return notes;
+  }
+  if(fallback&&level===3&&task.kind==='listen'){
+    const tuple=gradeListeningTuple(task,raw);
+    if(tuple!==null)return tuple;
+  }
+  if(!normalizeLevelAnswer(raw))return null;
+  if(requiresOpeningFailure(task,raw,fallback,level))return 'wrong';
+  if(!fallback&&task.objective)return 'unclear';
+  if(fallback&&!item.closed&&item.answers.some(a=>/\s/u.test(a.trim())))return 'unclear';
+  // If the author supplies no objectively finite answer space, unknown is
+  // not wrong. Do not turn guesses or self-reports into scoring evidence.
+  if(!fallback&&(['transform','translate','dialogue','writing'].includes(task.kind)||(level===3&&task.kind==='listen')))return 'unclear';
+  return 'wrong';
+}
+export function levelScore(results){
+  if(!Array.isArray(results)||results.length!==LEVEL_SIZE||!results.every(x=>x===1||x===0))return null;
+  return results.reduce((a,b)=>a+b,0);
+}
+export const levelStars=n=>Number.isInteger(n)&&n>=0&&n<=LEVEL_SIZE?Math.round(5*n/LEVEL_SIZE):0;
+export const displayLevel=({l1,2:l2,3:l3}={})=>l3?.best>=LEVEL_MIN_FIVE?3:l2?.best>=LEVEL_MIN_FIVE?2:l1?1:0;
+export const unlockedLevel=({l1,2:l2}={})=>l2?.best>=LEVEL_MIN_FIVE?3:l1?2:1;
+export const canStartLevel=(bank,progress,id,level)=>levelValue(level)&&unlockedLevel(progress.verbs[id])>=level&&!!bank.get(id)?.[level];
+export function pickLevelRows(entry,previous=[]){
+  const choices=entry.slots.map((slot,i)=>{
+    const past=slot.findIndex(task=>task.id===previous[i]);
+    return slot.slice(past+1).concat(slot.slice(0,past+1));
+  });
+  const used=new Map(), picked=Array(LEVEL_SIZE);
+  function place(slot,visited){
+    for(const candidate of choices[slot]){
+      const key=normalizeLevelAnswer(candidate.model.de);
+      if(visited.has(key))continue;
+      visited.add(key);
+      const owner=used.get(key);
+      if(owner===undefined||place(owner,visited)){
+        used.set(key,slot);picked[slot]=candidate.id;return true;
+      }
+    }
+    return false;
+  }
+  for(let i=0;i<choices.length;i++)if(!place(i,new Set()))return null;
+  return picked;
+}
+export function assessedL1History(log){
+  const results=new Set();
+  for(const [,lane,id,positions,date] of log?.rounds??[]){
+    if(lane!=='verb'||date===null||![6,11].includes(positions.length)||
+       !positions.every(([pos,,ok],i)=>pos===i&&typeof ok==='boolean'))continue;
+    if(Math.round(5*positions.filter(([, ,ok])=>ok).length/positions.length)===5)results.add(id);
+  }
+  return results;
+}
+export function isBankRound(bank,round){
+  if(!round)return false;
+  const level=bank.get(round.id)?.[round.level];
+  if(!level)return false;
+  const items=round.picked.map(id=>level.byId.get(id));
+  return items.every((task,i)=>task&&(round.errors||task.slot===i+1))&&
+    (!round.objective||!!items[round.i]?.objective);
+}
+export function planVerbDay(verbs,progress,bank,{due=[],fresh=[],day=0}={}){
+  const allIds=new Set(verbs.map(x=>x.id));
+  const valid=xs=>Array.from(new Set(xs)).filter(id=>allIds.has(id));
+  const levels=verbs.map(({id})=>{
+    const data=progress.verbs[id], level=unlockedLevel(data);
+    return level>1&&displayLevel(data)<level&&canStartLevel(bank,progress,id,level)?{id,level,lane:'open'}:null;
+  }).filter(Boolean);
+  const rev=id=>{
+    const data=progress.verbs[id], level=[3,2].find(n=>canStartLevel(bank,progress,id,n)&&data?.[n]?.errors?.length)??1;
+    return {id,level,lane:'due'};
+  };
+  const rotate=xs=>xs.length?xs.slice(day%xs.length).concat(xs.slice(0,day%xs.length)):xs;
+  const stock=[valid(due).map(rev),rotate(valid(fresh)).map(id=>({id,level:1,lane:'new'})),rotate(levels)];
+  const out=[], seen=new Set();
+  for(let i=0;i<2;i++)for(const rows of stock){
+    const row=rows.find(x=>!seen.has(x.id));
+    if(row){out.push(row);seen.add(row.id);}
+  }
+  return out;
+}
+
+// A day advances only after its currently launched item reaches its terminal
+// screen. A cancelled launch, stale history entry or unrelated round cannot
+// consume that position.
+export function matchesDailyCompletion(queue,index,completed,attempt,round){
+  const item=queue[index];
+  return !!item&&index===completed+1&&!!attempt&&!!round&&attempt.index===index&&
+    typeof attempt.token==='string'&&attempt.token.length>0&&attempt.token===round.token&&
+    item.id===attempt.id&&item.id===round.id&&item.level===attempt.level&&item.level===round.level&&
+    item.lane===attempt.lane&&item.lane===round.lane;
+}

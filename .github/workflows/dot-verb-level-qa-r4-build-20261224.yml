@@ -1,0 +1,44 @@
+name: Verben QA Runde 4 – geprüften Stand sichern
+on:
+  push:
+    branches: ['dot/verb-level-qa-r4-build-20261224']
+permissions:
+  contents: write
+concurrency:
+  group: verb-level-qa-r4-build-20261224
+  cancel-in-progress: false
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Exakten Kandidaten rekonstruieren, testen und sichern
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 'e10862517482797da87b1ebfa6c967f1ff7a6f3f'
+          git archive HEAD .qa-verb-r4-payload | tar -x -C "$RUNNER_TEMP"
+          git checkout --detach e10862517482797da87b1ebfa6c967f1ff7a6f3f
+          payload="$RUNNER_TEMP/.qa-verb-r4-payload"
+          python3 "$payload/apply.py" data/verb-levels-v1.json "$payload/bank-delta.b64"
+          cp "$payload/data/v17-source/batch-2.txt" "data/v17-source/batch-2.txt"
+          cp "$payload/data/v17-source/batch-3.txt" "data/v17-source/batch-3.txt"
+          base64 -d "$payload/data/verb-vertiefung-v1.json.gz.b64" | gzip -d > "data/verb-vertiefung-v1.json"
+          cp "$payload/index.html" "index.html"
+          base64 -d "$payload/modules/learning-ui.js.gz.b64" | gzip -d > "modules/learning-ui.js"
+          cp "$payload/modules/verb-level-model.js" "modules/verb-level-model.js"
+          cp "$payload/tests/verb-r3-content.test.js" "tests/verb-r3-content.test.js"
+          cp "$payload/tests/verb-r4-logic.test.js" "tests/verb-r4-logic.test.js"
+          node --test tests/verb-r1-level-qa.test.js tests/verb-r3-content.test.js tests/verb-r3-logic.test.js tests/verb-levels.test.js tests/verb-insights-model.test.js tests/verb-exercise-media.test.js tests/verb-level-bank.test.js tests/verb-r4-logic.test.js
+          git add -A
+          test "$(git write-tree)" = '3da4446a5970a9d03b621e5af98a0c09cb4f207d'
+          test -z "$(git ls-remote --heads origin refs/heads/dot/verb-level-qa-r4-20261224)"
+          git -c user.name='A1 QA' -c user.email='a1-qa@users.noreply.github.com' commit -m 'QA: vierte Prüfrunde der Verben-Level'
+          git push origin HEAD:refs/heads/dot/verb-level-qa-r4-20261224
+          git rev-parse HEAD HEAD^{tree}
