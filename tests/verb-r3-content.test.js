@@ -41,8 +41,36 @@ const r10Gender=[
   ["Wir geben die Bücher bei der Bibliothekarin ab.","我们把书交给图书管理员。","我们把书交给女图书管理员。",[["abgeben",2,"l2-s06-a",false],["abgeben",2,"l2-s10-b",false],["abgeben",3,"l3-s05-a",false],["abgeben",3,"l3-s11-a",true],["abgeben",3,"l3-s11-b",false],["abgeben",3,"l3-s12-a",true],["abgeben",3,"l3-s12-b",false]],[["abgeben",3]],null],
 ];
 
-function beforeR10(){
+// R11 preserves the exact original key, German model and recording for each clarified cue.
+const r11Cues=[
+  ["mitkommen",2,"l2-s07-a",[["model","zh","你们明天和我们一起去湖边吗？","你们一起来吗？"],["context","zh","你们明天和我们一起去湖边吗？","你们一起来吗？"]]],
+  ["mitkommen",2,"l2-s02-b",[["model","zh","你们明天和我们一起去湖边吗？","你们一起来吗？"],["context","zh","你们明天和我们一起去湖边吗？","你们一起来吗？"]]],
+  ["mitkommen",3,"l3-s06-a",[["model","zh","你们明天和我们一起去湖边吗？ / 你要一起去市场吗？","你们一起来吗？ / 你要一起去市场吗？"],["context","zh","你们明天和我们一起去湖边吗？ / 你要一起去市场吗？","你们一起来吗？ / 你要一起去市场吗？"]]],
+  ["leben",2,"l2-s12-a",[["model","zh","莉娜住在一座城市里。","她住在一座城市里。"]]],
+  ["leben",2,"l2-s08-b",[["model","zh","莉娜住在一座城市里。","她住在一座城市里。"],["context","zh","莉娜住在一座城市里。","她住在一座城市里。"]]],
+  ["sehen",3,"l3-s06-a",[["model","zh","你们看到出租车后面的公交车了吗？ / 本在汽车站看见谁了？","你们看见它在出租车后面了吗？ / 本在汽车站看见谁了？"],["context","zh","你们看到出租车后面的公交车了吗？ / 本在汽车站看见谁了？","你们看见它在出租车后面了吗？ / 本在汽车站看见谁了？"],["prompt","de","Übersetze die Angaben vollständig. Verwende die passende Verbform.","Übersetze die Angaben vollständig. Verwende die passende Verbform. Beziehe dich im ersten Satz mit einem Pronomen auf den Bus."],["prompt","zh","完整翻译所给的信息，使用合适的动词形式。","完整翻译所给的信息，使用合适的动词形式。 第一句请用代词指代公交车。"]]],
+  ["verkaufen",3,"l3-s04-a",[["model","zh","他们今天把婴儿车卖掉。 / 莉娅在跳蚤市场卖自己的旧外套。","他们今天把它卖掉。 / 莉娅在跳蚤市场卖自己的旧外套。"],["context","zh","他们今天把婴儿车卖掉。 / 莉娅在跳蚤市场卖自己的旧外套。","他们今天把它卖掉。 / 莉娅在跳蚤市场卖自己的旧外套。"],["prompt","de","Übersetze die Angaben vollständig. Verwende die passende Verbform.","Übersetze die Angaben vollständig. Verwende die passende Verbform. Beziehe dich im ersten Satz mit einem Pronomen auf den Kinderwagen."],["prompt","zh","完整翻译所给的信息，使用合适的动词形式。","完整翻译所给的信息，使用合适的动词形式。 第一句请用代词指代婴儿车。"]]],
+  ["vermieten",3,"l3-s04-a",[["model","zh","他们九月起出租这个房间。 / 我们把以前的店铺租给一家人。","他们从九月起把它租出去。 / 我们把以前的店铺租给一家人。"],["context","zh","他们九月起出租这个房间。 / 我们把以前的店铺租给一家人。","他们从九月起把它租出去。 / 我们把以前的店铺租给一家人。"],["prompt","de","Übersetze die Angaben vollständig. Verwende die passende Verbform.","Übersetze die Angaben vollständig. Verwende die passende Verbform. Beziehe dich im ersten Satz mit einem Pronomen auf das Zimmer."],["prompt","zh","完整翻译所给的信息，使用合适的动词形式。","完整翻译所给的信息，使用合适的动词形式。 第一句请用代词指代房间。"]]],
+  ["machen",2,"l2-s05-a",[["prompt","de","Ergänze „an“ und den bestimmten Artikel.","Ergänze „an“ und den bestimmten Artikel. Gemeint ist das Meer."],["prompt","zh","在空格中填入介词 „an“ 和正确的定冠词。","在空格中填入介词 „an“ 和正确的定冠词。 这里指的是海。"]]],
+  ["fliegen",2,"l2-s06-b",[["prompt","de","Ergänze „über“ und den bestimmten Artikel.","Ergänze „über“ und den bestimmten Artikel. Gemeint ist ein Gewässer im Landesinneren, nicht das Meer. Die Vögel fliegen von einem Ufer zum anderen."],["prompt","zh","在空格中填入介词 „über“ 和正确的定冠词。","在空格中填入介词 „über“ 和正确的定冠词。 这里指的是内陆的湖，不是海。 鸟从湖的一岸飞到另一岸。"]]],
+  ["vermieten",2,"l2-s06-a",[["prompt","de","Ergänze „an“ und den bestimmten Artikel. Eine passende Kurzform geht auch.","Ergänze „an“ und den bestimmten Artikel. Eine passende Kurzform geht auch. Gemeint ist ein Gewässer im Landesinneren, nicht das Meer."],["prompt","zh","在空格中填入介词 „an“ 和正确的定冠词；也可填写合适的缩合形式。","在空格中填入介词 „an“ 和正确的定冠词；也可填写合适的缩合形式。 这里指的是内陆的湖，不是海。"]]],
+  ["vermieten",2,"l2-s05-b",[["prompt","de","Ergänze „an“ und den bestimmten Artikel. Eine passende Kurzform geht auch.","Ergänze „an“ und den bestimmten Artikel. Eine passende Kurzform geht auch. Gemeint ist ein Gewässer im Landesinneren, nicht das Meer."],["prompt","zh","在空格中填入介词 „an“ 和正确的定冠词；也可填写合适的缩合形式。","在空格中填入介词 „an“ 和正确的定冠词；也可填写合适的缩合形式。 这里指的是内陆的湖，不是海。"]]],
+  ["fahren",2,"l2-s05-b",[["prompt","de","Ergänze „zu“ und den bestimmten Artikel. Eine passende Kurzform geht auch.","Ergänze „zu“ und den bestimmten Artikel. Eine passende Kurzform geht auch. Gemeint ist ein Gewässer im Landesinneren, nicht das Meer."],["prompt","zh","在空格中填入介词 „zu“ 和正确的定冠词；也可填写合适的缩合形式。","在空格中填入介词 „zu“ 和正确的定冠词；也可填写合适的缩合形式。 这里指的是内陆的湖，不是海。"]]]
+];
+function beforeR11(){
   const restored=structuredClone(bank);
+  for(const [verb,level,id,fields] of r11Cues){
+    const task=restored.verbs[verb][level].find(r=>r.id===id);
+    for(const [role,lang,oldText,newText] of fields){
+      assert.equal(task[role][lang],newText,verb+'/'+id+' '+role+'.'+lang);
+      task[role][lang]=oldText;
+    }
+  }
+  return restored;
+}
+
+function beforeR10(){
+  const restored=beforeR11();
   for(const [de,old,fixed,locations] of r10Gender)for(const [verb,level,id,objective] of locations){
     const row=restored.verbs[verb][level].find(r=>r.id===id);
     const task=objective?row.objective:row;
@@ -587,4 +615,21 @@ test('R10 explicit feminine reference in exact Chinese cues removes ambiguity wi
     for(const [verb,slot] of extraLocations)extras.add(verb+'/'+slot);
   }
   assert.deepEqual([rows.size,fields,extras.size,previouslyAmbiguous],[57,114,6,6]);
+});
+
+test('R11 clarifies isolated Chinese cues and the intended sense and case of See without changing accepted answers',()=>{
+  const before=beforeR11();
+  assert.equal(digest(JSON.stringify(before)+'\n'),'417e6a45136787d33b89d91a99014eedc4a8121cca4d7d1d0dd200afb8f0dd96');
+  assert.equal(digest(read('verb-vertiefung-v1.json')),'a4b57f3f680b0947e98ba731dbdb59854d08d0b3823781a055dff6a2c5a8bed6');
+  const negatives={"machen/l2-s05-a":["an dem","am"],"fliegen/l2-s06-b":["über dem","über die"],"vermieten/l2-s06-a":["an der"],"vermieten/l2-s05-b":["an der"],"fahren/l2-s05-b":["zu den"]};
+  const ids=new Set();
+  let fields=0;
+  for(const [verb,level,id,edits] of r11Cues){
+    const key=verb+'/'+id, task=row(verb,level,id);
+    ids.add(key);
+    fields+=edits.length;
+    for(const answer of task.answers)assert.equal(gradeLevelAnswer(task,answer,false,level),'right',key+' '+answer);
+    for(const answer of negatives[key]??[])assert.equal(gradeLevelAnswer(task,answer,false,level),'wrong',key+' '+answer);
+  }
+  assert.deepEqual([ids.size,fields,Object.keys(negatives).length],[13,31,5]);
 });
