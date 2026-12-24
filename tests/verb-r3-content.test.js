@@ -21,6 +21,43 @@ const r6Delta=[["trinken","2","l2-s06-a",[[["answers"],["Vor dem"],["Vor dem","V
 const r6Vertiefung=[["kommen",5,[[["cueZh"],"从说话者的角度表达妹妹来自己家。","从说话者的角度表达姐姐或妹妹来自己家。"]]],["antworten",5,[[["cueZh"],"奶奶问明天来不来；你会来，十点左右到。","奶奶或外婆问明天来不来；你会来，十点左右到。"],[["modelZh"],"奶奶问：“你明天来吗？”我回复：“来，十点左右。”","奶奶或外婆问：“你明天来吗？”我回复：“来，十点左右。”"]]],["danken",2,[[["cueZh"],"问两位朋友是否感谢奶奶送的礼物。","问两位朋友是否感谢奶奶或外婆送的礼物。"]]],["erzählen",2,[[["cueZh"],"问孩子在跟爷爷说什么。","问孩子在跟爷爷或外公说什么。"]]],["frühstücken",1,[[["cueZh"],"出发前，我和妹妹在火车站吃早餐。","出发前，我和姐姐或妹妹在火车站吃早餐。"]]],["gefallen",1,[[["cueZh"],"我姐姐喜欢这两幅画。","我姐姐或妹妹喜欢这两幅画。"]]],["gefallen",3,[[["cueZh"],"我儿子喜欢这件大衣，他妹妹不喜欢。选词形。","我儿子喜欢这件大衣，他姐姐或妹妹不喜欢。选词形。"]]],["kennen",3,[[["cueZh"],"尼娜认识我哥哥，他们来自同一个合唱团。选词形。","尼娜通过合唱团认识我的哥哥或弟弟。选词形。"]]],["tanzen",3,[[["cueZh"],"我和妹妹是舞伴。请选择合适的介词。","我和姐姐或妹妹是舞伴。请选择合适的介词。"]]]];
 
 
+// R8 makes the explicit owner visible in two Chinese cues and their source records.
+const r8Possession=[
+  ['leben','leben',[[2,'l2-s08-a'],[2,'l2-s01-b'],[3,'l3-s06-a']],'祖父母住在德国'],
+  ['rad-fahren','Rad fahren',[[2,'l2-s08-a'],[2,'l2-s07-b'],[3,'l3-s04-b']],'邻居常骑车'],
+];
+function beforeR8(){
+  const restored=JSON.parse(JSON.stringify(bank));
+  for(const [verb,,targets,zh] of r8Possession)for(const [level,id] of targets){
+    const task=restored.verbs[verb][level].find(r=>r.id===id);
+    assert.match(task.model.de,/Meine (Großeltern|Nachbarn) /u,verb+' '+id);
+    for(const key of ['model','context']){
+      const fixed='我的'+zh+'。';
+      assert.ok(task[key].zh.endsWith(fixed),verb+' '+id+' '+key);
+      task[key].zh=task[key].zh.slice(0,-fixed.length)+zh+'。';
+    }
+  }
+  return restored;
+}
+function sourceBeforeR8(n){
+  const raw=read('v17-source/batch-'+n+'.txt');
+  if(n!==3)return raw;
+  let changed=0;
+  const result=raw.split('\n').map(line=>{
+    const cols=line.split('|'), entry=r8Possession.find(([,source])=>source===cols[0]);
+    if(!entry)return line;
+    const zh=entry[3], segments=cols[4].split('§');
+    assert.match(cols[3].split('§')[5],/^Meine (Großeltern|Nachbarn) /u);
+    assert.equal(segments[5],'我的'+zh,cols[0]);
+    segments[5]=zh;
+    cols[4]=segments.join('§');
+    changed++;
+    return cols.join('|');
+  }).join('\n');
+  assert.equal(changed,2);
+  return result;
+}
+
 // Invert only the authorized R7 fields to the byte-pinned R6 candidate.
 const r7Mia={"abholen":[["2","l2-s02-a",1],["2","l2-s12-b",0],["3","l3-s06-a",1]],"anklicken":[["2","l2-s02-a",1],["2","l2-s12-b",0]],"ausfüllen":[["2","l2-s02-a",1],["2","l2-s12-b",0],["3","l3-s06-a",1]],"benutzen":[["2","l2-s02-a",1],["2","l2-s06-b",1],["3","l3-s06-a",1]],"besichtigen":[["2","l2-s05-a",1],["2","l2-s02-b",1],["3","l3-s06-a",1]],"besuchen":[["2","l2-s02-a",1],["2","l2-s12-b",0],["3","l3-s06-a",1]],"bleiben":[["2","l2-s02-a",1],["2","l2-s11-b",0]],"danken":[["2","l2-s02-a",1],["2","l2-s12-b",0],["3","l3-s06-a",1]],"hören":[["2","l2-s02-a",1],["2","l2-s12-b",0],["3","l3-s06-a",1]]};
 const r7Jackets=[[2,'l2-s09-a',true],[2,'l2-s09-b',true],[3,'l3-s11-a',false],[3,'l3-s11-b',true]];
@@ -28,7 +65,7 @@ const r7Jacket='我明天穿我的蓝色夹克。';
 const r7ShortDE=' Eine passende Kurzform geht auch.';
 const r7ShortZH='；也可填写合适的缩合形式。';
 function beforeR7(){
-  const restored=JSON.parse(JSON.stringify(bank));
+  const restored=beforeR8();
   let names=0,nameFields=0,jacketFields=0,short=0,answers=0;
   for(const [v,targets] of Object.entries(r7Mia))for(const [level,id,withContext] of targets){
     const task=restored.verbs[v][level].find(r=>r.id===id);
@@ -65,7 +102,7 @@ function beforeR7(){
   return restored;
 }
 function sourceBeforeR7(n){
-  const raw=read('v17-source/batch-'+n+'.txt');
+  const raw=sourceBeforeR8(n);
   if(n>2)return raw;
   let changed=0;
   const result=raw.split('\n').map(line=>{
@@ -365,7 +402,7 @@ test('R7 repaired cues and case wording reconstruct the exact prior bank and sou
   assert.equal(digest(JSON.stringify(beforeR7())+'\n'),'4ac02aa1054cb751fb3a4da1f7d3c873a3fb962a2e9cb8c9c63fb072053ab601');
   assert.equal(digest(sourceBeforeR7(1)),'35e764dd1d95a3a4f17b1a559097c40312150f32bea71ec0246f17318d774e69');
   assert.equal(digest(sourceBeforeR7(2)),'aeab0671b277e262af214fc01ce1aee65ac21bc2e64ee17ec5569419c41431c9');
-  assert.equal(digest(read('verb-levels-v1.json')),'7a4178e39d54766d4899fb7374a4f6384c8de808c32cb3de25076bf650a19464');
+  assert.equal(digest(JSON.stringify(beforeR8())+'\n'),'7a4178e39d54766d4899fb7374a4f6384c8de808c32cb3de25076bf650a19464');
   assert.equal(digest(read('v17-source/batch-1.txt')),'4755b057575e6999170881110d3e163790e6af91a8807d79322fa40db1376a76');
   assert.equal(digest(read('v17-source/batch-2.txt')),'21d9be4cd80778b733b76da629e605e3fc71e1854c80cbf1dfbcdde3e769ec6b');
 
@@ -385,4 +422,17 @@ test('R7 repaired cues and case wording reconstruct the exact prior bank and sou
   assert.ok(shortTask.prompt.de.endsWith(r7ShortDE));
   assert.ok(shortTask.prompt.zh.endsWith(r7ShortZH));
   assert.equal(gradeLevelAnswer(shortTask,'Vorm',false,2),'right');
+});
+
+test('R8 restores explicit ownership only in the six selected variants and two source lines',()=>{
+  assert.equal(digest(read('verb-levels-v1.json')),'4083cb7858441d3a7420f54b4b3208aa436071f61779ad74b755ecb541166525');
+  assert.equal(digest(read('v17-source/batch-3.txt')),'174e9a7a9f31eddc80937b3e3565b3c5780ab1b5322e74af8cb314c2efb72635');
+  assert.equal(digest(sourceBeforeR8(3)),'cfa96cd63f4365645a271a26399f395430ae52e94f12db3730951f413b74e8f4');
+  const neighbor=row('bringen',2,'l2-s08-a');
+  assert.equal(neighbor.model.de,'Die Nachbarn bringen uns einen Kuchen.');
+  assert.equal(neighbor.model.zh,'邻居们给我们带来一个蛋糕。');
+  for(const [verb,,targets] of r8Possession)for(const [level,id] of targets){
+    const task=row(verb,level,id);
+    for(const answer of task.answers)assert.equal(gradeLevelAnswer(task,answer,false,level),'right',verb+' '+id);
+  }
 });
