@@ -131,9 +131,17 @@ function requiresOpeningFailure(task,raw,fallback,level){
       if(stock){
         const required=stock[1], tail=normalized.slice(lower(prefix).length).trim().split(' '),
           example=lower(item.model.de).slice(lower(prefix).length).trim().split(' ');
-        if(tail[0]===example[0]&&example[1]===required&&/^(ich|du|wir|ihr)$/u.test(tail[1]??'')&&
+        if(example[1]===required&&/^(ich|du|wir|ihr)$/u.test(tail[1]??'')&&
            tail[1]!==required&&!normalized.split(/[^\p{L}]+/u).includes(required)&&
-           !/[,;:]|\b(?:und|oder|aber|denn|sondern)\b/u.test(normalized))return true;
+           !/[,;:]|\b(?:und|oder|aber|denn|sondern)\b/u.test(normalized)){
+          if(tail[0]===example[0])return true;
+          // An explicit subject instruction remains violated when the learner
+          // conjugates for the other subject. Grade only the identical simple
+          // model continuation; unrecognized paraphrases are not interpreted.
+          const simple=/^in diesem beispiel (\p{L}+) (ich|du|wir|ihr) (.+)$/u;
+          const answer=normalized.match(simple), model=lower(item.model.de).match(simple);
+          if(answer&&model&&model[2]===required&&answer[2]!==required&&answer[3]===model[3])return true;
+        }
       }
     }
     if(!fallback&&level===3&&/\bbeginne mit dem Verb\b/iu.test(p)&&

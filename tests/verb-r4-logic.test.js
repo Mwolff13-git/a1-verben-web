@@ -52,7 +52,7 @@ globalThis.fetch=async url=>{
 };
 dom();
 const {boot}=await import(new URL('modules/learning-ui.js',app));
-const {createLevelBank,pickLevelRows,gradeLevelAnswer}=await import(new URL('modules/verb-level-model.js',app));
+const {createLevelBank,pickLevelRows,gradeLevelAnswer,normalizeLevelAnswer}=await import(new URL('modules/verb-level-model.js',app));
 const {LEVELS_KEY,validateLevels}=await import(new URL('modules/verb-level-store.js',app));
 const {blank}=await import(new URL('modules/learning-model.js',app));
 const data=JSON.parse(read('data/verb-levels-v1.json'));
@@ -216,4 +216,52 @@ test('R5 overview advanced filters distinguish loading, failure, retry and true 
   overviewFilter(mount,'gv-level-filter','3');assert.match(count.textContent,/0 Verben/);assert.match(list.innerHTML,/Kein Treffer/);
   click(mount,'resetFilters');assert.match(count.textContent,/152 Verben/);
   assert.equal(levelRequests,3);assert.doesNotMatch(list.innerHTML,/Aufgaben erneut laden/);
+});
+
+
+// R6: check repeated stock-transform patterns as a single corpus invariant.
+test('R6 explicit stock subject constraints reject all same-tail sibling models without rejecting authored answers',()=>{
+  const lower=s=>normalizeLevelAnswer(s).toLocaleLowerCase('de-DE');
+  const simple=/^in diesem beispiel (\p{L}+) (ich|du|wir|ihr) (.+)$/u;
+  let pairs=0,affected=0,answers=0;
+  for(const [verb,levels] of Object.entries(data.verbs)){
+    for(const level of [2,3])for(const task of levels[level]){
+      for(const fallback of [false,true]){
+        if(fallback&&!task.objective)continue;
+        for(const answer of (fallback?task.objective:task).answers){
+          assert.equal(gradeLevelAnswer(task,answer,fallback,level),'right',verb+' '+task.id+' '+answer);
+          answers++;
+        }
+      }
+    }
+    for(const task of levels[3]){
+      const required=task.kind==='transform'&&task.prompt.de.match(/^Formuliere aus der Vorlage einen Aussagesatz\. Verwende „(ich|du|wir|ihr)“ als Subjekt,/u)?.[1];
+      const expected=lower(task.model.de).match(simple);
+      if(!required||!expected||expected[2]!==required)continue;
+      const candidates=new Set();
+      for(const sibling of levels[3]){
+        const raw=lower(sibling.model.de),actual=raw.match(simple);
+        if(!actual||actual[1]===expected[1]||actual[2]===required||actual[3]!==expected[3]||
+           raw.split(/[^\p{L}]+/u).includes(required)||/[,;:]|\b(?:und|oder|aber|denn|sondern)\b/u.test(raw))continue;
+        candidates.add(sibling.model.de);
+      }
+      if(candidates.size)affected++;
+      for(const candidate of candidates){
+        assert.equal(gradeLevelAnswer(task,candidate,false,3),'wrong',verb+' '+task.id+' '+candidate);
+        pairs++;
+      }
+    }
+  }
+  assert.equal(affected,312);
+  assert.equal(pairs,928);
+  assert.ok(answers>=10036);
+  const task=bank.get('sein')[3].byId.get('l3-s01-a-context');
+  assert.equal(gradeLevelAnswer(task,'In diesem Beispiel seid ihr heute zu Hause.',false,3),'wrong');
+  assert.equal(gradeLevelAnswer(task,' In diesem Beispiel  SEID ihr heute zu Hause! ',false,3),'wrong');
+  assert.equal(gradeLevelAnswer(task,'In diesem Beispiel seid ihr jetzt zu Hause.',false,3),'unclear','different continuation');
+  assert.equal(gradeLevelAnswer({...task,prompt:{...task.prompt,de:'Formuliere einen Aussagesatz.'}},'In diesem Beispiel seid ihr heute zu Hause.',false,3),'unclear','no explicit subject constraint');
+  for(const tail of ['heute zu Hause und morgen unterwegs','heute zu Hause, weil es regnet','heute zu Hause, wo ich wohne','heute dort; morgen verreisen wir','heute dort: Das stimmt','heute dort, obwohl ich lieber draußen wäre']){
+    const example={...task,model:{...task.model,de:'In diesem Beispiel bin ich '+tail+'.'}};
+    assert.equal(gradeLevelAnswer(example,'In diesem Beispiel seid ihr '+tail+'.',false,3),'unclear','guard: '+tail);
+  }
 });
