@@ -21,13 +21,54 @@ const r6Delta=[["trinken","2","l2-s06-a",[[["answers"],["Vor dem"],["Vor dem","V
 const r6Vertiefung=[["kommen",5,[[["cueZh"],"从说话者的角度表达妹妹来自己家。","从说话者的角度表达姐姐或妹妹来自己家。"]]],["antworten",5,[[["cueZh"],"奶奶问明天来不来；你会来，十点左右到。","奶奶或外婆问明天来不来；你会来，十点左右到。"],[["modelZh"],"奶奶问：“你明天来吗？”我回复：“来，十点左右。”","奶奶或外婆问：“你明天来吗？”我回复：“来，十点左右。”"]]],["danken",2,[[["cueZh"],"问两位朋友是否感谢奶奶送的礼物。","问两位朋友是否感谢奶奶或外婆送的礼物。"]]],["erzählen",2,[[["cueZh"],"问孩子在跟爷爷说什么。","问孩子在跟爷爷或外公说什么。"]]],["frühstücken",1,[[["cueZh"],"出发前，我和妹妹在火车站吃早餐。","出发前，我和姐姐或妹妹在火车站吃早餐。"]]],["gefallen",1,[[["cueZh"],"我姐姐喜欢这两幅画。","我姐姐或妹妹喜欢这两幅画。"]]],["gefallen",3,[[["cueZh"],"我儿子喜欢这件大衣，他妹妹不喜欢。选词形。","我儿子喜欢这件大衣，他姐姐或妹妹不喜欢。选词形。"]]],["kennen",3,[[["cueZh"],"尼娜认识我哥哥，他们来自同一个合唱团。选词形。","尼娜通过合唱团认识我的哥哥或弟弟。选词形。"]]],["tanzen",3,[[["cueZh"],"我和妹妹是舞伴。请选择合适的介词。","我和姐姐或妹妹是舞伴。请选择合适的介词。"]]]];
 
 
+// R9 supplies the explicitly named person in two translation cues and one mirrored dialogue note.
+const r9Mia=[
+  ['anklicken',' / 她点击第一个单词。',' / 米娅点击第一个单词。'],
+  ['bleiben',' / 她在这里再待一小时。',' / 米娅在这里再待一小时。'],
+];
+const r9Note='对方回答的大意：我们周一把表格交给她。她周五不在。';
+const r9TeacherNote='对方回答的大意：我们周一把表格交给那位女老师。她周五不在。';
+const r9Police=[[2,'l2-s09-a'],[2,'l2-s10-b'],[3,'l3-s05-a']];
+const r9PoliceOld='警员在长椅下找到钥匙。', r9PoliceFixed='女警察在长椅下找到钥匙。';
+function extraBeforeR9(){
+  const extra=JSON.parse(read('verb-vertiefung-v1.json'));
+  const task=extra.find(e=>e.verbId==='finden').items.find(r=>r.slot===3);
+  assert.equal(task.modelZh,r9PoliceFixed);
+  task.modelZh=r9PoliceOld;
+  return extra;
+}
+function beforeR9(){
+  const restored=JSON.parse(JSON.stringify(bank));
+  for(const [verb,old,fixed] of r9Mia){
+    const task=restored.verbs[verb][3].find(r=>r.id==='l3-s06-a');
+    for(const key of ['model','context']){
+      assert.ok(task[key].zh.endsWith(fixed),verb+' '+key);
+      task[key].zh=task[key].zh.slice(0,-fixed.length)+old;
+    }
+  }
+  const primary=restored.verbs.geben[3].find(r=>r.id==='l3-s10-a');
+  const parallel=restored.verbs.geben[3].find(r=>r.id==='l3-s10-b');
+  for(const task of [primary,parallel.objective]){
+    assert.equal(task.context.zh,r9TeacherNote);
+    task.context.zh=r9Note;
+  }
+  for(const [level,id] of r9Police){
+    const task=restored.verbs.finden[level].find(r=>r.id===id);
+    for(const key of ['model','context']){
+      assert.ok(task[key].zh.endsWith(r9PoliceFixed),id+' '+key);
+      task[key].zh=task[key].zh.slice(0,-r9PoliceFixed.length)+r9PoliceOld;
+    }
+  }
+  return restored;
+}
+
 // R8 makes the explicit owner visible in two Chinese cues and their source records.
 const r8Possession=[
   ['leben','leben',[[2,'l2-s08-a'],[2,'l2-s01-b'],[3,'l3-s06-a']],'祖父母住在德国'],
   ['rad-fahren','Rad fahren',[[2,'l2-s08-a'],[2,'l2-s07-b'],[3,'l3-s04-b']],'邻居常骑车'],
 ];
 function beforeR8(){
-  const restored=JSON.parse(JSON.stringify(bank));
+  const restored=beforeR9();
   for(const [verb,,targets,zh] of r8Possession)for(const [level,id] of targets){
     const task=restored.verbs[verb][level].find(r=>r.id===id);
     assert.match(task.model.de,/Meine (Großeltern|Nachbarn) /u,verb+' '+id);
@@ -127,7 +168,7 @@ function beforeR6(){
   return restored;
 }
 function extraBeforeR6(){
-  const extra=JSON.parse(read('verb-vertiefung-v1.json'));
+  const extra=extraBeforeR9();
   for(const [v,slot,fields] of r6Vertiefung) restoreR5Fields(extra.find(e=>e.verbId===v).items.find(x=>x.slot===slot),fields,v+' '+slot);
   return extra;
 }
@@ -325,7 +366,7 @@ test('R6 exact inverse restores R5 and all source, model audio and earlier answe
   assert.equal(r6Delta.length,21);
   assert.equal(r6Vertiefung.length,9);
   assert.equal(digest(JSON.stringify(beforeR7())+'\n'),'4ac02aa1054cb751fb3a4da1f7d3c873a3fb962a2e9cb8c9c63fb072053ab601');
-  assert.equal(digest(read('verb-vertiefung-v1.json')),'62776b5a50f83c502732f0b71742ca5744b7cee687c57f0a2d51517a130aea10');
+  assert.equal(digest(JSON.stringify(extraBeforeR9())+'\n'),'62776b5a50f83c502732f0b71742ca5744b7cee687c57f0a2d51517a130aea10');
   assert.equal(digest(JSON.stringify(beforeR6())+'\n'),'7a33b01690b2796b4abe4d5afa88d1cb53248c941164624cf36bee775e3b3764');
   assert.equal(digest(JSON.stringify(extraBeforeR6())+'\n'),'893ffcf92f0f582abb43ba1ba6c85b0cc00ee1f5c1c7163a4a3dbca66ebca875');
   let aliases=0,contexts=0,possessives=0;
@@ -425,7 +466,7 @@ test('R7 repaired cues and case wording reconstruct the exact prior bank and sou
 });
 
 test('R8 restores explicit ownership only in the six selected variants and two source lines',()=>{
-  assert.equal(digest(read('verb-levels-v1.json')),'4083cb7858441d3a7420f54b4b3208aa436071f61779ad74b755ecb541166525');
+  assert.equal(digest(JSON.stringify(beforeR9())+'\n'),'4083cb7858441d3a7420f54b4b3208aa436071f61779ad74b755ecb541166525');
   assert.equal(digest(read('v17-source/batch-3.txt')),'174e9a7a9f31eddc80937b3e3565b3c5780ab1b5322e74af8cb314c2efb72635');
   assert.equal(digest(sourceBeforeR8(3)),'cfa96cd63f4365645a271a26399f395430ae52e94f12db3730951f413b74e8f4');
   const neighbor=row('bringen',2,'l2-s08-a');
@@ -435,4 +476,39 @@ test('R8 restores explicit ownership only in the six selected variants and two s
     const task=row(verb,level,id);
     for(const answer of task.answers)assert.equal(gradeLevelAnswer(task,answer,false,level),'right',verb+' '+id);
   }
+});
+
+test('R9 names Mia across sentence boundaries, identifies the teacher in the question cues, and preserves the explicit gender of Polizistin',()=>{
+  assert.equal(digest(read('verb-levels-v1.json')),'6a6cedd376cc4c3a88e4bc31304c55334179a2f3143fefdf258588537d03a7e4');
+  const all=Object.values(bank.verbs).flatMap(levels=>[...levels[2],...levels[3]]);
+  assert.equal(all.length,6504);
+  for(const task of all)for(const part of [task,task.objective].filter(Boolean)){
+    if(/\bMia\b/u.test(part.model.de))assert.match(part.model.zh,/米娅/u,task.id);
+  }
+  for(const [verb,,fixed] of r9Mia){
+    const task=row(verb,3,'l3-s06-a');
+    assert.match(task.model.de,/\. Mia /u);
+    assert.ok(task.model.zh.endsWith(fixed)&&task.context.zh.endsWith(fixed));
+    for(const answer of task.answers)assert.equal(gradeLevelAnswer(task,answer,false,3),'right');
+  }
+  const primary=row('geben',3,'l3-s10-a'), parallel=row('geben',3,'l3-s10-b');
+  assert.equal(primary.model.de,'Gebt ihr der Lehrerin das Formular?');
+  assert.equal(parallel.objective.model.de,primary.model.de);
+  assert.equal(primary.context.zh,r9TeacherNote);
+  assert.equal(parallel.objective.context.zh,r9TeacherNote);
+  assert.equal(digest(read('verb-vertiefung-v1.json')),'06fb8489eff529635810d6412cb44eeb2a5442d26ec0b7d3204e08575b85ff8f');
+  const police=JSON.parse(read('verb-vertiefung-v1.json')).find(e=>e.verbId==='finden').items.find(r=>r.slot===3);
+  assert.equal(police.stemDe,'Die Polizistin findet ___ Schlüssel unter der Bank.');
+  assert.equal(police.modelDe,'Die Polizistin findet den Schlüssel unter der Bank.');
+  assert.equal(police.modelZh,r9PoliceFixed);
+  assert.equal(police.choices[police.key],'den');
+  for(const [level,id] of r9Police){
+    const task=row('finden',level,id);
+    assert.match(task.model.de,/Die Polizistin findet den Schlüssel unter der Bank\./u);
+    assert.ok(task.context.zh.endsWith(r9PoliceFixed)&&task.model.zh.endsWith(r9PoliceFixed));
+    for(const answer of task.answers)assert.equal(gradeLevelAnswer(task,answer,false,level),'right');
+  }
+  const answerNote='对方问：你们把表格交给老师吗？  你的便条：我们周一把表格交给她。她周五不在。';
+  assert.equal(row('geben',3,'l3-s12-a').context.zh,answerNote);
+  assert.equal(row('geben',3,'l3-s12-b').objective.context.zh,answerNote);
 });
