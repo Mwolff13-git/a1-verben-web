@@ -20,8 +20,72 @@ const r5Hashes=[["verb-levels-v1.json","7181dde062925b55eed6aa62b18ee989f053d4fd
 const r6Delta=[["trinken","2","l2-s06-a",[[["answers"],["Vor dem"],["Vor dem","Vorm"]]]],["kaufen","2","l2-s06-a",[[["answers"],["vor dem"],["vor dem","vorm"]]]],["warten","2","l2-s06-a",[[["answers"],["vor dem"],["vor dem","vorm"]]]],["einsteigen","2","l2-s05-b",[[["answers"],["vor dem"],["vor dem","vorm"]]]],["öffnen","2","l2-s05-a",[[["answers"],["Vor dem"],["Vor dem","Vorm"]]]],["schließen","2","l2-s06-a",[[["answers"],["Vor dem"],["Vor dem","Vorm"]]]],["schließen","2","l2-s05-b",[[["answers"],["Vor dem"],["Vor dem","Vorm"]]]],["anziehen","2","l2-s05-b",[[["answers"],["Vor dem"],["Vor dem","Vorm"]]]],["ausmachen","2","l2-s06-a",[[["answers"],["Vor dem"],["Vor dem","Vorm"]]]],["frühstücken","2","l2-s05-a",[[["answers"],["Vor dem"],["Vor dem","Vorm"]]]],["frühstücken","2","l2-s06-b",[[["answers"],["Vor dem"],["Vor dem","Vorm"]]]],["grillen","2","l2-s06-a",[[["answers"],["Vor dem"],["Vor dem","Vorm"]]]],["grillen","2","l2-s05-b",[[["answers"],["Vor dem"],["Vor dem","Vorm"]]]],["rauchen","2","l2-s05-a",[[["answers"],["Vor dem"],["Vor dem","Vorm"]]]],["rauchen","2","l2-s06-b",[[["answers"],["Vor dem"],["Vor dem","Vorm"]]]],["stehen","2","l2-s06-a",[[["answers"],["Vor dem"],["Vor dem","Vorm"]]]],["telefonieren","2","l2-s03-a",[[["context","de"],"Telefonierst du oft miteinander?","Telefoniert ihr oft miteinander?"],[["prompt","de"],"Schreibe einen Aussagesatz mit „Ihr“ am Anfang. Passe die auf das Subjekt bezogenen Pronomen an; die Situation bleibt gleich.","Schreibe einen Aussagesatz mit „Ihr“ am Anfang. Behalte Person und Situation bei."],[["prompt","zh"],"改写成陈述句，以 „Ihr“（你们）开头。调整指向主语的代词，保持情境不变。","把问句改成以 „Ihr“（你们）开头的陈述句。保持人称和情境不变。"]]],["telefonieren","2","l2-s04-b",[[["context","de"],"Telefonierst du oft miteinander?","Telefoniert ihr oft miteinander?"],[["prompt","de"],"Schreibe einen Aussagesatz mit „Ihr“ am Anfang. Passe die auf das Subjekt bezogenen Pronomen an; die Situation bleibt gleich.","Schreibe einen Aussagesatz mit „Ihr“ am Anfang. Behalte Person und Situation bei."],[["prompt","zh"],"改写成陈述句，以 „Ihr“（你们）开头。调整指向主语的代词，保持情境不变。","把问句改成以 „Ihr“（你们）开头的陈述句。保持人称和情境不变。"]]],["telefonieren","3","l3-s01-b",[[["context","de"],"Telefonierst du oft miteinander?","Telefoniert ihr oft miteinander?"],[["prompt","de"],"Formuliere aus der Vorlage einen Aussagesatz. Verwende „ihr“ als Subjekt, passe die Verbform an und beginne mit „In diesem Beispiel“.","Formuliere aus der Vorlage einen Aussagesatz. Verwende „ihr“ als Subjekt, behalte dieselbe Person bei und beginne mit „In diesem Beispiel“."],[["prompt","zh"],"把原句改成陈述句，主语换成 „ihr“（你们），调整动词形式，并以 „In diesem Beispiel“ 开头。","把原句改成陈述句，使用主语 „ihr“（你们），保持人称不变，并以 „In diesem Beispiel“ 开头。"],[["rubric",0,"de"],"Setze neue Person und Verbform passend ein.","Behalte die Person bei und setze das gebeugte Verb passend ein."],[["rubric",0,"zh"],"使用新的主语并正确变位。","保持人称不变，正确使用变位动词。"],[["why","de"],"Vergleiche am Modell, welche Angabe zuerst kommt und wie sich Verb und Pronomen ändern.","Vergleiche am Modell, welche Angabe zuerst kommt und wo das gebeugte Verb steht."],[["why","zh"],"对照示范，看看哪个信息放句首，动词和代词如何变化。","对照示范，看看哪个信息放句首、变位动词放在哪里。"]]],["drucken","2","l2-s08-a",[[["model","zh"],"孩子们打印图片。","孩子们打印自己的图片。"],[["context","zh"],"孩子们打印图片。","孩子们打印自己的图片。"]]],["drucken","2","l2-s12-b",[[["model","zh"],"孩子们打印图片。","孩子们打印自己的图片。"]]]];
 const r6Vertiefung=[["kommen",5,[[["cueZh"],"从说话者的角度表达妹妹来自己家。","从说话者的角度表达姐姐或妹妹来自己家。"]]],["antworten",5,[[["cueZh"],"奶奶问明天来不来；你会来，十点左右到。","奶奶或外婆问明天来不来；你会来，十点左右到。"],[["modelZh"],"奶奶问：“你明天来吗？”我回复：“来，十点左右。”","奶奶或外婆问：“你明天来吗？”我回复：“来，十点左右。”"]]],["danken",2,[[["cueZh"],"问两位朋友是否感谢奶奶送的礼物。","问两位朋友是否感谢奶奶或外婆送的礼物。"]]],["erzählen",2,[[["cueZh"],"问孩子在跟爷爷说什么。","问孩子在跟爷爷或外公说什么。"]]],["frühstücken",1,[[["cueZh"],"出发前，我和妹妹在火车站吃早餐。","出发前，我和姐姐或妹妹在火车站吃早餐。"]]],["gefallen",1,[[["cueZh"],"我姐姐喜欢这两幅画。","我姐姐或妹妹喜欢这两幅画。"]]],["gefallen",3,[[["cueZh"],"我儿子喜欢这件大衣，他妹妹不喜欢。选词形。","我儿子喜欢这件大衣，他姐姐或妹妹不喜欢。选词形。"]]],["kennen",3,[[["cueZh"],"尼娜认识我哥哥，他们来自同一个合唱团。选词形。","尼娜通过合唱团认识我的哥哥或弟弟。选词形。"]]],["tanzen",3,[[["cueZh"],"我和妹妹是舞伴。请选择合适的介词。","我和姐姐或妹妹是舞伴。请选择合适的介词。"]]]];
 
-function beforeR6(){
+
+// Invert only the authorized R7 fields to the byte-pinned R6 candidate.
+const r7Mia={"abholen":[["2","l2-s02-a",1],["2","l2-s12-b",0],["3","l3-s06-a",1]],"anklicken":[["2","l2-s02-a",1],["2","l2-s12-b",0]],"ausfüllen":[["2","l2-s02-a",1],["2","l2-s12-b",0],["3","l3-s06-a",1]],"benutzen":[["2","l2-s02-a",1],["2","l2-s06-b",1],["3","l3-s06-a",1]],"besichtigen":[["2","l2-s05-a",1],["2","l2-s02-b",1],["3","l3-s06-a",1]],"besuchen":[["2","l2-s02-a",1],["2","l2-s12-b",0],["3","l3-s06-a",1]],"bleiben":[["2","l2-s02-a",1],["2","l2-s11-b",0]],"danken":[["2","l2-s02-a",1],["2","l2-s12-b",0],["3","l3-s06-a",1]],"hören":[["2","l2-s02-a",1],["2","l2-s12-b",0],["3","l3-s06-a",1]]};
+const r7Jackets=[[2,'l2-s09-a',true],[2,'l2-s09-b',true],[3,'l3-s11-a',false],[3,'l3-s11-b',true]];
+const r7Jacket='我明天穿我的蓝色夹克。';
+const r7ShortDE=' Eine passende Kurzform geht auch.';
+const r7ShortZH='；也可填写合适的缩合形式。';
+function beforeR7(){
   const restored=JSON.parse(JSON.stringify(bank));
+  let names=0,nameFields=0,jacketFields=0,short=0,answers=0;
+  for(const [v,targets] of Object.entries(r7Mia))for(const [level,id,withContext] of targets){
+    const task=restored.verbs[v][level].find(r=>r.id===id);
+    assert.match(task.model.de,/^Mia /,v+' '+id);
+    for(const key of withContext?['model','context']:['model']){
+      assert.match(task[key].zh,/^米娅/,v+' '+id+' '+key);
+      task[key].zh='她'+task[key].zh.slice(2);
+      nameFields++;
+    }
+    names++;
+  }
+  for(const [l,id,fallback] of r7Jackets){
+    const r=restored.verbs.anziehen[l].find(r=>r.id===id),q=fallback?r.objective:r;
+    assert.match(q.model.de,/^Ich ziehe morgen meine blaue Jacke an\./u,id);
+    for(const key of ['model','context']){
+      assert.equal(q[key].zh.split(r7Jacket).length,2,id+' '+key);
+      q[key].zh=q[key].zh.replace(r7Jacket,'我明天穿蓝色夹克。');
+      jacketFields++;
+    }
+  }
+  for(const levels of Object.values(restored.verbs)){
+    for(const level of [2,3])for(const r of levels[level]){
+      answers+=r.answers.length+(r.objective?.answers.length??0);
+      if(level!==2||r.kind!=='case'||r.answers.length!==1)continue;
+      const m=r.prompt.de.match(/^Ergänze „([^“]+)“ und den bestimmten Artikel\.$/u);
+      if(!m)continue;
+      assert.equal(r.prompt.zh,'在空格中填入介词 „'+m[1]+'“ 和正确的定冠词。',r.id);
+      r.prompt.de+=r7ShortDE;
+      r.prompt.zh=r.prompt.zh.slice(0,-1)+r7ShortZH;
+      short++;
+    }
+  }
+  assert.deepEqual([names,nameFields,jacketFields,short,answers],[25,43,8,177,10052]);
+  return restored;
+}
+function sourceBeforeR7(n){
+  const raw=read('v17-source/batch-'+n+'.txt');
+  if(n>2)return raw;
+  let changed=0;
+  const result=raw.split('\n').map(line=>{
+    const cols=line.split('|'),v=cols[0];
+    if(!Object.hasOwn(r7Mia,v))return line;
+    assert.equal(v==='hören',n===2);
+    const zs=cols[4].split('§');
+    assert.match(cols[3].split('§')[2],/^Mia /,v);
+    assert.match(zs[2],/^米娅/,v);
+    zs[2]='她'+zs[2].slice(2);
+    cols[4]=zs.join('§');
+    changed++;
+    return cols.join('|');
+  }).join('\n');
+  assert.equal(changed,n===1?8:1);
+  return result;
+}
+
+function beforeR6(){
+  const restored=beforeR7();
   for(const [v,l,id,fields] of r6Delta) restoreR5Fields(restored.verbs[v][l].find(r=>r.id===id),fields,v+' '+id);
   return restored;
 }
@@ -100,7 +164,7 @@ test('R3 reviewed translations and all original German, identities, clips and an
     [2,'5468206824c7b175d7655b500ddbf4fc28f361d19eee4eae6114ecfa0f87a5de','a80e13af3cb2c4fdd5427409837ac4d87f90035c2b92c457c505937564198e27'],
     [3,'07cebc7f605d593a57ce5b9ae00837f1d22e5866af9363c522424a359eea7ac4','81e9c4e063d661222477699443dede0e6b1a4b04dc7523c567073070ed4a3415']
   ]){
-    const raw=sourceBeforeR4(n,read('v17-source/batch-'+n+'.txt'));
+    const raw=sourceBeforeR4(n,sourceBeforeR7(n));
     assert.equal(digest(raw),reviewed);
     assert.equal(digest(raw.split('\n').map(l=>l.split('|').slice(0,4).join('|')).join('\n')),oldDE);
   }
@@ -177,8 +241,8 @@ test('R4 exact delta retains all earlier content, accepted forms and level IDs',
     assert.equal(item.modelDe,de);assert.equal(item.modelZh,after);item.modelZh=before;
   }
   assert.equal(digest(JSON.stringify(extra)+'\n'),'29ed62c8ef6c7c8ec6534901ea92ea8ab8442a50b447690d62483b83cea32229');
-  assert.equal(digest(sourceBeforeR5(2,read('v17-source/batch-2.txt'))),'dfe1158e7c0118f1bc98052f8a13f5927021d5a4af55d116b936c5d5a9220781');
-  assert.equal(digest(sourceBeforeR5(3,read('v17-source/batch-3.txt'))),'7d2949ec0b416fb235005b26817a6a9af8a6d7732afb642e9d5805aa508576a7');
+  assert.equal(digest(sourceBeforeR5(2,sourceBeforeR7(2))),'dfe1158e7c0118f1bc98052f8a13f5927021d5a4af55d116b936c5d5a9220781');
+  assert.equal(digest(sourceBeforeR5(3,sourceBeforeR7(3))),'7d2949ec0b416fb235005b26817a6a9af8a6d7732afb642e9d5805aa508576a7');
 });
 
 test('R5 content delta reverses exactly to R4 on all six data files; prior answers and audio stay unchanged',()=>{
@@ -186,7 +250,7 @@ test('R5 content delta reverses exactly to R4 on all six data files; prior answe
   assert.equal(r5Sources.length,15);
   assert.equal(r5Vertiefung.length,35);
   for(const [file,oldHash,newHash] of r5Hashes){
-    let raw=file==='verb-levels-v1.json'?JSON.stringify(beforeR6())+'\n':file==='verb-vertiefung-v1.json'?JSON.stringify(extraBeforeR6())+'\n':read(file);
+    let raw=file==='verb-levels-v1.json'?JSON.stringify(beforeR6())+'\n':file==='verb-vertiefung-v1.json'?JSON.stringify(extraBeforeR6())+'\n':sourceBeforeR7(Number(file.match(/batch-(\d)/)[1]));
     assert.equal(digest(raw),newHash,file+' R5');
     if(file==='verb-levels-v1.json')raw=JSON.stringify(beforeR5())+'\n';
     else if(file==='verb-vertiefung-v1.json')raw=JSON.stringify(extraBeforeR5())+'\n';
@@ -223,7 +287,7 @@ test('R5 content delta reverses exactly to R4 on all six data files; prior answe
 test('R6 exact inverse restores R5 and all source, model audio and earlier answers',()=>{
   assert.equal(r6Delta.length,21);
   assert.equal(r6Vertiefung.length,9);
-  assert.equal(digest(read('verb-levels-v1.json')),'4ac02aa1054cb751fb3a4da1f7d3c873a3fb962a2e9cb8c9c63fb072053ab601');
+  assert.equal(digest(JSON.stringify(beforeR7())+'\n'),'4ac02aa1054cb751fb3a4da1f7d3c873a3fb962a2e9cb8c9c63fb072053ab601');
   assert.equal(digest(read('verb-vertiefung-v1.json')),'62776b5a50f83c502732f0b71742ca5744b7cee687c57f0a2d51517a130aea10');
   assert.equal(digest(JSON.stringify(beforeR6())+'\n'),'7a33b01690b2796b4abe4d5afa88d1cb53248c941164624cf36bee775e3b3764');
   assert.equal(digest(JSON.stringify(extraBeforeR6())+'\n'),'893ffcf92f0f582abb43ba1ba6c85b0cc00ee1f5c1c7163a4a3dbca66ebca875');
@@ -294,4 +358,31 @@ test('deduplicated post-generation invariants: all form, case and correction tas
   }
   assert.deepEqual(counts,{form:608,case:601,correct:608});
   assert.equal(vorm,16);
+});
+
+
+test('R7 repaired cues and case wording reconstruct the exact prior bank and source, without changing grading',()=>{
+  assert.equal(digest(JSON.stringify(beforeR7())+'\n'),'4ac02aa1054cb751fb3a4da1f7d3c873a3fb962a2e9cb8c9c63fb072053ab601');
+  assert.equal(digest(sourceBeforeR7(1)),'35e764dd1d95a3a4f17b1a559097c40312150f32bea71ec0246f17318d774e69');
+  assert.equal(digest(sourceBeforeR7(2)),'aeab0671b277e262af214fc01ce1aee65ac21bc2e64ee17ec5569419c41431c9');
+  assert.equal(digest(read('verb-levels-v1.json')),'7a4178e39d54766d4899fb7374a4f6384c8de808c32cb3de25076bf650a19464');
+  assert.equal(digest(read('v17-source/batch-1.txt')),'4755b057575e6999170881110d3e163790e6af91a8807d79322fa40db1376a76');
+  assert.equal(digest(read('v17-source/batch-2.txt')),'21d9be4cd80778b733b76da629e605e3fc71e1854c80cbf1dfbcdde3e769ec6b');
+
+  const named=row('besuchen',3,'l3-s06-a');
+  assert.match(named.context.zh,/^米娅去科隆看奶奶或外婆。/u);
+  assert.equal(gradeLevelAnswer(named,'Mia besucht ihre Oma in Köln. Du besuchst heute deinen Freund.',false,3),'right');
+  assert.equal(gradeLevelAnswer(named,'Sie besucht ihre Oma in Köln.',false,3),'unclear');
+  const jacket=row('anziehen',2,'l2-s09-a');
+  assert.equal(jacket.objective.context.zh,r7Jacket);
+  assert.equal(gradeLevelAnswer(jacket,'Ich ziehe morgen meine blaue Jacke an.',true,2),'right');
+  assert.equal(gradeLevelAnswer(jacket,'Ich ziehe morgen eine blaue Jacke an.',true,2),'unclear');
+  const caseTask=row('sein',2,'l2-s06-a');
+  assert.equal(caseTask.prompt.de,'Ergänze „an“ und den bestimmten Artikel.');
+  assert.equal(gradeLevelAnswer(caseTask,'An der',false,2),'right');
+  assert.equal(gradeLevelAnswer(caseTask,'An den',false,2),'wrong');
+  const shortTask=row('trinken',2,'l2-s06-a');
+  assert.ok(shortTask.prompt.de.endsWith(r7ShortDE));
+  assert.ok(shortTask.prompt.zh.endsWith(r7ShortZH));
+  assert.equal(gradeLevelAnswer(shortTask,'Vorm',false,2),'right');
 });
