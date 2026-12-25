@@ -568,7 +568,7 @@ export async function boot(legacy){
       storageWarning.hidden=false;return false;
     }
   };
-  let exerciseView=null, pendingBack=0, epoch=initialEpoch;
+  let exerciseView=null, pendingBack=0, epoch=initialEpoch, routeRevision=0;
   levelStore=createLevelStore({storage,ids:mixedIds,epoch});
   const grammarSessions=new Map(), grammarById=new Map(newGrammar.map(t=>[t.id,t]));
   let grammarFocus=null, grammarQuery='';
@@ -608,6 +608,7 @@ export async function boot(legacy){
       query,listScroll,focusVerb:lastVerb,exerciseView,grammarFocus,grammarQuery};
   }
   function restore(data){
+    routeRevision++;
     clearLevelSubmitted();listeningGate.reset();
     clearTimeout(pendingBack);pendingBack=0;
     if(!['home','overview','practice','progress','legacy','flow','insight','application','applicationSession',...levelViews].includes(data?.view))return;
@@ -768,6 +769,7 @@ export async function boot(legacy){
     return s;
   }
   function go(next,focus=false,mode='push'){
+    routeRevision++;
     clearLevelSubmitted();
     if(pendingBack){clearTimeout(pendingBack);pendingBack=0;}
     legacy.stop();closeSettings();view=next;if(view!=='flow')mixedRoute=false;if(view!=='legacy')exerciseView=null;if(view!=='insight')coaching=null;if(view!=='applicationSession')applicationSession=null;render(focus);
@@ -1142,7 +1144,8 @@ export async function boot(legacy){
     const button=event.target.closest('button[data-action]');if(!button||!root.contains(button))return;
     if(/audio|word/i.test(button.dataset.action)){clicked(root,event);return;}
     event.preventDefault();
-    void runCoordinated(()=>{if(root.contains(button)&&!button.disabled)clicked(root,event);});
+    const revision=routeRevision;
+    void runCoordinated(()=>{if(revision===routeRevision&&root.contains(button)&&!button.disabled)clicked(root,event);});
   };
   anchors.addEventListener('click',e=>dispatch(anchors,e));mount.addEventListener('click',e=>dispatch(mount,e));
   mount.addEventListener('submit',e=>{

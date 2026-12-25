@@ -276,3 +276,15 @@ test('R6 explicit stock subject constraints reject all same-tail sibling models 
     assert.equal(gradeLevelAnswer(example,'In diesem Beispiel seid ihr '+tail+'.',false,3),'unclear','guard: '+tail);
   }
 });
+
+test('queued nav action cannot override a newer native back route',async()=>{
+  m.clear();pending=[];levelRequests=0;
+  const mount=dom();await begin(mount);
+  await click(mount,'levelDay');
+  assert.match(mount.innerHTML,/data-action="levelDayRun"/);
+  const queued=dispatch(mount,'practice');
+  window.history.go(-1);
+  await queued;
+  assert.match(mount.innerHTML,/Lernen starten/);
+  assert.doesNotMatch(mount.innerHTML,/data-mode="application"/);
+});
