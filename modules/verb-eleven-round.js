@@ -1,5 +1,5 @@
-import {firstRound,phase,prompt,sanitizeRound,answerRound,advanceRound} from './v16-round-model.js?v=qa20261226-r2';
-import {newInsightRoundId,validInsightRoundId} from './verb-insights-model.js?v=28-insights';
+import {firstRound,phase,prompt,sanitizeRound,answerRound,advanceRound} from './v16-round-model.js?v=qa20261226-r3';
+import {newInsightRoundId,validInsightRoundId} from './verb-insights-model.js?v=qa20261226-r3';
 
 export const ELEVEN_TOTAL=11;
 export const PLUS_TOTAL=5;

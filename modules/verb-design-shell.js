@@ -49,9 +49,10 @@ export function homeMarkup({resume,mixedVerb,learned,total,dueMarkup=""}){
     tile('overviewAll','list','Alle Verben','所有动词','vocab')+tile('overviewReview','repeat','Wiederholen','复习','review')+
     tile('legacy','grammar','Grammatik','语法','grammar','grammar')+tile('practice','practice','Freies Üben','自由练习','syntax')+'</div></section>'+
     '<div class="gv-design-secondary">'+tile('resumeMixed','mixed',mixedVerb?'Gemischt weiter: '+mixedVerb.de:'Gemischt lernen','随机学习','verb')+
-    '<p class="hint">'+designLabel(learned+' von '+total+' Verben gelernt','已掌握 '+learned+'／'+total+' 个动词')+'</p></div></div>';
+    '<p class="hint">'+(learned===null?designLabel('Lernstand nicht verfügbar','学习进度不可用'):designLabel(learned+' von '+total+' Verben gelernt','已掌握 '+learned+'／'+total+' 个动词'))+'</p></div></div>';
 }
 export function progressMarkup(counts){
+  if(counts.learned===null)return '<article class="card gv-design-progress" data-verb-accent="verb"><h2 tabindex="-1" data-gv-focus>'+designLabel('Dein Fortschritt','学习进度')+'</h2><p role="status">'+designLabel('Lernstand nicht verfügbar','学习进度不可用')+'</p>'+btn('settings',designLabel('Einstellungen und Sicherung','设置与备份'))+'</article>';
   const list=[
     ['learned','Gelernt','已学会','verb'],['working','In Arbeit','学习中','vocab'],
     ['review','Wiederholen','待复习','review'],['new','Neu','新动词','vocab'],

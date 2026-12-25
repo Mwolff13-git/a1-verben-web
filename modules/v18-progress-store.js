@@ -1,12 +1,12 @@
-import {isBankRound} from './verb-level-model.js?v=qa20261226-r2';
-import {createLevelStore,levelsNotEmpty,LEVELS_KEY} from './verb-level-store.js?v=qa20261226-r2';
-import {createVerbInsights,INSIGHTS_KEY} from './verb-insights-store.js?v=qa20261226-r2';
+import {isBankRound} from './verb-level-model.js?v=qa20261226-r3';
+import {createLevelStore,levelsNotEmpty,LEVELS_KEY} from './verb-level-store.js?v=qa20261226-r3';
+import {createVerbInsights,INSIGHTS_KEY} from './verb-insights-store.js?v=qa20261226-r3';
 import {blank,normalizeState,status} from './learning-model.js?v=24-eleven';
 import {readRepeatPins,repeatPinWrites,useRepeatPins,validRepeatPin} from './verb-repeat-pin.js';
-import {phase,prompt} from './v16-round-model.js?v=qa20261226-r2';
-import {matchesPracticeSnapshot,sanitizePracticeRound} from './verb-eleven-round.js?v=qa20261226-r2';
+import {phase,prompt} from './v16-round-model.js?v=qa20261226-r3';
+import {matchesPracticeSnapshot,sanitizePracticeRound} from './verb-eleven-round.js?v=qa20261226-r3';
 import {validVerbScore} from './verb-eleven-score.js';
-import {MIXED_KEY,validateMixed} from './v18-mixed.js?v=qa20261226-r2';
+import {MIXED_KEY,validateMixed} from './v18-mixed.js?v=qa20261226-r3';
 const keys=Object.freeze({guided:'a1-verben-guided-v15',round:'a1-verben-round-v16',mixed:MIXED_KEY,
   mastered:'a1-verben-v2',mistakes:'a1-verben-errors-v3',successes:'a1-verben-success-v1',grammar:'a1-grammar-history-v1'});
 const epochKey='a1-verben-navigation-epoch-v16';
@@ -100,7 +100,10 @@ export function createProgressTransfer({storage,verbs,groups,exercises,live,gram
   const strict=k=>{const raw=snapshot.getItem(k);if(raw===null)return null;const v=JSON.parse(raw);insist(record(v));return v;};
   const log=createVerbInsights({storage:snapshot,verbs,groups,grammarTopics,exercises}).read({strict:true});
   const levelState=createLevelStore({storage:snapshot,ids}).read({strict:true});
-  const guided={...(strict(keys.guided)??blank()),repeatPins:readRepeatPins(snapshot,ids,{strict:true})};
+  // Validate the exact sparse legacy state before supplying only absent fields.
+  // Read/export is observational: it never rewrites that legacy storage slot.
+  insist(ordinaryProgressReadable(snapshot,verbs,groups,exercises));
+  const guided={...blank(),...(strict(keys.guided)??{}),repeatPins:readRepeatPins(snapshot,ids,{strict:true})};
   if(log.cutoff!==null||log.rounds.length||Object.keys(log.schedule).length)guided.insightsV1=log;
   if(levelsNotEmpty(levelState))guided.levelsV1=levelState;
   return {guided,round:strict(keys.round),mixed:strict(keys.mixed),
@@ -108,7 +111,7 @@ export function createProgressTransfer({storage,verbs,groups,exercises,live,gram
     successes:strict(keys.successes)??{},grammar:strict(keys.grammar)??{attempts:0,best:0}};
 
  }
- function validate(raw){
+ function validate(raw,{exportedAt,now}={}){
   insist(record(raw)&&Object.keys(raw).length===Object.keys(keys).length&&Object.keys(keys).every(k=>has(raw,k))&&safeShape(raw));
   const mastered=table(raw.mastered,names,v=>typeof v==='boolean');
   const mistakes=table(raw.mistakes,names,count),successes=table(raw.successes,names,count);
@@ -119,7 +122,7 @@ export function createProgressTransfer({storage,verbs,groups,exercises,live,gram
   const guided=normalizeState(g,mastered,verbs);
   if(g&&has(g,'repeatPins'))guided.repeatPins=table(g.repeatPins,ids,validRepeatPin);
   if(g&&has(g,'insightsV1')){
-   const log=insights.validate(g.insightsV1);insist(log!==null);guided.insightsV1=log;
+   const log=insights.validate(g.insightsV1,{exportedAt,now});insist(log!==null);guided.insightsV1=log;
   }
   if(g&&has(g,'levelsV1')){
    const levelState=levels.validate(g.levelsV1);insist(levelState!==null);

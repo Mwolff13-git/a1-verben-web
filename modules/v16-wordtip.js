@@ -11,7 +11,7 @@ export function wordTips(mount){
     const {onClose}=current;current.tip.remove();current=null;onClose?.();
   };
   const open=(button,spoken,meaning,table=null)=>{
-    const {exercise=false,pronunciation,play,onClose}=table||{};
+    const {exercise=false,preferMeaning=false,pronunciation,play,onClose}=table||{};
     if(current?.button===button){close();return false;}
     close();
     const holder=button.closest('.gv-tip-shell');
@@ -19,7 +19,7 @@ export function wordTips(mount){
     const tip=document.createElement('span');tip.className='gv-word-tip';tip.id='gv-word-tip-current';tip.setAttribute('role','status');
     const sentence=button.dataset.wordSentence;
     const zh=document.createElement('span');zh.lang='zh-Hans';
-    zh.textContent=(table&&!exercise?meaning:contextualGloss(spoken,sentence)||meaning)||'暂无这个词在本句中的释义';
+    zh.textContent=(table&&!exercise||preferMeaning?meaning:contextualGloss(spoken,sentence)||meaning)||'暂无这个词在本句中的释义';
     const de=document.createElement('strong');de.lang='de';de.textContent=button.textContent||spoken;
     const pronunciationLabel=document.createElement('span');
     const ipa=contextualIPA(spoken,sentence)||pronunciation;

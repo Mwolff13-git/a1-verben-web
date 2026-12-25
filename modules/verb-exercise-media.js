@@ -80,13 +80,35 @@ export function exerciseWordDetail(word,sentence){
 }
 
 /** Context is strictly the displayed sentence, never a hidden solution. */
-export function exerciseMeaning(verb,word,sentence){
+export function exerciseMeaning(verb,word,sentence,wordId){
   if(!verb||typeof word!=='string'||typeof sentence!=='string')return null;
   const token=word.toLocaleLowerCase('de-DE');
   const forms=(verb.showForms||verb.forms||[]).map(form=>form.toLocaleLowerCase('de-DE').split(/\s+/));
+  const parts=[...new Set(forms.filter(form=>form.length>1).map(form=>form.at(-1)))];
   const remaining=sentence.match(/([\p{L}\p{M}]+)[.!?]?\s*$/u)?.[1].toLocaleLowerCase('de-DE');
-  const separable=verb.separable===true&&forms.some(form=>form.length>1&&form.at(-1)===remaining);
-  if(separable&&token===remaining)return '可分动词的前缀（句末）';
+  const separable=verb.separable===true&&parts.includes(remaining);
+  if(separable&&parts.includes(token)){
+    const tokens=[...sentence.matchAll(lexeme)];
+    const occurrences=tokens.filter(m=>exactText(m[0]).toLocaleLowerCase('de-DE')===token);
+    let offset;
+    try{const id=JSON.parse(wordId);if(Array.isArray(id))offset=id.at(-1);}catch{}
+    const occurrence=Number.isSafeInteger(offset)?occurrences.find(m=>m.index===offset):occurrences.length===1?occurrences[0]:null;
+    if(!occurrence)return null;
+    const n=tokens.indexOf(occurrence), next=tokens[n+1]?.[0].toLocaleLowerCase('de-DE');
+    const tail=sentence.slice(occurrence.index+occurrence[0].length,next?tokens[n+1].index:undefined);
+    if(n===tokens.length-1)return '可分动词的前缀（句末）';
+    // A repeated particle can genuinely terminate the previous coordinate
+    // clause. Only use this reading when a matching finite verb occurs.
+    if((/[,;.!?]/u.test(tail)||['und','oder','aber','denn','sondern'].includes(next))&&
+       tokens.slice(0,n).some(m=>forms.some(form=>form.length>1&&form[0]===m[0].toLocaleLowerCase('de-DE'))))
+      return '可分动词的前缀（分句末尾）';
+    if(token==='aus'&&['dem','der','den','einem','einer'].includes(next))return '从……里出来（介词，接第三格）';
+    if(token==='an'&&['dem','der','den','einem','einer'].includes(next))return '在……处（介词，这里表示位置）';
+    if(token==='vor'&&['dem','der','den','einem','einer'].includes(next))return '在……之前（介词，接第三格）';
+    if(token==='ein'&&next==='kilo')return '一个（不定冠词）';
+    // Leave ambiguous non-final occurrences to the existing contextual tips.
+    return null;
+  }
   if(separable&&forms.some(form=>form[0]===token))return verb.zh;
   return null;
 }

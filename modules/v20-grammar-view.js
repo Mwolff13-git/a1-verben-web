@@ -1,5 +1,5 @@
 
-import {begin,item,ready,act} from './v20-grammar-model.js?v=qa20261226-r2';
+import {begin,item,ready,act} from './v20-grammar-model.js?v=qa20261226-r3';
 
 const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pair=(o,hide=false)=>'<span lang="de">'+E(o?.de)+'</span>'+(o?.zh?' <span lang="zh-Hans"'+(hide?' class="zh gv-translation"':'')+'>· '+E(o.zh)+'</span>':'');
@@ -21,11 +21,11 @@ function grammarLinkBlock(items,key,label,zh){
 }
 export const grammarTopicLinks=items=>grammarLinkBlock(items,'grammatik','Passende Grammatik','相关语法');
 export const grammarVerbLinks=items=>grammarLinkBlock(items,'verb','Passende Verbkarten','相关动词卡片');
-function exampleMarkup(o,id,{text,exampleAudio}={}){
-  if(!text)return pair(o,true);
+function exampleMarkup(o,id,{text,exampleAudio,hideTranslation=true}={}){
+  if(!text)return pair(o,hideTranslation);
   const f=o.focus??'';
   return '<span lang="de">'+text(o.de,id,{highlight:f,start:f?o.de.indexOf(f):-1})+'</span>'+
-    (o.zh?' <span lang="zh-Hans" class="zh gv-translation">· '+fmt(o.zh,o.focusZh)+'</span>':'')+
+    (o.zh?' <span lang="zh-Hans"'+(hideTranslation?' class="zh gv-translation"':'')+'>· '+fmt(o.zh,o.focusZh)+'</span>':'')+
     (exampleAudio?.(o.de)??'');
 }
 function sectionMarkup(group,options={}){
@@ -105,9 +105,31 @@ function taskMarkup(d,s,t,{heard=false,...options}={}) {
     const answer=d.kind==='choose'?d.choices[d.correct]:{de:d.answers[0],zh:''};
     const why=!ok&&selected!==null&&d.wrong?.[selected]?p(d.wrong[selected]):'';
     const model=d.listen?{de:d.listen.text,zh:d.model?.zh??''}:d.model;
+    // The separable-verb drills have existing exact, sentence-bound word tips
+    // on their authored explanations and accepted answers. Expose those only
+    // in a separate post-answer region, never inside the answer buttons.
+    const contextual=t.id==='trennbare-verben'&&typeof options.text==='function';
+    const explanation=contextual&&d.explain?
+      '<p>'+exampleMarkup(d.explain,d.id+'-explanation',{...options,hideTranslation:false})+'</p>':p(d.explain);
+    let solutions='';
+    if(contextual){
+      const rows=d.kind==='choose'?[answer]:d.answers.map(de=>({de,zh:''}));
+      const seen=new Set(model?[model.de]:[]);
+      const unique=[];
+      for(const row of rows){
+        if(!row?.de||seen.has(row.de))continue;
+        seen.add(row.de);unique.push(row);
+      }
+      if(unique.length){
+        const label=d.kind==='choose'?bi('Richtige Antwort','正确答案'):
+          unique.length===1?bi('Mögliche Lösung','参考答案'):bi('Mögliche Lösungen','参考答案（多种）');
+        solutions='<div class="gv20-feedback-solutions"><strong>'+label+'</strong>'+
+          '<ul>'+unique.map((row,i)=>'<li>'+exampleMarkup(row,d.id+'-solution-'+i,{...options,hideTranslation:false})+'</li>').join('')+'</ul></div>';
+      }
+    }
     return '<div class="gv20-result" role="status" tabindex="-1"><strong>'+
       (ok?bi('Richtig','正确'):uncertain?bi('Vergleiche deinen Satz mit dem Beispiel.','请把你的句子与例句比较。'):bi('So passt es.','正确形式是：'))+'</strong>'+
-      why+p(d.explain)+(!ok&&(!model||d.listen)?p(answer):'')+(model?'<p>'+exampleMarkup(model,d.id+'-model',options)+'</p>':'')+'</div>';
+      why+explanation+(contextual?solutions:(!ok&&(!model||d.listen)?p(answer):''))+(model?'<p>'+exampleMarkup(model,d.id+'-model',options)+'</p>':'')+'</div>';
   };
   const controls=answered?b(!s.alternate&&s.feedback.result!=='yes'&&d.follow?'Ähnlichen Satz üben':'Weiter',!s.alternate&&s.feedback.result!=='yes'&&d.follow?'再练一个类似的句子':'下一步','next',pass):
     (d.kind==='order'?b('Letztes Wort zurück','撤回最后一项','undo',s.order.length?'':'disabled')+

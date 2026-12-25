@@ -1,0 +1,673 @@
+{
+  "base": "fba735bf3c6878c3e156fa0faa15f49599c0dc33",
+  "changedSources": [
+    "modules/learning-ui.js",
+    "modules/legacy.js",
+    "modules/v16-wordtip.js",
+    "modules/v18-backup.js",
+    "modules/v18-progress-store.js",
+    "modules/v20-grammar-view.js",
+    "modules/verb-application-view.js",
+    "modules/verb-design-shell.js",
+    "modules/verb-exercise-media.js",
+    "modules/verb-insights-model.js",
+    "modules/verb-insights-store.js",
+    "modules/verb-level-view.js"
+  ],
+  "requiredTargets": [
+    "audio-player.js",
+    "modules/learning-ui.js",
+    "modules/legacy.js",
+    "modules/v16-card.js",
+    "modules/v16-round-model.js",
+    "modules/v16-round-view.js",
+    "modules/v16-wordtip.js",
+    "modules/v18-backup.js",
+    "modules/v18-mixed.js",
+    "modules/v18-progress-store.js",
+    "modules/v18-satzumbau.js",
+    "modules/v19-form-feedback.js",
+    "modules/v20-grammar-model.js",
+    "modules/v20-grammar-more.js",
+    "modules/v20-grammar-pilot.js",
+    "modules/v20-grammar-registry.js",
+    "modules/v20-grammar-tense.js",
+    "modules/v20-grammar-view.js",
+    "modules/verb-application-model.js",
+    "modules/verb-application-scenes.js",
+    "modules/verb-application-view.js",
+    "modules/verb-design-shell.js",
+    "modules/verb-eleven-round.js",
+    "modules/verb-eleven-view.js",
+    "modules/verb-exercise-media.js",
+    "modules/verb-insight-ui.js",
+    "modules/verb-insights-model.js",
+    "modules/verb-insights-store.js",
+    "modules/verb-level-listening.js",
+    "modules/verb-level-model.js",
+    "modules/verb-level-store.js",
+    "modules/verb-level-view.js",
+    "modules/verb-storage-coordination.js"
+  ],
+  "reachableSourceCount": 56,
+  "token": "v=qa20261226-r3",
+  "baselines": [
+    {
+      "label": "public-r11",
+      "commit": "02f08722c1e38aaf7f9553a30e03fc3d988fa34f",
+      "targets": {
+        "audio-player.js": {
+          "blob": "4040f230f8329390a5b449582dd572bd2ff9b9cc",
+          "urls": [
+            "audio-player.js?v=32-topics"
+          ]
+        },
+        "modules/learning-ui.js": {
+          "blob": "2eb5c47dc6eca47a5e979463e9f10da11815e16e",
+          "urls": [
+            "modules/learning-ui.js?v=34-r6"
+          ]
+        },
+        "modules/legacy.js": {
+          "blob": "065037fe3706411a3e3917323551772064c359d6",
+          "urls": [
+            "modules/legacy.js?v=32-topics"
+          ]
+        },
+        "modules/v16-card.js": {
+          "blob": "eac12e542cfd4b65809dc879be119516ff2e4141",
+          "urls": [
+            "modules/v16-card.js?v=32-topics"
+          ]
+        },
+        "modules/v16-round-model.js": {
+          "blob": "ec27e4801f2036b6a417d9fe548e498469b6d9f7",
+          "urls": [
+            "modules/v16-round-model.js?v=17",
+            "modules/v16-round-model.js?v=19",
+            "modules/v16-round-model.js?v=28-insights"
+          ]
+        },
+        "modules/v16-round-view.js": {
+          "blob": "778894e5f130da9531f6597c966adc45d68b4d16",
+          "urls": [
+            "modules/v16-round-view.js?v=23-exercise"
+          ]
+        },
+        "modules/v16-wordtip.js": {
+          "blob": "6aea8860e6ca6c1f843449ea67784773bd5925bb",
+          "urls": [
+            "modules/v16-wordtip.js?v=23-exercise"
+          ]
+        },
+        "modules/v18-backup.js": {
+          "blob": "4197e5450b736f23548f0fee0ff8526514764eb2",
+          "urls": [
+            "modules/v18-backup.js?v=31-levels"
+          ]
+        },
+        "modules/v18-mixed.js": {
+          "blob": "593361e1a0bd153c86b4b02578cdefa1b02fc83c",
+          "urls": [
+            "modules/v18-mixed.js?v=28-insights"
+          ]
+        },
+        "modules/v18-progress-store.js": {
+          "blob": "6e66242ee7d61e39fe58d007da75cd0ab3f19518",
+          "urls": [
+            "modules/v18-progress-store.js?v=31-levels"
+          ]
+        },
+        "modules/v18-satzumbau.js": {
+          "blob": "2fae3284a5fe855d548c164f3ed101a47a6ebeeb",
+          "urls": [
+            "modules/v18-satzumbau.js?v=23-exercise"
+          ]
+        },
+        "modules/v19-form-feedback.js": {
+          "blob": "382388a477e5f2615e7ee0a17f0cf4f3369aa5ae",
+          "urls": [
+            "modules/v19-form-feedback.js?v=19"
+          ]
+        },
+        "modules/v20-grammar-model.js": {
+          "blob": "af0db052b1f7da2f3c93818e42cad9d3751c2d43",
+          "urls": [
+            "modules/v20-grammar-model.js?v=20"
+          ]
+        },
+        "modules/v20-grammar-more.js": {
+          "blob": "d7f2d17b58b7f4810cfed023304a36fa5ef782ab",
+          "urls": [
+            "modules/v20-grammar-more.js?v=20"
+          ]
+        },
+        "modules/v20-grammar-pilot.js": {
+          "blob": "d2ae97a4530d95e463d2fd6176f61440a73ff74e",
+          "urls": [
+            "modules/v20-grammar-pilot.js?v=22-praep"
+          ]
+        },
+        "modules/v20-grammar-registry.js": {
+          "blob": "1e470fb2ba62bbafc677cd6b82be2e051edc0894",
+          "urls": [
+            "modules/v20-grammar-registry.js?v=2-zeitformen"
+          ]
+        },
+        "modules/v20-grammar-tense.js": {
+          "blob": "ab11637e12b5905f7814de7af9a113ac8b712363",
+          "urls": [
+            "modules/v20-grammar-tense.js"
+          ]
+        },
+        "modules/v20-grammar-view.js": {
+          "blob": "9c235b7e3d137c2b705592ad20b0d125ee5defb2",
+          "urls": [
+            "modules/v20-grammar-view.js?v=32-topics"
+          ]
+        },
+        "modules/verb-application-model.js": {
+          "blob": "38654bf8585a6a803c56093ad4743e88c6e9fe28",
+          "urls": [
+            "modules/verb-application-model.js?v=30-selection"
+          ]
+        },
+        "modules/verb-application-scenes.js": {
+          "blob": "52141c2e8bb06f7fe6849bb0a58406806a66d19c",
+          "urls": [
+            "modules/verb-application-scenes.js"
+          ]
+        },
+        "modules/verb-application-view.js": {
+          "blob": "602fdf44c8d84916fc33a3288989b92866c97b93",
+          "urls": [
+            "modules/verb-application-view.js?v=30-selection"
+          ]
+        },
+        "modules/verb-design-shell.js": {
+          "blob": "f48f76fe262b9e892bacc120184b01b91d7a6740",
+          "urls": [
+            "modules/verb-design-shell.js",
+            "modules/verb-design-shell.js?v=28-insights"
+          ]
+        },
+        "modules/verb-eleven-round.js": {
+          "blob": "0f9803c9bd27cb1db25228a7b3ae54dadba68162",
+          "urls": [
+            "modules/verb-eleven-round.js?v=28-insights"
+          ]
+        },
+        "modules/verb-eleven-view.js": {
+          "blob": "0a8e9994602fe27f4d4ad2d0359f6eba9803ca09",
+          "urls": [
+            "modules/verb-eleven-view.js"
+          ]
+        },
+        "modules/verb-exercise-media.js": {
+          "blob": "187d796eafba16e4ef6e1d495819babd6a44efe8",
+          "urls": [
+            "modules/verb-exercise-media.js"
+          ]
+        },
+        "modules/verb-insight-ui.js": {
+          "blob": "7a34f069d058e320e22d4a724ebd108b4b21b044",
+          "urls": [
+            "modules/verb-insight-ui.js?v=29-application"
+          ]
+        },
+        "modules/verb-insights-model.js": {
+          "blob": "0af4e40ca613cf3fdebb90d094aca1f25f4a1ecd",
+          "urls": [
+            "modules/verb-insights-model.js",
+            "modules/verb-insights-model.js?v=28-insights",
+            "modules/verb-insights-model.js?v=29-application"
+          ]
+        },
+        "modules/verb-insights-store.js": {
+          "blob": "9f68ef8da9c78d7121b6268bfa01fff956ca1e31",
+          "urls": [
+            "modules/verb-insights-store.js?v=29-application",
+            "modules/verb-insights-store.js?v=34-r5"
+          ]
+        },
+        "modules/verb-level-model.js": {
+          "blob": "9f8c9addece1def2ce6e80f0e55bb75a2f085a1c",
+          "urls": [
+            "modules/verb-level-model.js",
+            "modules/verb-level-model.js?v=34-r6"
+          ]
+        },
+        "modules/verb-level-store.js": {
+          "blob": "1792f43e999fe5a6211671bf690c28850811daff",
+          "urls": [
+            "modules/verb-level-store.js?v=1"
+          ]
+        },
+        "modules/verb-level-view.js": {
+          "blob": "66e0647c4baca6300424fa803f21a3366441cd2e",
+          "urls": [
+            "modules/verb-level-view.js?v=34-r5"
+          ]
+        }
+      }
+    },
+    {
+      "label": "r1-candidate",
+      "commit": "5a82ad6ab56f7311cf139eb71bde3c0607045380",
+      "targets": {
+        "audio-player.js": {
+          "blob": "0829aaac3c1446052995844710271b73042faa89",
+          "urls": [
+            "audio-player.js?v=qa20261226"
+          ]
+        },
+        "modules/learning-ui.js": {
+          "blob": "f0dbf07d703b406e813ec0d429ff917549840b6b",
+          "urls": [
+            "modules/learning-ui.js?v=qa20261226"
+          ]
+        },
+        "modules/legacy.js": {
+          "blob": "de888f42c791b8b76b41b3eef14778f88cff3211",
+          "urls": [
+            "modules/legacy.js?v=qa20261226"
+          ]
+        },
+        "modules/v16-card.js": {
+          "blob": "eac12e542cfd4b65809dc879be119516ff2e4141",
+          "urls": [
+            "modules/v16-card.js?v=32-topics"
+          ]
+        },
+        "modules/v16-round-model.js": {
+          "blob": "ec27e4801f2036b6a417d9fe548e498469b6d9f7",
+          "urls": [
+            "modules/v16-round-model.js?v=17",
+            "modules/v16-round-model.js?v=19",
+            "modules/v16-round-model.js?v=28-insights"
+          ]
+        },
+        "modules/v16-round-view.js": {
+          "blob": "c3e6a5f648d48d08698907a855a7d0977a32bdaa",
+          "urls": [
+            "modules/v16-round-view.js?v=23-exercise"
+          ]
+        },
+        "modules/v16-wordtip.js": {
+          "blob": "6aea8860e6ca6c1f843449ea67784773bd5925bb",
+          "urls": [
+            "modules/v16-wordtip.js?v=23-exercise"
+          ]
+        },
+        "modules/v18-backup.js": {
+          "blob": "f8521ee5d6cde61500a917548b12ed3a81b086cc",
+          "urls": [
+            "modules/v18-backup.js?v=31-levels"
+          ]
+        },
+        "modules/v18-mixed.js": {
+          "blob": "593361e1a0bd153c86b4b02578cdefa1b02fc83c",
+          "urls": [
+            "modules/v18-mixed.js?v=28-insights"
+          ]
+        },
+        "modules/v18-progress-store.js": {
+          "blob": "e47faf4efeb9441276bb85428ec3f93f47a9cb3b",
+          "urls": [
+            "modules/v18-progress-store.js?v=31-levels"
+          ]
+        },
+        "modules/v18-satzumbau.js": {
+          "blob": "2fae3284a5fe855d548c164f3ed101a47a6ebeeb",
+          "urls": [
+            "modules/v18-satzumbau.js?v=23-exercise"
+          ]
+        },
+        "modules/v19-form-feedback.js": {
+          "blob": "c8096e45b76a9e4683a1d66ba2a3613c15a0e9b4",
+          "urls": [
+            "modules/v19-form-feedback.js?v=19"
+          ]
+        },
+        "modules/v20-grammar-model.js": {
+          "blob": "f8ba55908be58d2d377648bd577750bbe8e4a2a3",
+          "urls": [
+            "modules/v20-grammar-model.js?v=qa20261226"
+          ]
+        },
+        "modules/v20-grammar-more.js": {
+          "blob": "93d733e14b0b2fe8813e26388ea21179978740d7",
+          "urls": [
+            "modules/v20-grammar-more.js?v=20"
+          ]
+        },
+        "modules/v20-grammar-pilot.js": {
+          "blob": "d402d28d39efe4c7b0149c29e444ec9202105f16",
+          "urls": [
+            "modules/v20-grammar-pilot.js?v=qa20261226"
+          ]
+        },
+        "modules/v20-grammar-registry.js": {
+          "blob": "066ce9c4018b7b8e696005253c3b2ec8f6745a64",
+          "urls": [
+            "modules/v20-grammar-registry.js?v=qa20261226"
+          ]
+        },
+        "modules/v20-grammar-tense.js": {
+          "blob": "d82d45219cd310bc2eb557727cb17f9f4d0c174a",
+          "urls": [
+            "modules/v20-grammar-tense.js"
+          ]
+        },
+        "modules/v20-grammar-view.js": {
+          "blob": "9da0c62937afd556579954a72d781d2e1fba2aa2",
+          "urls": [
+            "modules/v20-grammar-view.js?v=qa20261226"
+          ]
+        },
+        "modules/verb-application-model.js": {
+          "blob": "38654bf8585a6a803c56093ad4743e88c6e9fe28",
+          "urls": [
+            "modules/verb-application-model.js?v=30-selection"
+          ]
+        },
+        "modules/verb-application-scenes.js": {
+          "blob": "52141c2e8bb06f7fe6849bb0a58406806a66d19c",
+          "urls": [
+            "modules/verb-application-scenes.js"
+          ]
+        },
+        "modules/verb-application-view.js": {
+          "blob": "602fdf44c8d84916fc33a3288989b92866c97b93",
+          "urls": [
+            "modules/verb-application-view.js?v=30-selection"
+          ]
+        },
+        "modules/verb-design-shell.js": {
+          "blob": "f48f76fe262b9e892bacc120184b01b91d7a6740",
+          "urls": [
+            "modules/verb-design-shell.js",
+            "modules/verb-design-shell.js?v=28-insights"
+          ]
+        },
+        "modules/verb-eleven-round.js": {
+          "blob": "0f9803c9bd27cb1db25228a7b3ae54dadba68162",
+          "urls": [
+            "modules/verb-eleven-round.js?v=28-insights"
+          ]
+        },
+        "modules/verb-eleven-view.js": {
+          "blob": "0a8e9994602fe27f4d4ad2d0359f6eba9803ca09",
+          "urls": [
+            "modules/verb-eleven-view.js"
+          ]
+        },
+        "modules/verb-exercise-media.js": {
+          "blob": "187d796eafba16e4ef6e1d495819babd6a44efe8",
+          "urls": [
+            "modules/verb-exercise-media.js"
+          ]
+        },
+        "modules/verb-insight-ui.js": {
+          "blob": "7e059d3d0eeb3adc0648aa8e2c389c1f0ce3895f",
+          "urls": [
+            "modules/verb-insight-ui.js?v=qa20261226"
+          ]
+        },
+        "modules/verb-insights-model.js": {
+          "blob": "0af4e40ca613cf3fdebb90d094aca1f25f4a1ecd",
+          "urls": [
+            "modules/verb-insights-model.js",
+            "modules/verb-insights-model.js?v=28-insights",
+            "modules/verb-insights-model.js?v=29-application"
+          ]
+        },
+        "modules/verb-insights-store.js": {
+          "blob": "0480900c54c9be3becbde493eb0f38091ed3c569",
+          "urls": [
+            "modules/verb-insights-store.js?v=29-application",
+            "modules/verb-insights-store.js?v=34-r5"
+          ]
+        },
+        "modules/verb-level-listening.js": {
+          "blob": "5bd7b575ab4f05653efb5192d4d851fe6b3fe54d",
+          "urls": [
+            "modules/verb-level-listening.js"
+          ]
+        },
+        "modules/verb-level-model.js": {
+          "blob": "a194f02cf79d9ab254f0a361028354bd41d07027",
+          "urls": [
+            "modules/verb-level-model.js",
+            "modules/verb-level-model.js?v=qa20261226"
+          ]
+        },
+        "modules/verb-level-store.js": {
+          "blob": "1126274b78eca9920f112275c0cd72efd917aa1b",
+          "urls": [
+            "modules/verb-level-store.js?v=1"
+          ]
+        },
+        "modules/verb-level-view.js": {
+          "blob": "af6f4a97cf66fe71dbb8e4f8ddb4a51e82b21f8a",
+          "urls": [
+            "modules/verb-level-view.js?v=qa20261226"
+          ]
+        },
+        "modules/verb-storage-coordination.js": {
+          "blob": "ed6338d1d7807428d15a79a3216d3fa9342aad49",
+          "urls": [
+            "modules/verb-storage-coordination.js"
+          ]
+        }
+      }
+    },
+    {
+      "label": "r2-candidate",
+      "commit": "fba735bf3c6878c3e156fa0faa15f49599c0dc33",
+      "targets": {
+        "audio-player.js": {
+          "blob": "0829aaac3c1446052995844710271b73042faa89",
+          "urls": [
+            "audio-player.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/learning-ui.js": {
+          "blob": "e9c548e00de508a5a936e26ccb778c1874827f2b",
+          "urls": [
+            "modules/learning-ui.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/legacy.js": {
+          "blob": "4719f7eaddc3403c5a84d5a46d20725970f5dbb9",
+          "urls": [
+            "modules/legacy.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/v16-card.js": {
+          "blob": "eac12e542cfd4b65809dc879be119516ff2e4141",
+          "urls": [
+            "modules/v16-card.js?v=32-topics"
+          ]
+        },
+        "modules/v16-round-model.js": {
+          "blob": "ea80fa221310b1321066387c09c86a0500147dba",
+          "urls": [
+            "modules/v16-round-model.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/v16-round-view.js": {
+          "blob": "88fdf7d9b953e7078051da79624b62da2fbc7c80",
+          "urls": [
+            "modules/v16-round-view.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/v16-wordtip.js": {
+          "blob": "6aea8860e6ca6c1f843449ea67784773bd5925bb",
+          "urls": [
+            "modules/v16-wordtip.js?v=23-exercise"
+          ]
+        },
+        "modules/v18-backup.js": {
+          "blob": "696056ab32baf167a381cd7f170eb976470d55de",
+          "urls": [
+            "modules/v18-backup.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/v18-mixed.js": {
+          "blob": "d8e11f9c8aad8503b04ab5a1d6e49a13476c0008",
+          "urls": [
+            "modules/v18-mixed.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/v18-progress-store.js": {
+          "blob": "7d6ae9d25447bcbf4c0afe90df615f8769f0ef3f",
+          "urls": [
+            "modules/v18-progress-store.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/v18-satzumbau.js": {
+          "blob": "2fae3284a5fe855d548c164f3ed101a47a6ebeeb",
+          "urls": [
+            "modules/v18-satzumbau.js?v=23-exercise"
+          ]
+        },
+        "modules/v19-form-feedback.js": {
+          "blob": "c8096e45b76a9e4683a1d66ba2a3613c15a0e9b4",
+          "urls": [
+            "modules/v19-form-feedback.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/v20-grammar-model.js": {
+          "blob": "f8ba55908be58d2d377648bd577750bbe8e4a2a3",
+          "urls": [
+            "modules/v20-grammar-model.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/v20-grammar-more.js": {
+          "blob": "93d733e14b0b2fe8813e26388ea21179978740d7",
+          "urls": [
+            "modules/v20-grammar-more.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/v20-grammar-pilot.js": {
+          "blob": "d402d28d39efe4c7b0149c29e444ec9202105f16",
+          "urls": [
+            "modules/v20-grammar-pilot.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/v20-grammar-registry.js": {
+          "blob": "b9023cb271e7909ba886d9332f163b85068d8a4a",
+          "urls": [
+            "modules/v20-grammar-registry.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/v20-grammar-tense.js": {
+          "blob": "d82d45219cd310bc2eb557727cb17f9f4d0c174a",
+          "urls": [
+            "modules/v20-grammar-tense.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/v20-grammar-view.js": {
+          "blob": "51d3a0ac8b59ad18848e930b8f8fe4f5332c327a",
+          "urls": [
+            "modules/v20-grammar-view.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/verb-application-model.js": {
+          "blob": "38654bf8585a6a803c56093ad4743e88c6e9fe28",
+          "urls": [
+            "modules/verb-application-model.js?v=30-selection"
+          ]
+        },
+        "modules/verb-application-scenes.js": {
+          "blob": "52141c2e8bb06f7fe6849bb0a58406806a66d19c",
+          "urls": [
+            "modules/verb-application-scenes.js"
+          ]
+        },
+        "modules/verb-application-view.js": {
+          "blob": "1ee00f3790af36647090026a35683c3da37b3ee0",
+          "urls": [
+            "modules/verb-application-view.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/verb-design-shell.js": {
+          "blob": "f48f76fe262b9e892bacc120184b01b91d7a6740",
+          "urls": [
+            "modules/verb-design-shell.js",
+            "modules/verb-design-shell.js?v=28-insights"
+          ]
+        },
+        "modules/verb-eleven-round.js": {
+          "blob": "d35d0621861066fa75fb733f4e2b065ed04c345f",
+          "urls": [
+            "modules/verb-eleven-round.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/verb-eleven-view.js": {
+          "blob": "0a8e9994602fe27f4d4ad2d0359f6eba9803ca09",
+          "urls": [
+            "modules/verb-eleven-view.js"
+          ]
+        },
+        "modules/verb-exercise-media.js": {
+          "blob": "187d796eafba16e4ef6e1d495819babd6a44efe8",
+          "urls": [
+            "modules/verb-exercise-media.js"
+          ]
+        },
+        "modules/verb-insight-ui.js": {
+          "blob": "a7e1625e92e98c0f1565bc295795a1fb744274b2",
+          "urls": [
+            "modules/verb-insight-ui.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/verb-insights-model.js": {
+          "blob": "0af4e40ca613cf3fdebb90d094aca1f25f4a1ecd",
+          "urls": [
+            "modules/verb-insights-model.js",
+            "modules/verb-insights-model.js?v=28-insights",
+            "modules/verb-insights-model.js?v=29-application"
+          ]
+        },
+        "modules/verb-insights-store.js": {
+          "blob": "44b0850a1c6ab62016d735ce3fd049f5a355946a",
+          "urls": [
+            "modules/verb-insights-store.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/verb-level-listening.js": {
+          "blob": "5bd7b575ab4f05653efb5192d4d851fe6b3fe54d",
+          "urls": [
+            "modules/verb-level-listening.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/verb-level-model.js": {
+          "blob": "a194f02cf79d9ab254f0a361028354bd41d07027",
+          "urls": [
+            "modules/verb-level-model.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/verb-level-store.js": {
+          "blob": "5928b05ff24e2e18a49c2fbd6b9391159e8009cd",
+          "urls": [
+            "modules/verb-level-store.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/verb-level-view.js": {
+          "blob": "8d1a0a77bfb451756328211ff6f5c2650cd0e68a",
+          "urls": [
+            "modules/verb-level-view.js?v=qa20261226-r2"
+          ]
+        },
+        "modules/verb-storage-coordination.js": {
+          "blob": "ed6338d1d7807428d15a79a3216d3fa9342aad49",
+          "urls": [
+            "modules/verb-storage-coordination.js?v=qa20261226-r2"
+          ]
+        }
+      }
+    }
+  ]
+}

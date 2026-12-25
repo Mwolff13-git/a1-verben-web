@@ -28,9 +28,9 @@ function checkGraph(root) {
   visit(root, 0);
 }
 
-function inspect(payload, validate) {
+function inspect(payload, validate, context) {
   checkGraph(payload);
-  const result = validate(payload);
+  const result = validate(payload, context);
   if (!result || !record(result.summary) ||
       counts.some(key => !Object.prototype.hasOwnProperty.call(result.summary, key) ||
         !Number.isSafeInteger(result.summary[key]) || result.summary[key] < 0)) {
@@ -47,16 +47,16 @@ function validDate(value) {
 }
 
 export function createBackup(payload, validate, date = new Date()) {
-  const {state} = inspect(payload, validate);
   const exportedAt = date.toISOString();
   if (!validDate(exportedAt)) throw new Error('date');
+  const {state} = inspect(payload, validate,{exportedAt,now:Date.now()});
   const json = JSON.stringify({format: FORMAT, version: isLevelPayload(state) ? 2 : 1, exportedAt, payload: state});
   const bytes = new Blob([json]).size;
   if (bytes > MAX_BACKUP_BYTES) throw new Error('too large');
   return {json, filename: 'a1-verben-lernstand-' + exportedAt.slice(0, 10) + '.json'};
 }
 
-export function readBackup(json, validate) {
+export function readBackup(json, validate, {now=Date.now()}={}) {
   if (typeof json !== 'string' || json.length > MAX_BACKUP_BYTES ||
       new Blob([json]).size > MAX_BACKUP_BYTES) throw new Error('too large');
   const doc = JSON.parse(json.replace(/^\uFEFF/, ''));
@@ -64,7 +64,7 @@ export function readBackup(json, validate) {
       doc.format !== FORMAT || doc.version !== (isLevelPayload(doc.payload) ? 2 : 1) || !validDate(doc.exportedAt)) {
     throw new Error('format');
   }
-  const result=inspect(doc.payload, validate);
+  const result=inspect(doc.payload, validate,{exportedAt:doc.exportedAt,now});
   if(isLevelPayload(result.state)!==isLevelPayload(doc.payload))throw new Error('levels preservation');
   return {...result, exportedAt: doc.exportedAt};
 }

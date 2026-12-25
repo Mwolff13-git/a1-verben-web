@@ -1,7 +1,7 @@
-import {formPromptAt} from './v16-round-model.js?v=qa20261226-r2';
-import {mediaKey,sentenceWithAnswer} from './verb-exercise-media.js';
-import {wrongFormExplanation} from './v19-form-feedback.js?v=qa20261226-r2';
-import {designIcon,designLabel as bi} from './verb-design-shell.js?v=28-insights';
+import {formPromptAt} from './v16-round-model.js?v=qa20261226-r3';
+import {mediaKey,sentenceWithAnswer} from './verb-exercise-media.js?v=qa20261226-r3';
+import {wrongFormExplanation} from './v19-form-feedback.js?v=qa20261226-r3';
+import {designIcon,designLabel as bi} from './verb-design-shell.js?v=qa20261226-r3';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=(value,lang)=>new Intl.DateTimeFormat(lang,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})

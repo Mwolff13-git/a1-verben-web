@@ -1,4 +1,4 @@
-import {applicationDialogueTurn} from './verb-application-scenes.js';
+import {applicationDialogueTurn} from './verb-application-scenes.js?v=qa20261226-r3';
 /** Small, replay-safe first-answer sample and independent civil-date review plan. */
 export const INSIGHTS_VERSION=1;
 export const INSIGHTS_SAMPLE_LIMIT=384;
@@ -112,6 +112,23 @@ export function validateInsights(raw,schema){
   }
   return out;
 }
+// An archived cutoff describes *past* first-answer history, not a future
+// scheduled due date. A wildly future cutoff otherwise erases real answers
+// on merge and suppresses every subsequent real result. Permit bounded
+// cross-device clock drift and both civil-date/UTC calendar offsets.
+export function insightHistoryTimeValid(history,{now=Date.now(),exportedAt}={}){
+  const current=Number(now instanceof Date?now.getTime():now);
+  const exported=exportedAt===undefined?current:Date.parse(exportedAt);
+  if(!Number.isFinite(current)||!Number.isFinite(exported))return false;
+  const day=86400000,tolerance=day;
+  const limit=Math.min(current,exported)+tolerance;
+  const tokenPast=token=>validInsightRoundId(token)&&parseInt(token.slice(0,10),36)<=limit;
+  const civilPast=value=>civil(value)!==null&&civil(value)<=Math.floor(Math.min(current,exported)/day)*day+2*day; // UTC day label can be ahead of instant
+  return (history.cutoff===null||tokenPast(history.cutoff))&&
+    history.rounds.every(row=>tokenPast(row[0])&&(row[4]===null||civilPast(row[4])))&&
+    Object.values(history.schedule).every(rows=>rows.every(([d])=>civilPast(d)));
+}
+
 function capSample(x){
   x.rounds.sort(sortRows);
   if(x.rounds.length>INSIGHTS_SAMPLE_LIMIT){

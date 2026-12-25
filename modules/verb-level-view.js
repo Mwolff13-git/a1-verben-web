@@ -1,4 +1,4 @@
-import {LEVEL_MIN_FIVE, LEVEL_SIZE, canStartLevel, displayLevel, isBankRound, levelStars, unlockedLevel} from './verb-level-model.js?v=qa20261226-r2';
+import {LEVEL_MIN_FIVE, LEVEL_SIZE, canStartLevel, displayLevel, isBankRound, levelStars, unlockedLevel} from './verb-level-model.js?v=qa20261226-r3';
 
 const label={
   1:['基础','Grundlagen','verb'], 2:['深入练习','Vertiefung','audio'], 3:['迁移运用','Transfer','grammar']
@@ -46,6 +46,7 @@ export function levelsProgressMarkup(verbs,progress,ui){
 }
 const rowRecord=(n,row,perf,ui)=>{
   if(n===1){
+    if(perf===null)return ui.note('学习进度不可用。','Lernstand nicht verfügbar.');
     if(perf.correct===null)return ui.note('尚未评分。','Noch nicht bewertet.');
     return '<p>'+starMarkup(perf.stars,ui)+'</p>';
   }

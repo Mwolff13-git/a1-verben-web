@@ -7,7 +7,7 @@ test('an accepted review record at the end of year 9999 renders without a false 
  const verb={id:'sein',de:'sein',zh:'是',group:'grundlagen'};
  const groups=[{id:'grundlagen',de:'Grundlagen',zh:'共同基础'}];
  const data=new Map(), storage={getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value)};
- const insights=createVerbInsights({storage,verbs:[verb],groups});
+ const insights=createVerbInsights({storage,verbs:[verb],groups,clock:()=>new Date('9999-12-31T12:00:00.000Z')});
  const imported=insights.validate({version:1,cutoff:null,rounds:[],schedule:{sein:[['9999-12-31',true]]}});
  assert.ok(imported,'valid date in an imported backup');
  storage.setItem(...insights.importedWrite(imported));

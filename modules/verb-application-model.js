@@ -1,6 +1,6 @@
-import {APPLICATION_SCENES} from './verb-application-scenes.js';
-import {mediaKey,sentenceWithAnswer} from './verb-exercise-media.js';
-import {validInsightRoundId} from './verb-insights-model.js?v=29-application';
+import {APPLICATION_SCENES} from './verb-application-scenes.js?v=qa20261226-r3';
+import {mediaKey,sentenceWithAnswer} from './verb-exercise-media.js?v=qa20261226-r3';
+import {validInsightRoundId} from './verb-insights-model.js?v=qa20261226-r3';
 
 const modeSet=new Set(['typed','dialogue']);
 const validPerson=n=>Number.isSafeInteger(n)&&n>=0&&n<6;

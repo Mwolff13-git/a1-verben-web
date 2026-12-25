@@ -1,7 +1,7 @@
 /** Extra application practice; the regular eleven-task flow has its own screen/state. */
-import {wrongFormExplanation} from './v19-form-feedback.js?v=qa20261226-r2';
-import {mediaKey} from './verb-exercise-media.js';
-import {designLabel as bi,tile} from './verb-design-shell.js?v=28-insights';
+import {wrongFormExplanation} from './v19-form-feedback.js?v=qa20261226-r3';
+import {mediaKey} from './verb-exercise-media.js?v=qa20261226-r3';
+import {designLabel as bi,tile} from './verb-design-shell.js?v=qa20261226-r3';
 
 const statusLabels={
   new:['Neu','新动词'],working:['In Arbeit','学习中'],review:['Wiederholen','待复习'],learned:['Gelernt','已学会']
@@ -9,7 +9,7 @@ const statusLabels={
 export function applicationSelectionRows(verbs,statusFor,selected,ui){
   const {esc}=ui;
   return verbs.length?verbs.map(v=>{
-    const status=statusFor(v.id),label=statusLabels[status]??statusLabels.new;
+    const status=statusFor(v.id),label=statusLabels[status]??['Lernstand nicht verfügbar','学习进度不可用'];
     return '<label class="gv-application-choice"><input type="checkbox" data-application-choice="'+esc(v.id)+'"'+
       (selected.has(v.id)?' checked':'')+'><span><strong lang="de">'+esc(v.de)+'</strong><span lang="zh-Hans">'+esc(v.zh)+'</span>'+
       (v.disambiguationZh?'<small lang="zh-Hans">'+esc(v.disambiguationZh)+'</small>':'')+
@@ -22,10 +22,11 @@ export function applicationSelectionCount(count,total,visibleSelected){
     total+' 个结果 · 已选 '+count+' 个 · '+(6*count)+' 道题')+
     (hidden?' <small>'+bi(hidden+' ausgewählte Verben außerhalb der aktuellen Anzeige',hidden+' 个已选动词不在当前列表中')+'</small>':'');
 }
-export function applicationDifficultyNote(difficult){
+export function applicationDifficultyNote(difficult,available=true){
+  if(!available)return bi('Lernstatistik nicht verfügbar.','学习统计不可用。');
   return difficult.length?bi('Bis zu fünf Verben nach dokumentierten Fehlern in Erstantworten.','根据首次作答的错误记录，最多添加五个动词。'):bi('Noch keine Fehler in Erstantworten erfasst.','目前还没有首次作答的错误记录。');
 }
-function selectionMarkup({verbs,groups=[],statusFor=()=> 'new',selected=new Set(),filters={},difficult=[]},ui){
+function selectionMarkup({verbs,groups=[],statusFor=()=> 'new',selected=new Set(),filters={},difficult=[],statisticsAvailable=true},ui){
   const {esc}=ui;
   const option=(id,de,zh,value)=>'<option value="'+esc(id)+'"'+(id===value?' selected':'')+'>'+esc(de+' · '+zh)+'</option>';
   return '<div data-application-selection>'+
@@ -38,7 +39,7 @@ function selectionMarkup({verbs,groups=[],statusFor=()=> 'new',selected=new Set(
     '<div class="gv-application-selection-actions">'+
     '<button type="button" data-action="applicationDifficult"'+(!difficult.length?' disabled':'')+'>'+bi('Schwierige Verben hinzufügen','添加易错动词')+'</button>'+
     '<button type="button" data-action="applicationResetFilters">'+bi('Filter löschen','清除筛选')+'</button></div>'+
-    '<p class="hint" data-application-difficult-note>'+ applicationDifficultyNote(difficult)+'</p>'+
+    '<p class="hint" data-application-difficult-note>'+ applicationDifficultyNote(difficult,statisticsAvailable)+'</p>'+
     '<label class="gv-application-selected-only"><input type="checkbox" id="gv-application-selected-only"'+(filters.selectedOnly?' checked':'')+'>'+bi('Nur ausgewählte anzeigen','仅显示已选动词')+'</label>'+
     '<p data-application-selection-count role="status">'+applicationSelectionCount(selected.size,verbs.length,verbs.filter(v=>selected.has(v.id)).length)+'</p>'+
     '<div class="gv-application-selection-actions"><button type="button" data-action="applicationTyped" class="primary"'+(selected.size?'':' disabled')+'>'+bi('Eingabetraining starten','开始输入练习')+'</button>'+
@@ -46,7 +47,7 @@ function selectionMarkup({verbs,groups=[],statusFor=()=> 'new',selected=new Set(
     '<div class="gv-application-choices" data-application-choices role="group" aria-label="Verben auswählen · 选择动词">'+applicationSelectionRows(verbs,statusFor,selected,ui)+'</div></div>';
 }
 
-export function applicationMenuMarkup({verbs,eligible,active,paused=false,groups,statusFor,selected,filters,difficult},ui){
+export function applicationMenuMarkup({verbs,eligible,active,paused=false,groups,statusFor,selected,filters,difficult,statisticsAvailable=true,progressAvailable=true},ui){
   const {title,note,esc,action}=ui;
   return '<article class="card gv-application" data-application="menu">'+title('运用动词','Anwenden')+
     note('独立练习：只统计首次作答，不改变原有星级和复习计划。','Eigenständiges Training: Nur Erstantworten werden ausgewertet. Sterne und Wiederholungsplan bleiben unverändert.')+
@@ -54,13 +55,13 @@ export function applicationMenuMarkup({verbs,eligible,active,paused=false,groups
     (active?action('applicationResume','继续本页的未完成练习','Aktuelle Anwendung fortsetzen','',true):'')+
     '<section aria-labelledby="gv-typed-title"><h3 id="gv-typed-title">'+bi('Verbformen selbst eingeben','自己输入动词形式')+'</h3>'+
     note('选择一个或多个动词，自行输入句子缺少的动词形式。每个动词六道题。','Wähle ein oder mehrere Verben und tippe die fehlenden Formen selbst. Pro Verb gibt es sechs Aufgaben.')+
-    selectionMarkup({verbs,groups,statusFor,selected,filters,difficult},ui)+'</section>'+
+    selectionMarkup({verbs,groups,statusFor,selected,filters,difficult,statisticsAvailable},ui)+'</section>'+
     '<section aria-labelledby="gv-dialogue-title"><h3 id="gv-dialogue-title">'+bi('Verben im Dialog anwenden','在对话中运用动词')+'</h3>'+
     note('在一个真实的日常情景中，练习多个已学会的动词。','Übe mehrere bereits gelernte Verben gemeinsam in einer Alltagssituation.')+
     (eligible.length?'<p class="hint">'+bi(eligible.length+' passende Dialoge','有 '+eligible.length+' 个适合的对话')+'</p>'+
       '<label for="gv-application-scene">'+bi('Situation wählen','选择情景')+'</label><select id="gv-application-scene">'+eligible.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.de+' · '+d.zh)+'</option>').join('')+'</select>'+
       action('applicationDialogue','开始对话','Dialog starten','',true):
-      '<p class="hint" data-application-empty="dialogue">'+bi('Noch kein Dialog passt zu deinen gelernten Verben. Lerne zunächst mehrere Verben in einer normalen Lernrunde.','目前没有与已掌握动词相匹配的对话。请先在常规练习中学会多个动词。')+'</p>'+tile('overview','list','Alle Verben','所有动词','vocab'))+
+      '<p class="hint" data-application-empty="dialogue">'+(progressAvailable?bi('Noch kein Dialog passt zu deinen gelernten Verben. Lerne zunächst mehrere Verben in einer normalen Lernrunde.','目前没有与已掌握动词相匹配的对话。请先在常规练习中学会多个动词。'):bi('Lernstand nicht verfügbar. Dialoge können nicht ausgewählt werden.','学习进度不可用，无法选择对话。'))+'</p>'+tile('overview','list','Alle Verben','所有动词','vocab'))+
     '</section>'+action('applicationBack','返回专项练习','Zurück zu Üben')+'</article>';
 }
 

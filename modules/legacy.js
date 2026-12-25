@@ -147,7 +147,7 @@ window.A1Legacy={
  grammarQuestions:()=>grammarQuestions.map(q=>({...q,choices:[...q.choices]})),
  mastered:()=>({...saved}),
  zh:()=>$('#showZh').checked,
- header:(n,total)=>{$('#counter').textContent=n+' / '+total;$('#bar').style.width=(n/total*100)+'%';const p=$('#taskProgress');if(p){p.setAttribute('aria-valuemax',total);p.setAttribute('aria-valuenow',n);p.setAttribute('aria-valuetext',n+' / '+total);}},
+ header:(n,total)=>{$('#counter').textContent=n===null?'— / '+total:n+' / '+total;$('#bar').style.width=(n===null?0:n/total*100)+'%';const p=$('#taskProgress');if(p){p.setAttribute('aria-valuemax',total);if(n===null)p.removeAttribute('aria-valuenow');else p.setAttribute('aria-valuenow',n);p.setAttribute('aria-valuetext',n===null?'Lernstand nicht verfügbar · 学习进度不可用':n+' / '+total);}},
  open:mode=>{tab=mode;if(tab==='test')startTest();if(tab==='practice'){practiceIndex=0;practiceCorrect=0;practiceWrong=[];practiceFinished=false;}render();},
  play:speak,
  stop:()=>{googlePlayer?.stop();mediaStatus.textContent='';},

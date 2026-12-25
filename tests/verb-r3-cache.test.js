@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {readFileSync,existsSync} from 'node:fs';
+import path from 'node:path';
+const root=new URL('../',import.meta.url);
+const fixture=JSON.parse(readFileSync(new URL('verb-r3-cache-baselines.json',import.meta.url),'utf8'));
+const old=JSON.parse(readFileSync(new URL('verb-r2-cache-baselines.json',import.meta.url),'utf8'));
+const pattern=/(['"])(\.?\.?\/[^'"> ]+?\.js(?:\?[^'"> ]*)?)\1/g;
+function graph(){
+ const pending=['index.html'],seen=new Set(),incoming=new Map(),edges=[];
+ while(pending.length){const src=pending.pop();if(seen.has(src))continue;seen.add(src);
+  const body=readFileSync(new URL(src,root),'utf8');
+  for(const m of body.matchAll(pattern)){const [file,q]=m[2].split('?',2);const target=path.posix.normalize(path.posix.join(path.posix.dirname(src),file));if(!existsSync(new URL(target,root)))continue;
+   const key=target+(q?'?'+q:'');if(!incoming.has(target))incoming.set(target,new Set());incoming.get(target).add(key);edges.push({src,target});pending.push(target);
+  }
+ }return {seen,incoming,edges};
+}
+test('R3 cache release preserves R2 coverage and adds one fresh exact URL across changed sources and all transitive parents',()=>{
+ const {seen,incoming,edges}=graph(),required=new Set(fixture.requiredTargets);
+ assert.equal(seen.size,fixture.reachableSourceCount);
+ assert.equal(fixture.base,'fba735bf3c6878c3e156fa0faa15f49599c0dc33');
+ assert.equal(fixture.token,'v=qa20261226-r3');
+ assert.deepEqual(fixture.baselines.map(x=>x.commit),['02f08722c1e38aaf7f9553a30e03fc3d988fa34f','5a82ad6ab56f7311cf139eb71bde3c0607045380',fixture.base]);
+ for(const p of [...fixture.changedSources,...old.requiredTargets])assert.ok(required.has(p),p+' missing in required cache closure');
+ assert.ok(required.has('modules/v20-grammar-view.js'));
+ assert.ok(required.has('modules/learning-ui.js'));
+ for(const target of required){
+  assert.deepEqual([...incoming.get(target)??[]],[target+'?'+fixture.token]);
+  for(const baseline of fixture.baselines){const row=baseline.targets[target];if(!row)continue;assert.match(row.blob,/^[a-f0-9]{40}$/);assert.ok(!row.urls.includes(target+'?'+fixture.token));}
+ }
+ for(const {src,target} of edges)if(required.has(target)&&src!=='index.html')assert.ok(required.has(src),src+' stale ancestor');
+});
+test('R3 exact standalone module identity provides actual progress and grammar exports',async()=>{
+ const u='?'+fixture.token;
+ const p=await import(new URL('modules/v18-progress-store.js'+u,root));
+ const g=await import(new URL('modules/v20-grammar-view.js'+u,root));
+ assert.equal(typeof p.createProgressTransfer,'function');assert.equal(typeof p.ordinaryProgressReadable,'function');assert.equal(typeof g.renderLesson,'function');
+});
