@@ -83,7 +83,7 @@ export function progressInsightsMarkup(summary,verbs,grammar){
     heading('gv-insight-recommend','Als Nächstes üben','下一步练习')+top+'</section>'+
     '<section class="card gv-insight" aria-labelledby="gv-insight-analysis">'+
     heading('gv-insight-analysis','Stärken und Schwächen','掌握情况与薄弱项')+
-    hint('Hier zählen bewertbare Erstantworten aus Level 1, älteren Basisübungen, Anwenden und Grammatik. Reguläre Runden in Level 2 und 3 stehen separat unter „Fortschritt je Level“ und sind in dieser Analyse nicht enthalten. Wiederholungsversuche und alte Sterne zählen nicht.','此处统计第 1 级、旧版基础练习、运用和语法的可评分首次作答。第 2、3 级常规练习另见“各级学习进度”，不计入此处分析。重试和旧星级不计入。')+
+    hint('Hier zählen bewertbare Erstantworten aus Level 1, Konjugation, Lückensätzen, Satzbau, Abschlusstest, Anwenden und Grammatik-Vertiefungen. Die älteren Grammatik-Basisübungen sind nicht enthalten. Reguläre Runden in Level 2 und 3 stehen separat unter „Fortschritt je Level“ und sind in dieser Analyse nicht enthalten. Wiederholungsversuche und alte Sterne zählen nicht.','此处统计第 1 级、动词变位、填空、语序、小测验、运用和语法进阶练习的可评分首次作答。旧版语法基础练习不计入。第 2、3 级常规练习另见“各级学习进度”，不计入此处分析。重试和旧星级不计入。')+
     (totals.attempts?'<p>'+correct(totals.attempts,totals.wrong)+'</p>':'')+
     (sampleLimited?hint('Die Auswertung umfasst die zuletzt erfassten Übungsrunden.','此处仅统计最近记录的练习轮次。'):'')+analysis+'</section>'+
     '<section class="card gv-insight" data-verb-accent="review" aria-labelledby="gv-insight-repeat">'+

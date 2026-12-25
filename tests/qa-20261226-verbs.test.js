@@ -182,3 +182,29 @@ test('M06 exact R11 inverse proves only new model links (608 rows, 536 unique te
  }
  assert.equal(added,608);assert.equal(matches.size,536);
 });
+
+test('R1 scoped numeric objective aliases preserve date and price assignments',()=>{
+ assert.equal(grade('fahren',3,'l3-s08-a','Bonn | 12.05 | 14.05',true),'right');
+ assert.equal(grade('fahren',3,'l3-s08-a','Bonn | 14.05 | 12.05',true),'wrong');
+ assert.equal(grade('kosten',3,'l3-s07-course','3,00 € | 2.0 Euro',true),'right');
+ assert.equal(grade('kosten',3,'l3-s07-course','2€ | 3€',true),'wrong');
+ assert.equal(grade('kosten',3,'l3-s07-course','3,01 € | 2 €',true),'wrong');
+});
+test('R1 exact bank required before accepting active level snapshots',async()=>{
+ const {createProgressTransfer}=await mod('v18-progress-store.js');
+ const {createLevelStore}=await mod('verb-level-store.js');
+ const {pickLevelRows}=await mod('verb-level-model.js');
+ const ids=['sein'],verbs=[{id:'sein',de:'sein',forms:[]}],m=new Map();
+ const storage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
+ const bank=createLevelBank(data,ids),levels=createLevelStore({storage,ids});
+ assert.equal(levels.earnL1(ids),true);
+ const picked=pickLevelRows(bank.get('sein')[2]);
+ const round={id:'sein',level:2,token:'0000000000-'+ 'a'.repeat(24),picked,results:[],feedback:false,objective:false,i:0,day:20300};
+ assert.equal(levels.start(round),true);
+ const transfer=createProgressTransfer({storage,verbs,groups:[],exercises:new Map(),getLevelBank:()=>bank});
+ const raw=transfer.read(),before=new Map(m);
+ assert.equal(transfer.validate(raw).state.guided.levelsV1.active.id,'sein');
+ const tampered=structuredClone(raw);tampered.guided.levelsV1.active.picked=Array.from({length:12},(_,i)=>'nonexistent-slot-'+i);
+ assert.throws(()=>transfer.validate(tampered));
+ assert.deepEqual(m,before);
+});

@@ -148,8 +148,9 @@ const people=['第一人称单数','第二人称单数','第三人称单数','�
 const personDe=['ich','du','er/sie/es','wir','ihr','sie/Sie'];
 const eq=(left,right)=>fold(left)===fold(right);
 export function wrongFormExplanation(verb,item,choice){
-  if(!Number.isInteger(item.person)||!people[item.person]||eq(choice,item.answer))return null;
-  const answer=item.answer, person=item.person, shown=verb.forms[person];
+  const person=item.actualPerson??item.person;
+  if(!Number.isInteger(person)||!people[person]||eq(choice,item.answer))return null;
+  const answer=item.answer, shown=verb.forms[person];
   const separate=typeof shown==='string'&&shown.includes(' ')&&eq(shown.split(/\s+/)[0],answer)&&!eq(shown,answer);
   const trailing=verb.separable&&verb.showForms?.[person]?.split(/\s+/).at(-1);
   const alreadyShown=separate||!!(trailing&&fold(item.de).replace(/[.!?]$/u,'').endsWith(' '+fold(trailing)));

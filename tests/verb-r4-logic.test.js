@@ -11,6 +11,15 @@ const m=new Map(),prefix=variant==='embedded'?'a1-kurs:verben:':'';
 const storage={getItem:k=>m.get(prefix+k)??null,setItem:(k,v)=>m.set(prefix+k,String(v)),removeItem:k=>m.delete(prefix+k),
   save:(scope,values)=>{for(const [k,v] of values)(v===null?storage.removeItem(k):storage.setItem(k,v));return true;}};
 let levelRequests=0, pending=[];
+// Scheduling adapter: fake IndexedDB requests retain asynchronous latch order;
+// actual browser exclusion is tested separately with two tabs.
+globalThis.indexedDB={open(){
+ const request={result:{close(){},transaction(){return {objectStore(){return {get(){
+  const latch={};queueMicrotask(()=>latch.onsuccess?.());return latch;
+ }};}};}}};
+ queueMicrotask(()=>request.onsuccess?.());
+ return request;
+}};
 function dom(){
   const doc={};
   class El{
@@ -58,13 +67,14 @@ const {blank}=await import(new URL('modules/learning-model.js',app));
 const data=JSON.parse(read('data/verb-levels-v1.json'));
 const ids=Object.keys(data.verbs), bank=createLevelBank(data,ids);
 const begin=target=>boot({base:()=>base,extend(){},mount:target,mastered:()=>({}),stop(){},zh:()=>true,header(){}});
-function dispatch(target,action,attrs={}){
+async function dispatch(target,action,attrs={}){
   const button={dataset:{action,...attrs}};
-  for(const cb of target.listeners.click??[])cb({target:{closest:selector=>selector==='button[data-action]'?button:null}});
+  for(const cb of target.listeners.click??[])cb({target:{closest:selector=>selector==='button[data-action]'?button:null},preventDefault(){}});
+  await new Promise(resolve=>setImmediate(resolve));
 }
-function click(target,action,attrs={}){
+async function click(target,action,attrs={}){
   assert.match(target.innerHTML,new RegExp('data-action="'+action+'"','u'));
-  dispatch(target,action,attrs);
+  await dispatch(target,action,attrs);
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 async function replyLevel(body,ok=true){
@@ -104,34 +114,35 @@ test('public boot/controller gates daily on exact complete bank, retries failure
   stageDue();
   const mount=dom();await begin(mount);
   const before=[...m];
-  click(mount,'levelDay');
+  await click(mount,'levelDay');
   assert.equal(levelRequests,1);
   assert.match(mount.innerHTML,/Aufgaben werden geladen/);
   assert.doesNotMatch(mount.innerHTML,/data-action="levelDayRun"/);
-  dispatch(mount,'levelDayRun',stale);assert.match(mount.innerHTML,/Aufgaben werden geladen/);
+  await dispatch(mount,'levelDayRun',stale);assert.match(mount.innerHTML,/Aufgaben werden geladen/);
   assert.deepEqual([...m],before);
   await replyLevel({},false);
   assert.match(mount.innerHTML,/Aufgaben erneut laden/);assert.doesNotMatch(mount.innerHTML,/data-action="levelDayRun"/);
-  click(mount,'levelRetry');
+  await click(mount,'levelRetry');
   // Valid JSON, all 152 verbs but one missing Level 3: do not expose partial plan.
   const incomplete={...data,verbs:{...data.verbs,wohnen:{2:data.verbs.wohnen[2]}}};
   await replyLevel(incomplete);
   assert.match(mount.innerHTML,/Aufgaben erneut laden/);assert.doesNotMatch(mount.innerHTML,/data-action="levelDayRun"/);
   assert.deepEqual([...m],before);
-  click(mount,'levelRetry');await replyLevel(data);
+  await click(mount,'levelRetry');await replyLevel(data);
   assert.equal(levelRequests,3);assert.match(mount.innerHTML,/data-day-id="wohnen" data-day-level="2" data-day-lane="due"/);
-  dispatch(mount,'levelDayRun',stale);assert.match(mount.innerHTML,/data-day-id="wohnen" data-day-level="2" data-day-lane="due"/);
-  click(mount,'levelDayRun',start);
+  await dispatch(mount,'levelDayRun',stale);assert.match(mount.innerHTML,/data-day-id="wohnen" data-day-level="2" data-day-lane="due"/);
+  await click(mount,'levelDayRun',start);
   assert.match(mount.innerHTML,/data-level-task="l2-s09-a"/);
   window.history.go(-1);
   assert.match(mount.innerHTML,/Fortsetzen oder neu starten/);
-  click(mount,'levelDayRun',start);
+  await click(mount,'levelDayRun',start);
   assert.match(mount.innerHTML,/data-level-task="l2-s09-a"/);
   const exact=bank.get('wohnen')[2].byId.get('l2-s09-a').answers[0];
-  for(const cb of mount.listeners.submit??[])cb({target:{matches:s=>s==='[data-level-form]',querySelector:()=>({value:exact})},preventDefault(){}});
-  assert.match(mount.innerHTML,/data-level-feedback/);click(mount,'levelNext');
+  for(const cb of mount.listeners.submit??[])cb({target:{matches:s=>s.includes('[data-level-form]'),querySelector:()=>({value:exact})},preventDefault(){}});
+  await tick();
+  assert.match(mount.innerHTML,/data-level-feedback/);await click(mount,'levelNext');
   assert.match(mount.innerHTML,/data-level-result="2"/);
-  click(mount,'levelDayNext');
+  await click(mount,'levelDayNext');
   assert.doesNotMatch(mount.innerHTML,/data-action="levelDayRun"[^>]*data-day-id="wohnen"/);
   assert.match(mount.innerHTML,/data-action="levelDayRun"[^>]*data-day-id="abfahren"/);
   assert.equal(levelRequests,3);
@@ -139,9 +150,9 @@ test('public boot/controller gates daily on exact complete bank, retries failure
 test('newcomer opens and launches L1 daily without any catalogue request',async()=>{
   m.clear();pending=[];levelRequests=0;
   const mount=dom();await begin(mount);
-  click(mount,'levelDay');assert.equal(levelRequests,0);
+  await click(mount,'levelDay');assert.equal(levelRequests,0);
   const match=mount.innerHTML.match(/data-level-index="0" data-day-id="([^"]+)" data-day-level="1" data-day-lane="new"/);
-  assert.ok(match);click(mount,'levelDayRun',{levelIndex:'0',dayId:match[1],dayLevel:'1',dayLane:'new'});
+  assert.ok(match);await click(mount,'levelDayRun',{levelIndex:'0',dayId:match[1],dayLevel:'1',dayLane:'new'});
   assert.match(mount.innerHTML,/gv-card/);assert.equal(levelRequests,0);
 });
 
@@ -184,7 +195,7 @@ function overviewFilter(mount,id,value,type='change'){
 test('R5 overview advanced filters distinguish loading, failure, retry and true empty while preserving other filters',async()=>{
   stageDue();const mount=dom();await begin(mount);
   const list=mount.querySelector('#gv-results'),count=mount.querySelector('#gv-count');
-  click(mount,'overviewAll');
+  await click(mount,'overviewAll');
   assert.match(count.textContent,/152 Verben/);assert.equal(levelRequests,0);
   overviewFilter(mount,'gv-query','wohnen','input');
   overviewFilter(mount,'gv-level-filter','2');
@@ -202,19 +213,19 @@ test('R5 overview advanced filters distinguish loading, failure, retry and true 
   assert.match(count.textContent,/Aufgaben konnten nicht geladen werden/);assert.doesNotMatch(count.textContent,/0 Verben/);
   assert.match(list.innerHTML,/Aufgaben erneut laden/);assert.doesNotMatch(list.innerHTML,/Kein Treffer/);
   assert.equal(mount.querySelector('#gv-query'),searchField);
-  dispatch(mount,'levelRetry');
+  await dispatch(mount,'levelRetry');
   assert.match(count.textContent,/Aufgaben werden geladen/);
   const incomplete={...data,verbs:{...data.verbs,wohnen:{2:data.verbs.wohnen[2]}}};
   await replyLevel(incomplete);assert.match(list.innerHTML,/Aufgaben erneut laden/);assert.equal(levelRequests,2);
-  dispatch(mount,'levelRetry');
+  await dispatch(mount,'levelRetry');
   // Simulate leaving and restoring exactly this overview route.
-  dispatch(mount,'practice');window.history.go(-1);
+  await dispatch(mount,'practice');window.history.go(-1);
   assert.match(mount.innerHTML,/id="gv-query" value="wohnen"/);
   assert.match(count.textContent,/Aufgaben werden geladen/);
   await replyLevel(data);assert.match(count.textContent,/1 Verben/);assert.match(list.innerHTML,/data-verb="wohnen"/);
   assert.doesNotMatch(list.innerHTML,/Kein Treffer/);assert.equal(levelRequests,3);
   overviewFilter(mount,'gv-level-filter','3');assert.match(count.textContent,/0 Verben/);assert.match(list.innerHTML,/Kein Treffer/);
-  click(mount,'resetFilters');assert.match(count.textContent,/152 Verben/);
+  await click(mount,'resetFilters');assert.match(count.textContent,/152 Verben/);
   assert.equal(levelRequests,3);assert.doesNotMatch(list.innerHTML,/Aufgaben erneut laden/);
 });
 

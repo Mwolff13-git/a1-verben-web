@@ -13,6 +13,7 @@ function make(){
  const storage=makeStorage(),state=blank();state.status.sein={passed:true,attempted:true,seen:true};state.cursor={id:'sein',kind:'task'};
  const round=firstRound('sein',33);round.main=[true,false];
  const mixed=blankMixed();assert.ok(nextMixed(mixed,['lernen'],{random:()=>0}));
+ storage.m.set('a1-verben-guided-v15',JSON.stringify(state));storage.m.set('a1-verben-round-v16',JSON.stringify(round));storage.m.set('a1-verben-mixed-v18',JSON.stringify(mixed));
  const bridge=createProgressTransfer({storage,verbs,groups:[],exercises:new Map(),live:()=>({guided:state,round,mixed})});
  return {storage,bridge,raw:bridge.read()};
 }
@@ -37,4 +38,23 @@ test('an interrupted replacement restores previously touched keys',()=>{
  storage.fail='a1-verben-errors-v3';
  const validated=bridge.validate(raw); assert.throws(()=>bridge.apply(validated.state),/quota/);
  assert.deepEqual(storage.m,before);
+});
+
+test('persisted snapshot is authoritative and unreadable values fail closed',()=>{
+ const {storage,bridge}=make();
+ storage.m.set('a1-verben-v2','{"lernen":true}');
+ assert.deepEqual(bridge.read().mastered,{lernen:true});
+ const old=storage.getItem;
+ storage.getItem=k=>{if(k==='a1-verben-v2')throw Error('blocked');return old(k);};
+ assert.throws(()=>bridge.read(),/blocked/);
+ storage.getItem=old;
+ storage.m.set('a1-verben-v2','null');
+ assert.throws(()=>bridge.read());
+});
+test('rollback failure is distinguished from a fully preserved import',()=>{
+ const {storage,bridge,raw}=make();
+ const state=bridge.validate({...raw,mastered:{lernen:true}}).state;
+ const set=storage.setItem.bind(storage);
+ storage.setItem=(k,v)=>{if(k==='a1-verben-errors-v3'||k==='a1-verben-v2'&&v==='{"sein":true}')throw Error('quota');set(k,v);};
+ assert.throws(()=>bridge.apply(state),e=>e.code==='rollback');
 });

@@ -1,3 +1,4 @@
+import {isBankRound} from './verb-level-model.js';
 import {createLevelStore,levelsNotEmpty} from './verb-level-store.js?v=1';
 import {createVerbInsights} from './verb-insights-store.js?v=29-application';
 import {blank,normalizeState,status} from './learning-model.js?v=24-eleven';
@@ -31,22 +32,23 @@ function table(src,allowed,check){
  return out;
 }
 const parse=(storage,k)=>{try{return JSON.parse(storage.getItem(k)||'null');}catch{return null;}};
-export function createProgressTransfer({storage,verbs,groups,exercises,live,grammarTopics=[]}){
+export function createProgressTransfer({storage,verbs,groups,exercises,live,grammarTopics=[],getLevelBank=()=>null}){
  const byId=new Map(verbs.map(v=>[v.id,v])),ids=new Set(byId.keys()),names=new Set(verbs.flatMap(v=>[v.id,v.de]));
  const levels=createLevelStore({storage,ids});
  const insights=createVerbInsights({storage,verbs,groups,grammarTopics,exercises});
  const extra=new Set(groups.flatMap(g=>[...(g.contrast||[]).map((_,i)=>g.id+'-c'+i),...(g.dialogueTask?[g.id+'-dialogue']:[])]));
  function read(){
-  const src=live();
-  const log=insights.read({strict:true});
-  const levelState=levels.read({strict:true});
-  const guided={...(src.guided??blank()),repeatPins:readRepeatPins(storage,ids,{strict:true})};
+  const cached=new Map(), snapshot={getItem(k){if(!cached.has(k))cached.set(k,storage.getItem(k));return cached.get(k);}};
+  const strict=k=>{const raw=snapshot.getItem(k);if(raw===null)return null;const v=JSON.parse(raw);insist(record(v));return v;};
+  const log=createVerbInsights({storage:snapshot,verbs,groups,grammarTopics,exercises}).read({strict:true});
+  const levelState=createLevelStore({storage:snapshot,ids}).read({strict:true});
+  const guided={...(strict(keys.guided)??blank()),repeatPins:readRepeatPins(snapshot,ids,{strict:true})};
   if(log.cutoff!==null||log.rounds.length||Object.keys(log.schedule).length)guided.insightsV1=log;
   if(levelsNotEmpty(levelState))guided.levelsV1=levelState;
-  return {guided,
-    round:src.round??null,mixed:src.mixed??null,
-    mastered:parse(storage,keys.mastered)||{},mistakes:parse(storage,keys.mistakes)||{},
-    successes:parse(storage,keys.successes)||{},grammar:parse(storage,keys.grammar)||{attempts:0,best:0}};
+  return {guided,round:strict(keys.round),mixed:strict(keys.mixed),
+    mastered:strict(keys.mastered)??{},mistakes:strict(keys.mistakes)??{},
+    successes:strict(keys.successes)??{},grammar:strict(keys.grammar)??{attempts:0,best:0}};
+
  }
  function validate(raw){
   insist(record(raw)&&Object.keys(raw).length===Object.keys(keys).length&&Object.keys(keys).every(k=>has(raw,k))&&safeShape(raw));
@@ -73,7 +75,14 @@ export function createProgressTransfer({storage,verbs,groups,exercises,live,gram
    const log=insights.validate(g.insightsV1);insist(log!==null);guided.insightsV1=log;
   }
   if(g&&has(g,'levelsV1')){
-   const levelState=levels.validate(g.levelsV1);insist(levelState!==null);guided.levelsV1=levelState;
+   const levelState=levels.validate(g.levelsV1);insist(levelState!==null);
+   const bank=getLevelBank();
+   if(levelState.active)insist(bank&&isBankRound(bank,levelState.active));
+   for(const [id,row] of Object.entries(levelState.verbs))for(const n of [2,3])if(row[n]){
+     const entry=bank?.get(id)?.[n],stat=row[n];
+     insist(entry&&stat.picked.every((v,i)=>entry.byId.get(v)?.slot===i+1)&&stat.errors.every((v,i)=>entry.byId.get(v)?.slot===stat.errorSlots[i]));
+   }
+   guided.levelsV1=levelState;
   }
   const rr=raw.round;
   let round=null;
@@ -113,6 +122,9 @@ export function createProgressTransfer({storage,verbs,groups,exercises,live,gram
   try{for(const [k,val] of changes){write(k,val);done++;}}
   catch(e){
    for(let i=done-1;i>=0;i--)try{const [k,val,old]=changes[i];if(storage.getItem(k)===val)write(k,old);}catch{}
+   let restored=true;
+   for(const [k,,old] of changes)try{if(storage.getItem(k)!==old)restored=false;}catch{restored=false;}
+   if(!restored){const error=new Error('Rollback incomplete');error.code='rollback';throw error;}
    throw e;
   }
  }

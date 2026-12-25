@@ -10,7 +10,7 @@ const store=(start=[])=>{
  const slots=new Map(start);
  return {slots,getItem:k=>slots.get(k)??null,removeItem:k=>slots.delete(k),setItem:(k,v)=>slots.set(k,String(v))};
 };
-const backup=(storage,guided=blank())=>createProgressTransfer({storage,verbs,groups:[],exercises:new Map(),live:()=>({guided})});
+const backup=(storage,guided=blank())=>{storage.setItem('a1-verben-guided-v15',JSON.stringify(guided));return createProgressTransfer({storage,verbs,groups:[],exercises:new Map()});};
 const clock=new Date('2026-12-22T00:00:00Z');
 
 test('pin overrides completion and stays in targeted review without changing score or historical queue',()=>{

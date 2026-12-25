@@ -85,7 +85,7 @@ function fileText(file, win) {
  * apply(state): synchronous fixed-key replacement; must be atomic or roll back and throw.
  * after(): optional synchronous post-commit rerender. Neither read nor validate may write.
  */
-export function attachBackup({mount, read, validate, apply, after}) {
+export function attachBackup({mount, read, validate, apply, after,ensureBank,coordinate}) {
   if (!mount || [read, validate, apply].some(fn => typeof fn !== 'function') ||
       (after != null && typeof after !== 'function')) throw new TypeError('backup adapter');
   if (mounted.has(mount)) return mounted.get(mount);
@@ -168,10 +168,16 @@ export function attachBackup({mount, read, validate, apply, after}) {
     phrase(status, de, zh);
   }
 
-  save.addEventListener('click', () => {
+  save.addEventListener('click', async () => {
     let link, url;
     try {
-      const backup = createBackup(read(), validate);
+      if(ensureBank)await ensureBank();
+      let backup;
+      if(coordinate){
+        const result=await coordinate(()=>{try{return {ok:true,backup:createBackup(read(),validate)};}catch(error){return {ok:false,error};}});
+        if(!result?.ok)throw result?.error??Error('Backup unavailable');
+        backup=result.backup;
+      }else backup=createBackup(read(),validate);
       url = win.URL.createObjectURL(new Blob([backup.json], {type: 'application/json'}));
       link = make('a', box);
       link.hidden = true;
@@ -202,6 +208,7 @@ export function attachBackup({mount, read, validate, apply, after}) {
     const ticket = generation;
     let candidate;
     try {
+      if(ensureBank)await ensureBank();
       candidate = readBackup(await fileText(file, win), validate);
     } catch {
       if (ticket === generation) announce(
@@ -235,14 +242,18 @@ export function attachBackup({mount, read, validate, apply, after}) {
       cancelPreview();
     }
   });
-  accept.addEventListener('click', () => {
+  accept.addEventListener('click', async () => {
     if (!selected) return;
     const state = selected;
     clear();
     choose.focus();
     try {
-      apply(state);
-    } catch {
+      if(coordinate){
+        const result=await coordinate(()=>{try{apply(state);return {ok:true};}catch(error){return {ok:false,error};}});
+        if(!result?.ok)throw result?.error??Error('Backup unavailable');
+      }else apply(state);
+    } catch (error) {
+      if(error?.code==='rollback'){announce('Speichern fehlgeschlagen. Der vorherige Lernstand konnte nicht vollständig wiederhergestellt werden.','保存失败，未能完整恢复原来的学习进度。');return;}
       announce('Speichern fehlgeschlagen. Der bisherige Lernstand wurde nicht ersetzt.',
         '保存失败，原有学习进度未被替换。');
       return;

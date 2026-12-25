@@ -183,6 +183,14 @@ function gradeListeningTuple(task,raw){
       const number=factNumber(v.toLocaleLowerCase('de-DE').replace(/^gleis\s+/u,''));
       if(number!==null)v=number;
     }
+    if(explicit&&['Hinreisetag','Rückreisetag'].includes(fields[i])){
+      const m=v.match(/^(\d{1,2})\.\s*(\d{1,2})\.?$/u);
+      if(m&&+m[1]>=1&&+m[1]<=31&&+m[2]>=1&&+m[2]<=12)v=+m[1]+'.'+ +m[2]+'.';
+    }
+    if(explicit&&/preis/i.test(fields[i]??'')){
+      const m=v.match(/^(\d+)(?:[,.](\d{1,2}))?\s*(?:€|euro|eur)$/iu);
+      if(m)v=String(+m[1]*100+Number((m[2]??'').padEnd(2,'0')))+' ct';
+    }
     if(numericFields[i])v=numericClock(v)??spokenClock(v)??v;
     return v;
   };

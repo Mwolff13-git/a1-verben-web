@@ -1,3 +1,4 @@
+let mutating=false;
 import {LEVEL_SIZE,LEVEL_MIN_FIVE,displayLevel,levelRowId,levelScore,levelValue,record,unlockedLevel} from './verb-level-model.js';
 
 export const LEVELS_KEY='a1-verben-levels-v1';
@@ -66,6 +67,8 @@ export function createLevelStore({storage,ids,epoch}){
     try{return parse(storage.getItem(LEVELS_KEY));}catch(e){if(strict)throw e;return EMPTY;}
   }
   function mutate(change){
+    if(mutating)return false;
+    mutating=true;
     try{
       if(epoch!==undefined&&(Number(storage.getItem(EPOCH_KEY))||0)!==epoch)return false;
       const before=storage.getItem(LEVELS_KEY), x=copy(parse(before));
@@ -81,7 +84,7 @@ export function createLevelStore({storage,ids,epoch}){
       if(storage.getItem(LEVELS_KEY)!==serialized)return false;
       cacheRaw=serialized;cache=state;
       return true;
-    }catch{return false;}
+    }catch{return false;}finally{mutating=false;}
   }
   function earnL1(ids){
     const earned=[...new Set(ids)].filter(id=>allowed.has(id));

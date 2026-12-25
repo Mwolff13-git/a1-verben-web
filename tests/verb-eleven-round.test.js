@@ -107,6 +107,7 @@ test('old and new v18 backup files round-trip in one schema, with pins independe
   const r=firstPracticeRound(verb.id);
   for(let i=0;i<8;i++)respond(r,true);
   recordVerbPerformance(state,verb.id,Array(11).fill(true));
+  store.set('a1-verben-guided-v15',JSON.stringify(state));store.set('a1-verben-round-v16',JSON.stringify(r));
   const bridge=createProgressTransfer({storage,verbs:[verb],groups:[],exercises:new Map([[verb.id,entry]]),live:()=>({guided:state,round:r})});
   const backup=createBackup(bridge.read(),bridge.validate,{toISOString:()=> '2026-12-22T00:00:00.000Z'});
   const result=readBackup(backup.json,bridge.validate);
