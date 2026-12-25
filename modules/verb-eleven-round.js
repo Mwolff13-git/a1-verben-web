@@ -1,4 +1,4 @@
-import {firstRound,phase,prompt,sanitizeRound,answerRound,advanceRound} from './v16-round-model.js?v=28-insights';
+import {firstRound,phase,prompt,sanitizeRound,answerRound,advanceRound} from './v16-round-model.js?v=qa20261226-r2';
 import {newInsightRoundId,validInsightRoundId} from './verb-insights-model.js?v=28-insights';
 
 export const ELEVEN_TOTAL=11;

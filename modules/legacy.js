@@ -162,5 +162,5 @@ document.addEventListener?.('click',event=>{
  if(typeof target.onclick!=='function'||target.disabled)return;
  const handler=target.onclick;
  event.preventDefault();event.stopImmediatePropagation();
- void window.A1Flow.coordinate(()=>{if((content.contains(target)||target.id==='reset')&&!target.disabled&&(target.id==='reset'||refreshLegacy()))handler.call(target,event);});
+ void window.A1Flow.coordinate(()=>{if((content.contains(target)||target.id==='reset')&&!target.disabled&&(target.id==='reset'||refreshLegacy()))handler.call(target,event);},{resetRequested:target.id==='reset'});
 },true);

@@ -1,5 +1,5 @@
 
-import {begin,item,ready,act} from './v20-grammar-model.js?v=qa20261226';
+import {begin,item,ready,act} from './v20-grammar-model.js?v=qa20261226-r2';
 
 const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pair=(o,hide=false)=>'<span lang="de">'+E(o?.de)+'</span>'+(o?.zh?' <span lang="zh-Hans"'+(hide?' class="zh gv-translation"':'')+'>· '+E(o.zh)+'</span>':'');

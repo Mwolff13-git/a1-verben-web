@@ -1,4 +1,4 @@
-import {LEVEL_MIN_FIVE, LEVEL_SIZE, canStartLevel, displayLevel, isBankRound, levelStars, unlockedLevel} from './verb-level-model.js';
+import {LEVEL_MIN_FIVE, LEVEL_SIZE, canStartLevel, displayLevel, isBankRound, levelStars, unlockedLevel} from './verb-level-model.js?v=qa20261226-r2';
 
 const label={
   1:['基础','Grundlagen','verb'], 2:['深入练习','Vertiefung','audio'], 3:['迁移运用','Transfer','grammar']
@@ -114,7 +114,27 @@ export function levelTaskMarkup({verb,round,task,navAway,unsaved=false,submitted
     'dürfen/l2-s08-b':['尊称：您','Höfliche Anrede (Sie)'],
     'leben/l2-s08-b':['单数：她','Eine Frau (sie)'],
     'liegen/l2-s07-b':['复数：多张卡片','Mehrere Karten (sie)'],
-    'mieten/l2-s08-b':['复数：几位女性','Mehrere Frauen (sie)']
+    'mieten/l2-s08-b':['复数：几位女性','Mehrere Frauen (sie)'],
+    'liegen/l2-s02-a':['复数：多张卡片','Mehrere Karten (sie)'],
+    'mieten/l2-s02-a':['复数：几位女性','Mehrere Frauen (sie)'],
+    'rauchen/l2-s02-a':['单数：她','Eine Frau (sie)'],
+    'telefonieren/l2-s01-a':['复数：他们','Mehrere Personen (sie)'],
+    'telefonieren/l2-s02-b':['复数：他们','Mehrere Personen (sie)'],
+    'wollen/l2-s02-a':['复数：他们','Mehrere Personen (sie)'],
+    'leben/l2-s01-a':['单数：她','Eine Frau (sie)'],
+    'leben/l2-s07-b':['单数：她','Eine Frau (sie)'],
+    'schwimmen/l2-s07-a':['复数：他们','Mehrere Personen (sie)'],
+    'schwimmen/l2-s08-b':['复数：他们','Mehrere Personen (sie)'],
+    'überweisen/l2-s01-a':['复数：他们','Mehrere Personen (sie)'],
+    'überweisen/l2-s07-b':['复数：他们','Mehrere Personen (sie)'],
+    'verkaufen/l2-s01-a':['复数：他们','Mehrere Personen (sie)'],
+    'verkaufen/l2-s07-b':['复数：他们','Mehrere Personen (sie)'],
+    'vermieten/l2-s08-a':['复数：他们','Mehrere Personen (sie)'],
+    'vermieten/l2-s07-b':['复数：他们','Mehrere Personen (sie)'],
+    'vorstellen/l2-s01-a':['复数：他们','Mehrere Personen (sie)'],
+    'vorstellen/l2-s02-b':['复数：他们','Mehrere Personen (sie)'],
+    'wiederholen/l2-s01-a':['复数：他们','Mehrere Personen (sie)'],
+    'wiederholen/l2-s02-b':['复数：他们','Mehrere Personen (sie)']
   })[verb.id+'/'+task.id];
   const prompt=task.kind==='listen';
   const reportNote=!!(round.objective&&prompt&&task.id.endsWith('-report')&&item.prompt.de.includes('Name: Angabe'));

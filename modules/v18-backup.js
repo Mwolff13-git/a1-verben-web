@@ -85,7 +85,7 @@ function fileText(file, win) {
  * apply(state): synchronous fixed-key replacement; must be atomic or roll back and throw.
  * after(): optional synchronous post-commit rerender. Neither read nor validate may write.
  */
-export function attachBackup({mount, read, validate, apply, after,ensureBank,coordinate}) {
+export function attachBackup({mount, read, validate, apply, after,ensureBank,coordinate,receiverSnapshot=()=>JSON.stringify(read())}) {
   if (!mount || [read, validate, apply].some(fn => typeof fn !== 'function') ||
       (after != null && typeof after !== 'function')) throw new TypeError('backup adapter');
   if (mounted.has(mount)) return mounted.get(mount);
@@ -156,11 +156,13 @@ export function attachBackup({mount, read, validate, apply, after,ensureBank,coo
   const cancel = button(decide, 'Abbrechen', '取消');
   const accept = button(decide, 'Lernstand jetzt ersetzen', '立即替换学习进度');
   let selected = null;
-  let generation = 0;
+  let generation = 0, alive=true, committed=false;
   function clear() {
     generation++;
+    committed=false;
     selected = null;
     preview.hidden = true;
+    accept.disabled=false;
     input.value = '';
   }
   function announce(de, zh) {
@@ -169,6 +171,8 @@ export function attachBackup({mount, read, validate, apply, after,ensureBank,coo
   }
 
   save.addEventListener('click', async () => {
+    if(!alive)return;
+    const downloadTicket=generation;
     let link, url;
     try {
       if(ensureBank)await ensureBank();
@@ -178,6 +182,7 @@ export function attachBackup({mount, read, validate, apply, after,ensureBank,coo
         if(!result?.ok)throw result?.error??Error('Backup unavailable');
         backup=result.backup;
       }else backup=createBackup(read(),validate);
+      if(!alive||downloadTicket!==generation)return;
       url = win.URL.createObjectURL(new Blob([backup.json], {type: 'application/json'}));
       link = make('a', box);
       link.hidden = true;
@@ -186,18 +191,20 @@ export function attachBackup({mount, read, validate, apply, after,ensureBank,coo
       link.click();
       announce('Download gestartet. Die Datei bleibt bei dir.', '已开始下载。文件仅保存在你的设备上。');
     } catch {
-      announce('Der Lernstand konnte nicht exportiert werden.', '无法导出学习进度。');
+      if(alive&&downloadTicket===generation)announce('Der Lernstand konnte nicht exportiert werden.', '无法导出学习进度。');
     } finally {
       if (link) link.remove();
       if (url) win.setTimeout(() => win.URL.revokeObjectURL(url), 60000);
     }
   });
   choose.addEventListener('click', () => {
+    if(!alive||committed)return;
     clear();
     status.hidden = true;
     input.click();
   });
   input.addEventListener('change', async () => {
+    if(!alive||committed)return;
     const file = input.files && input.files[0];
     clear();
     if (!file) return;
@@ -206,17 +213,18 @@ export function attachBackup({mount, read, validate, apply, after,ensureBank,coo
       return;
     }
     const ticket = generation;
-    let candidate;
+    let candidate,receiver;
     try {
       if(ensureBank)await ensureBank();
       candidate = readBackup(await fileText(file, win), validate);
+      receiver=receiverSnapshot();
     } catch {
-      if (ticket === generation) announce(
+      if (alive&&ticket === generation) announce(
         'Keine gültige Sicherung dieser App. Dein Lernstand bleibt unverändert.',
         '这不是此应用的有效备份。你的学习进度未更改。');
       return;
     }
-    if (ticket !== generation) return;
+    if (!alive||ticket !== generation) return;
     const date = new Date(candidate.exportedAt);
     phrase(dateLine, 'Exportiert: ' + date.toLocaleString('de-DE'), '导出时间：' + date.toLocaleString('zh-CN'));
     const labels = [['Abgeschlossene Einträge', '已完成的条目'], ['Versuche', '答题记录'],
@@ -225,12 +233,13 @@ export function attachBackup({mount, read, validate, apply, after,ensureBank,coo
       phrase(totals[i], labels[i][0] + ': ' + candidate.summary[key], labels[i][1] + '：' + candidate.summary[key]);
     });
     explainReplacement(!!candidate.state.guided?.insightsV1,isLevelPayload(candidate.state));
-    selected = candidate.state;
+    selected = {state:candidate.state,receiver};
     status.hidden = true;
     preview.hidden = false;
     title.focus();
   });
   function cancelPreview() {
+    if(!alive||committed)return;
     clear();
     choose.focus();
     announce('Import abgebrochen. Nichts wurde geändert.', '已取消导入，未更改任何内容。');
@@ -243,21 +252,44 @@ export function attachBackup({mount, read, validate, apply, after,ensureBank,coo
     }
   });
   accept.addEventListener('click', async () => {
-    if (!selected) return;
-    const state = selected;
-    clear();
-    choose.focus();
-    try {
-      if(coordinate){
-        const result=await coordinate(()=>{try{apply(state);return {ok:true};}catch(error){return {ok:false,error};}});
-        if(!result?.ok)throw result?.error??Error('Backup unavailable');
-      }else apply(state);
-    } catch (error) {
-      if(error?.code==='rollback'){announce('Speichern fehlgeschlagen. Der vorherige Lernstand konnte nicht vollständig wiederhergestellt werden.','保存失败，未能完整恢复原来的学习进度。');return;}
+    if (!alive||committed||!selected) return;
+    const {state,receiver}=selected;
+    // Keep preview/cancel controls while waiting; duplicate confirmation
+    // cannot queue a second import, and choosing/cancelling/destroying
+    // invalidates the uncommitted operation before it reaches localStorage.
+    const ticket=generation;
+    selected=null;
+    accept.disabled=true;
+    announce('Warte auf das Speichern. Du kannst den Import noch abbrechen.', '正在等待保存，你仍可取消导入。');
+    const current=()=>alive&&ticket===generation;
+    const operation=()=>{
+      if(!current())return {ok:false,reason:'cancelled'};
+      try{
+        if(receiverSnapshot()!==receiver)return {ok:false,reason:'changed'};
+        apply(state);
+        committed=true;
+        return {ok:true};
+      }catch(error){return {ok:false,error};}
+    };
+    let result;
+    try{result=coordinate?await coordinate(operation):operation();}
+    catch(error){result={ok:false,error};}
+    if(!current())return;
+    accept.disabled=false;
+    if(!result?.ok){
+      clear();choose.focus();
+      if(result?.reason==='changed'){
+        announce('Der Lernstand hat sich seit der Vorschau geändert. Wähle die Datei erneut aus.', '预览后学习进度已发生变化，请重新选择文件。');
+        return;
+      }
+      if(result?.error?.code==='rollback'){
+        announce('Speichern fehlgeschlagen. Der vorherige Lernstand konnte nicht vollständig wiederhergestellt werden.','保存失败，未能完整恢复原来的学习进度。');return;
+      }
       announce('Speichern fehlgeschlagen. Der bisherige Lernstand wurde nicht ersetzt.',
         '保存失败，原有学习进度未被替换。');
       return;
     }
+    clear();choose.focus();
     try {
       if (after) after();
       announce('Lernstand ersetzt.', '学习进度已替换。');
@@ -268,6 +300,7 @@ export function attachBackup({mount, read, validate, apply, after,ensureBank,coo
   });
 
   const handle = {destroy() {
+    alive=false;
     clear();
     box.remove();
     mounted.delete(mount);

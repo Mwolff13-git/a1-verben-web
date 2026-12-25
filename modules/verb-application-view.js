@@ -1,5 +1,5 @@
 /** Extra application practice; the regular eleven-task flow has its own screen/state. */
-import {wrongFormExplanation} from './v19-form-feedback.js?v=19';
+import {wrongFormExplanation} from './v19-form-feedback.js?v=qa20261226-r2';
 import {mediaKey} from './verb-exercise-media.js';
 import {designLabel as bi,tile} from './verb-design-shell.js?v=28-insights';
 
