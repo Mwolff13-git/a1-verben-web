@@ -5,7 +5,13 @@ export function sentenceKey(value, punctuation=false) {
   const key=baseKey(value);
   return punctuation?key:key.replace(/[.!?]+$/u,'');
 }
-const matches=(d,value)=>d.answers.some(x=>sentenceKey(x,!!d.punctuation)===sentenceKey(value,!!d.punctuation));
+// Formal address is meaning-bearing orthography, unlike incidental capitalization.
+const originalTokens=value=>String(value??'').normalize('NFC').match(/[\p{L}\p{M}]+/gu)??[];
+const formalAddressMatches=(expected,value)=>{
+  const source=originalTokens(expected),actual=originalTokens(value);
+  return source.every((word,i)=>!(i>0&&['Sie','Ihnen','Ihr','Ihre','Ihren','Ihrem','Ihrer','Ihres'].includes(word))||word===actual[i]);
+};
+const matches=(d,value)=>d.answers.some(x=>sentenceKey(x,!!d.punctuation)===sentenceKey(value,!!d.punctuation)&&formalAddressMatches(x,value));
 export function begin(topic) {
   if(!topic?.drills?.length)return null;
   return {i:0,alternate:false,feedback:null,order:[],draft:'',first:[]};

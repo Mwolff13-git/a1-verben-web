@@ -108,7 +108,7 @@ function audioButtons(task,role,ui){
     role==='prompt'?'听录音 '+(i+1):'听示范答案',
     role==='prompt'?'Aufnahme '+(i+1)+' hören':'Musterantwort anhören','data-level-audio="'+i+'"'):'').join('');
 }
-export function levelTaskMarkup({verb,round,task,navAway,unsaved=false,submitted=null},ui){
+export function levelTaskMarkup({verb,round,task,navAway,unsaved=false,submitted=null,heard=false},ui){
   const item=round.objective?task.objective:task, result=round.results[round.i];
   const prompt=task.kind==='listen';
   const reportNote=!!(round.objective&&prompt&&task.id.endsWith('-report')&&item.prompt.de.includes('Name: Angabe'));
@@ -127,7 +127,10 @@ export function levelTaskMarkup({verb,round,task,navAway,unsaved=false,submitted
     (round.objective?ui.note('原答案可能还有其他正确写法。请做一道新的同类题来验证。','Deine erste Formulierung kann gültig sein. Zeige dieselbe Fertigkeit in einer neuen, eindeutig prüfbaren Aufgabe.'):
       '')+
     '<p>'+ui.words(item.prompt.zh,item.prompt.de)+'</p>'+bipair(item.context,ui,task,verb,round.objective?'objective':'context',requiredChineseSource(task,item.context))+
-    (prompt?'<div class="gv-actions">'+audioButtons(task,'prompt',ui)+'</div>':'')+
+    (prompt?'<div class="gv-actions">'+audioButtons(task,'prompt',ui)+'</div>'+
+      (round.feedback?'':'<p class="hint" role="status" data-level-listening-status>'+
+       (heard?ui.words('录音已全部听完。现在可以检查答案。','Alle Aufnahmen sind vollständig gehört. Du kannst die Antwort prüfen.'):
+        ui.words('请先完整听完本题的所有录音。','Höre zuerst alle Aufnahmen dieser Aufgabe vollständig an.'))+'</p>'):'')+
     (round.feedback?'<div class="feedback" tabindex="-1" data-level-feedback role="status"><strong>'+(
       result===1?ui.words('正确','Richtig'):result===0?ui.words('请看正确写法','Schau dir die richtige Form an'):
       ui.words('未评分：可能还有其他写法','Nicht bewertet: Weitere Formulierungen können richtig sein.'))+'</strong>'+
@@ -140,7 +143,7 @@ export function levelTaskMarkup({verb,round,task,navAway,unsaved=false,submitted
       '</div>'+ui.action('levelNext',round.i+1===round.picked.length?'查看结果':'下一题',round.i+1===round.picked.length?'Auswerten':'Weiter','',true):
       '<form data-level-form class="gv-level-form"><label for="gv-level-answer">'+ui.words('用德语作答','Antwort auf Deutsch')+'</label>'+
       '<textarea id="gv-level-answer" name="answer" rows="3" required maxlength="450" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>'+
-      '<button type="submit" class="primary">'+ui.words('检查答案','Antwort prüfen')+'</button></form>'+
+      '<button type="submit" class="primary"'+(prompt&&!heard?' disabled':'')+'>'+ui.words('检查答案','Antwort prüfen')+'</button></form>'+
       ui.action('levelSkip','跳过此题（未评分）','Aufgabe überspringen (ohne Wertung)'))+
     (unsaved?'<p role="alert" class="hint">'+ui.words('未能保存。请重试；如果在另一页面继续了练习，请先返回。','Nicht gespeichert. Versuche es erneut. Falls du in einem anderen Tab weitergeübt hast, gehe zuerst zurück.')+'</p>':'')+
     '<div class="gv-actions">'+ui.action('levelMenuPause','返回动词菜单','Zum Verbmenü')+(navAway??'')+'</div></article>';

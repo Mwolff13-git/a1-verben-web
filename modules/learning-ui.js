@@ -1,13 +1,14 @@
-import {createLevelBank,assessedL1History,canStartLevel,gradeLevelAnswer,isBankRound,levelAudioPath,pickLevelRows,planVerbDay,matchesDailyCompletion} from './verb-level-model.js?v=34-r6';
+import {createLevelListeningGate} from './verb-level-listening.js';
+import {createLevelBank,assessedL1History,canStartLevel,gradeLevelAnswer,isBankRound,levelAudioPath,pickLevelRows,planVerbDay,matchesDailyCompletion} from './verb-level-model.js?v=qa20261226';
 import {createLevelStore,LEVELS_KEY} from './verb-level-store.js?v=1';
-import {levelBadge,levelFilters,levelName,levelOptionMatch,levelResultMarkup,levelsPracticeMarkup,levelsProgressMarkup,levelTaskMarkup,verbLevelMenu} from './verb-level-view.js?v=34-r5';
+import {levelBadge,levelFilters,levelName,levelOptionMatch,levelResultMarkup,levelsPracticeMarkup,levelsProgressMarkup,levelTaskMarkup,verbLevelMenu} from './verb-level-view.js?v=qa20261226';
 import {scoreParts,verbScore} from './verb-eleven-score.js';
 import {createApplicationCorpus,eligibleDialogues,newApplicationSession,answerApplication,retryApplication,advanceApplication} from './verb-application-model.js?v=30-selection';
 import {applicationMenuMarkup,applicationSessionMarkup,applicationExplanation,applicationSelectionRows,applicationSelectionCount,applicationDifficultyNote} from './verb-application-view.js?v=30-selection';
 import {filterApplicationVerbs,difficultApplicationVerbs,selectedApplicationItems} from './verb-application-selection.js?v=30-selection';
 import {INSIGHTS_KEY,createVerbInsights,insightResetWrite} from './verb-insights-store.js?v=34-r5';
 import {INSIGHT_PERSONS,INSIGHT_SKILLS,newInsightRoundId,validInsightRoundId} from './verb-insights-model.js';
-import {homeDueMarkup,progressInsightsMarkup,coachingItem,coachingMarkup} from './verb-insight-ui.js?v=29-application';
+import {homeDueMarkup,progressInsightsMarkup,coachingItem,coachingMarkup} from './verb-insight-ui.js?v=qa20261226';
 import exerciseRecordings from './verb-exercise-recordings.js';
 import {createExerciseMarkup,createExerciseMedia,exerciseMeaning,exerciseWordDetail,mediaKey} from './verb-exercise-media.js';
 import {blank,normalizeState,status,markSeen,record,queueSkip,availableExtras,advance,finishExtra,search,solution,explain,afterExtras,verbPerformance,recordVerbPerformance} from './learning-model.js?v=24-eleven';
@@ -22,11 +23,11 @@ import {designIcon,homeMarkup,navMarkup,practiceModes,progressMarkup,resumeInfo,
 import {extendGoethe,grammarMarkup} from './v17-goethe.js?v=19';
 import {roundMarkup} from './v16-round-view.js?v=23-exercise';
 import {appendRules,openTraining} from './grammar-training.js?v=22-praep';
-import {enhanceRules,practiceEntry,renderLesson} from './v20-grammar-view.js?v=32-topics';
+import {enhanceRules,practiceEntry,renderLesson} from './v20-grammar-view.js?v=qa20261226';
 import {grammarSearchValue,mountGrammarSearch} from './grammar-search.js?v=32-topics';
 import {resolveCourseEntry} from './course-entry.js';
-import {grammarTopics as newGrammar,newGrammarTopics} from './v20-grammar-registry.js?v=2-zeitformen';
-import {grammarTopicLinks,grammarVerbLinks} from './v20-grammar-view.js?v=32-topics';
+import {grammarTopics as newGrammar,newGrammarTopics} from './v20-grammar-registry.js?v=qa20261226';
+import {grammarTopicLinks,grammarVerbLinks} from './v20-grammar-view.js?v=qa20261226';
 import {exactGrammarRecordings,grammarWordMeaning} from './v20-grammar-exact-media.js?v=2-zeitformen';
 import {wordTips} from './v16-wordtip.js?v=23-exercise';
 import {attachBackup} from './v18-backup.js?v=31-levels';
@@ -124,6 +125,7 @@ export async function boot(legacy){
     dailyCompletedIndex=dailyIndex;dailyAttempt=null;return true;
   }
   let levelSubmitted=null;
+  const listeningGate=createLevelListeningGate();
   let levelStore;
   const levelState=()=>levelStore.read();
   const liveLevelFilter=value=>value==='2'||value==='3';
@@ -260,6 +262,7 @@ export async function boot(legacy){
     if(!levelGuard())return;
     const r=displayedLevelRound(), task=levelTask(r);
     if(!r||!task||r.feedback)return;
+    if(!skip&&!listeningGate.complete(r,task)){syncLevelListening(r,task);return;}
     let outcome=skip?'skip':gradeLevelAnswer(task,raw,r.objective,r.level);
     if(outcome===null)return;
     if(outcome==='format'){
@@ -315,8 +318,18 @@ export async function boot(legacy){
     render(true);rh.replace(snapshot());
   }
   function stopCourseLevelAudio(){
+    listeningGate.cancel();
     levelAudioGeneration++;
     if(levelAudio){levelAudio.pause();levelAudio=null;}
+  }
+  function syncLevelListening(round,task){
+    const complete=listeningGate.complete(round,task);
+    const status=mount.querySelector('[data-level-listening-status]');
+    if(status)status.innerHTML=complete?
+      words('录音已全部听完。现在可以检查答案。','Alle Aufnahmen sind vollständig gehört. Du kannst die Antwort prüfen.'):
+      words('请先完整听完本题的所有录音。','Höre zuerst alle Aufnahmen dieser Aufgabe vollständig an.');
+    const submit=mount.querySelector('[data-level-form] button[type=submit]');
+    if(submit)submit.disabled=!complete;
   }
   function playLevelAudio(index){
     if(!levelGuard())return;
@@ -327,16 +340,30 @@ export async function boot(legacy){
        (clip.role==='prompt'&&row.kind!=='listen'))return;
     stopCourseLevelAudio();
     tips.close();legacy.stop();
-    if(legacy.playLevelClip)return legacy.playLevelClip(clip);
-    if(clip.repo==='verben')return legacy.play(clip.text,clip.clip);
+    const evidence=listeningGate.start(r,row,index);
+    const serial=levelAudioGeneration;
+    const report=event=>{
+      if(serial!==levelAudioGeneration||document.hidden||!levelGuard()||view!=='levelSession')return;
+      const current=activeLevelRound();
+      if(current?.token!==r.token||current.i!==r.i||current.feedback!==r.feedback||
+         levelTask(current)?.id!==row.id)return;
+      if(evidence(event))syncLevelListening(current,row);
+    };
+    if(legacy.playLevelClip)return legacy.playLevelClip(clip,report);
+    if(clip.repo==='verben')return legacy.play(clip.text,clip.clip,report);
     const statusEl=document.getElementById('mediaStatus'), version=levelAudioGeneration;
     const announce=(z,d)=>{if(version===levelAudioGeneration&&statusEl)statusEl.textContent=z+' · '+d;};
-    const fail=()=>announce('音频播放失败。','Audio konnte nicht abgespielt werden.');
+    const fail=()=>{if(version!==levelAudioGeneration)return;listeningGate.cancel();announce('音频播放失败。','Audio konnte nicht abgespielt werden.');};
     try {
       const uri=new URL(clip.clip,'https://mwolff13-git.github.io/deutsch-a1-kurs-web/');
       const p=levelAudio=new Audio(uri.href);
-      p.addEventListener('error',fail,{once:true});
-      p.addEventListener('ended',()=>{if(levelAudio===p){levelAudio=null;announce('播放完毕。','Wiedergabe beendet.');}},{once:true});
+      let interrupted=false;
+      p.addEventListener('seeking',()=>{interrupted=true;});
+      p.addEventListener('pause',()=>{if(!p.ended)interrupted=true;});
+      p.addEventListener('error',()=>{interrupted=true;fail();},{once:true});
+      p.addEventListener('ended',()=>{if(levelAudio===p&&version===levelAudioGeneration){levelAudio=null;
+        if(!interrupted){report('ended');announce('播放完毕。','Wiedergabe beendet.');}
+      }},{once:true});
       const played=p.play();
       if(played?.then)played.then(()=>announce('正在播放。','Wiedergabe läuft.'),fail);
       return true;
@@ -538,7 +565,7 @@ export async function boot(legacy){
       query,listScroll,focusVerb:lastVerb,exerciseView,grammarFocus,grammarQuery};
   }
   function restore(data){
-    clearLevelSubmitted();
+    clearLevelSubmitted();listeningGate.reset();
     clearTimeout(pendingBack);pendingBack=0;
     if(!['home','overview','practice','progress','legacy','flow','insight','application','applicationSession',...levelViews].includes(data?.view))return;
     legacy.stop();
@@ -1265,7 +1292,7 @@ export async function boot(legacy){
   function practice(){
     const deferred=availableExtras(s,groups,true).filter(x=>s.extras[x.key]==='deferred');
     return '<article class="card">'+title('专项练习','Gezielt üben')+
-      note('在这里可以单独练习。综合测试只在最后显示答案。','Übe einzelne Fertigkeiten. Im Test kommen Lösungen erst am Ende.')+
+      note('在这里可以单独练习。动词变位、填空、排列句子及综合测试使用基础的 40 个动词；如需练习全部 152 个，请使用动词列表或学习级别。综合测试只在最后显示答案。','Übe einzelne Fertigkeiten. Verbformen, Lücken, Satzbau und Abschlusstest verwenden die 40 Grundverben; für alle 152 Verben nutze die Verbliste oder Lernlevel. Im Test kommen Lösungen erst am Ende.')+
       '<div class="gv-design-grid">'+practiceModes.map(([mode,icon,de,zh,accent])=>tile('legacy',icon,de,zh,accent,mode)).join('')+
       tile('application','practice','Anwenden','运用动词','syntax')+
       tile('resumeMixed','mixed',mixed.cursor?'Gemischt weiterlernen':'Gemischt lernen','随机学习','verb')+
@@ -1318,7 +1345,7 @@ export async function boot(legacy){
     return extra(c,feedback);
   }
   function render(focus){
-    if(view!=='levelSession'||!levelGuard())clearLevelSubmitted();
+    if(view!=='levelSession'||!levelGuard()){clearLevelSubmitted();listeningGate.reset();}
     levelRendered=null;clearExerciseMedia();nav();
     document.body.setAttribute('data-verben-view',view);
     mount.setAttribute('data-verb-accent',view==='legacy'?
@@ -1365,7 +1392,8 @@ export async function boot(legacy){
         if(view==='levelSession'&&verb&&round&&task){
           levelRendered=round;
           const submitted=currentLevelSubmitted(round,task);
-          mount.innerHTML=levelTaskMarkup({verb,round,task,unsaved:levelUnsaved,submitted},ui);
+          const heard=listeningGate.complete(round,task);
+          mount.innerHTML=levelTaskMarkup({verb,round,task,unsaved:levelUnsaved,submitted,heard},ui);
         }
         else {clearLevelSubmitted();mount.innerHTML='<article class="card">'+title('练习暂不可用','Runde gerade nicht verfügbar')+
           (levelLoad==='loading'?note('正在加载练习。','Aufgaben werden geladen.'):action('levelMenuPause','返回动词菜单','Zum Verbmenü'))+'</article>';}
@@ -1432,9 +1460,10 @@ export async function boot(legacy){
     lastVerb=linked.id;view='flow';render(true);
   }else render(false);
   rh.init(snapshot());
-  window.addEventListener('pagehide',()=>{clearLevelSubmitted();stopCourseLevelAudio();});
+  window.addEventListener('pagehide',()=>{clearLevelSubmitted();stopCourseLevelAudio();listeningGate.reset();});
+  document.addEventListener?.('visibilitychange',()=>{if(document.hidden){stopCourseLevelAudio();legacy.stop();}});
   if(typeof MutationObserver==='function')new MutationObserver(()=>{
-    if(document.body.hasAttribute('data-exam-blocked'))clearLevelSubmitted();
+    if(document.body.hasAttribute('data-exam-blocked')){clearLevelSubmitted();stopCourseLevelAudio();legacy.stop();listeningGate.reset();}
   }).observe(document.body,{attributes:true,attributeFilter:['data-exam-blocked']});
   document.querySelector('#jsWarning')?.setAttribute('hidden','');
 }

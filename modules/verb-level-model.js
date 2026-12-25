@@ -77,6 +77,17 @@ export const answerMatches=(raw,answers)=>answers.some(a=>normalizeLevelAnswer(r
 const clockFields=new Set(['Uhrzeit (24-Stunden-Format)','neue Uhrzeit im 24-Stunden-Format',
   'Abfahrt im 24-Stunden-Format','späteste Uhrzeit','Arbeitsbeginn','Beginn der Pause',
   'Filmbeginn','Treffzeit','Beginn vom Kurs','Uhrzeit','Startzeit']);
+const numberWords=Object.freeze(Object.fromEntries(['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf','dreizehn','vierzehn','fünfzehn','sechzehn','siebzehn','achtzehn','neunzehn','zwanzig','einundzwanzig','zweiundzwanzig','dreiundzwanzig','vierundzwanzig'].map((word,i)=>[word,String(i)])));
+function factNumber(s){
+  return Object.hasOwn(numberWords,s)?numberWords[s]:/^[0-9]{1,2}$/u.test(s)?String(Number(s)):null;
+}
+function spokenClock(value){
+  const input=value.toLocaleLowerCase('de-DE');
+  const m=input.match(/^(halb|viertel nach|viertel vor) ([\p{L}]+|\d{1,2})$/u);
+  if(!m)return null;
+  const number=factNumber(m[2]);
+  return number!==null&&Number(number)>=1&&Number(number)<=12?m[1]+' '+number:null;
+}
 function numericClock(value){
   const s=value.trim().replace(/\s+/gu,' ').replace(/\s*:\s*/gu,':');
   const m=s.match(/^(\d{1,2}):(\d{2})(?: Uhr)?$/u)??s.match(/^(\d{1,2}) Uhr(?: (\d{2}))?$/u);
@@ -168,7 +179,11 @@ function gradeListeningTuple(task,raw){
   const canonical=(value,i)=>{
     let v=String(value).trim().normalize('NFC').replace(/[’‘]/g,"'").replace(/\s+/gu,' ').replace(/\s*:\s*/gu,':');
     if(explicit&&/Nummer in Ziffern/i.test(fields[i]??'')&&/^\d(?:[\d ]*\d)?$/u.test(v))v=v.replace(/ /g,'');
-    if(numericFields[i])v=numericClock(v)??v;
+    if(explicit&&fields[i]==='Gleisnummer'){
+      const number=factNumber(v.toLocaleLowerCase('de-DE').replace(/^gleis\s+/u,''));
+      if(number!==null)v=number;
+    }
+    if(numericFields[i])v=numericClock(v)??spokenClock(v)??v;
     return v;
   };
   const split=a=>normalizeLevelAnswer(a).split('|').map(canonical);

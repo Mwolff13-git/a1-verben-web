@@ -17,7 +17,18 @@ const nav=(p,k)=>p.locator('.gv-nav [data-action="'+k+'"]');
 const action=(p,k)=>p.locator('#content [data-action="'+k+'"]');
 const submit=async(p,raw)=>{
   await p.locator('#gv-level-answer').fill(raw);
-  await p.locator('[data-level-form] button[type=submit]').tap();
+  const check=p.locator('[data-level-form] button[type=submit]');
+  if(await check.isDisabled()){
+    // Listening tasks now require every actual prompt to finish. No mocked
+    // completion or synthetic answer submission is allowed in this browser suite.
+    const clips=p.locator('#content [data-action=levelAudio]');
+    const count=await clips.count();assert.ok(count>0);
+    for(let i=0;i<count;i++){
+      await clips.nth(i).tap();
+      await p.waitForFunction(()=>document.querySelector('#mediaStatus')?.textContent.includes('Wiedergabe beendet'),{},{timeout:60000});
+    }
+  }
+  await check.tap();
 };
 const local=p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),LEVELS_KEY);
 const mobile=width=>({viewport:{width,height:800},isMobile:true,hasTouch:true,timezoneId:'Asia/Shanghai'});

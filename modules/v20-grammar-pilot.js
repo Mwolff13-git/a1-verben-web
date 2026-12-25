@@ -112,7 +112,7 @@ export const pilot = [
         p('In einer direkten Frage steht „wohnt“ hier nach „Wo“, vor „ihr“.','这里直接提问时，wohnt 放在 Wo 后、ihr 前。'),null,p('Das ist eine Ja/Nein-Frage. Sie fragt nicht offen nach dem Wohnort.','这是一般疑问句，没有直接问住在哪里。')
       ]),
       o('w-fragen-ordnen',p('Frage mit „Wo“ nach dem Arbeitsort von Mia.','用 Wo 问米娅在哪里上班。'),['Mia?','Wo','arbeitet'],['Wo arbeitet Mia?'],p('„Wo“ zuerst, danach „arbeitet“ und dann „Mia“.','先用 Wo，然后接 arbeitet，最后接 Mia。')),
-      w('w-fragen-schreiben',p('„Der Bus kommt um sieben.“ Frage nach der Uhrzeit. Benutze „der Bus“ und „kommen“.','根据这句话问公交车几点来。请用 der Bus 和 kommen。'),['Wann kommt der Bus?','Um wie viel Uhr kommt der Bus?','Um wieviel Uhr kommt der Bus?'],p('„Wann“ und „Um wie viel Uhr“ fragen hier beide nach der Zeit; danach steht „kommt“.','Wann 和 Um wie viel Uhr 都可以问时间，后面接 kommt。'),p('Die Zeit ist die gesuchte Information; nenne sie nicht in der Frage.','时间就是你想问的信息，不用在问句里直接说出时间。'))
+      w('w-fragen-schreiben',p('„Der Bus kommt um sieben.“ Frage nach der Uhrzeit. Benutze „der Bus“ und „kommen“.','根据这句话问公交车几点来。请用 der Bus 和 kommen。'),['Wann kommt der Bus?','Um wie viel Uhr kommt der Bus?'],p('„Wann“ und „Um wie viel Uhr“ fragen hier beide nach der Zeit; danach steht „kommt“.','Wann 和 Um wie viel Uhr 都可以问时间，后面接 kommt。'),p('Die Zeit ist die gesuchte Information; nenne sie nicht in der Frage.','时间就是你想问的信息，不用在问句里直接说出时间。'))
     ]
   },
   {
