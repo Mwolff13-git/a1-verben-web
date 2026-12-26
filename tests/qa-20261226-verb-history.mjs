@@ -7,8 +7,9 @@ import {createHash} from 'node:crypto';
 const sha=s=>createHash('sha256').update(s).digest('hex');
 const fixture=new URL('./qa-20261226-verb-level-delta.json',import.meta.url);
 import {restoreBeforeContentP1} from './verb-content-p1-history.mjs';
+import {restoreBeforeContentP2} from './verb-content-p2-history.mjs';
 export function restoreR11(raw){
- raw=restoreBeforeContentP1(raw,'levels');
+ raw=restoreBeforeContentP1(restoreBeforeContentP2(raw,'levels'),'levels');
  const fixtureRaw=readFileSync(fixture,'utf8');
  assert.equal(sha(fixtureRaw), 'e2b82da1225df9fe2cddf82742dce64c08a772187158b0fb27011cbc1539cf51');
  const manifest=JSON.parse(fixtureRaw);

@@ -17,10 +17,11 @@ const picks=(state, keys)=>keys.reduce((s,k)=>applySatzumbau(s,'umbauPick',k),st
 
 test('exact V17 eligibility and consistent deterministically scrambled banks',()=>{
   assert.equal(verbs.length,152);
-  assert.equal(verbs.filter(v=>v.separable).length,30);
+  assert.equal(verbs.filter(v=>v.separable).length,31);
+  assert.equal(verbs.filter(v=>createSatzumbau(v)).length,30);
   for(const v of verbs){
     const s=createSatzumbau(v);
-    assert.equal(!!s,v.separable,v.id);
+    assert.equal(!!s,v.separable&&v.id!=='kennenlernen',v.id); // No unreviewed Satzumbau task for the new label.
     if(!s)continue;
     assert.equal(new Set(s.bank).size,s.bank.length);
     assert.notDeepEqual(s.bank,s.answer);

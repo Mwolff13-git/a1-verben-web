@@ -1,6 +1,6 @@
 import {conjugationRows} from './v21-conjugation.js?v=21';
-import {grammarMarkup} from './v17-goethe.js';
-import {designIcon,designLabel} from './verb-design-shell.js?v=qa-content-p1-20261226';
+import {grammarMarkup} from './v17-goethe.js?v=qa-content-p2-20261226';
+import {designIcon,designLabel} from './verb-design-shell.js?v=qa-content-p2-20261226';
 export function cardMarkup(v,entry,g,i,total,ui,manual,includeAlternates){
   const {esc,words,pair,action,audio,hasAudio=()=>true}=ui;
   const notes=entry.notes;

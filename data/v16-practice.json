@@ -1931,7 +1931,7 @@
         {
           "person": 0,
           "de": "Ich ___ an der Haltestelle.",
-          "zh": "我在公交站等车。",
+          "zh": "我在公交站等候。",
           "answer": "warte",
           "retry": {
             "de": "Ich ___ vor der Praxis auf den Arzt.",
@@ -1946,14 +1946,14 @@
           "answer": "wartest",
           "retry": {
             "de": "Du ___ an der Haltestelle.",
-            "zh": "你在公交站等车。",
+            "zh": "你在公交站等候。",
             "answer": "wartest"
           }
         },
         {
           "person": 2,
           "de": "Frau Lin ___ an der Haltestelle.",
-          "zh": "林女士在公交站等车。",
+          "zh": "林女士在公交站等候。",
           "answer": "wartet",
           "retry": {
             "de": "Mein älterer Bruder ___ vor der Praxis auf den Arzt.",
@@ -1968,14 +1968,14 @@
           "answer": "warten",
           "retry": {
             "de": "Wir ___ an der Haltestelle.",
-            "zh": "我们在公交站等车。",
+            "zh": "我们在公交站等候。",
             "answer": "warten"
           }
         },
         {
           "person": 4,
           "de": "Ihr ___ an der Haltestelle.",
-          "zh": "你们在公交站等车。",
+          "zh": "你们在公交站等候。",
           "answer": "wartet",
           "retry": {
             "de": "Ihr ___ vor der Praxis auf den Arzt.",
@@ -1990,7 +1990,7 @@
           "answer": "warten",
           "retry": {
             "de": "Sie ___ an der Haltestelle.",
-            "zh": "您在公交站等车。",
+            "zh": "您在公交站等候。",
             "answer": "warten"
           }
         }

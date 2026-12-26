@@ -269,7 +269,7 @@ try{
   const c=await browser.newContext({viewport:{width:320,height:850},isMobile:true,hasTouch:true});
   try{
    const p=await c.newPage();
-   await p.route('**/data/v16-practice.json',route=>route.fulfill({status:503,body:'not ready'}));
+   await p.route(url=>url.pathname.endsWith('/data/v16-practice.json'),route=>route.fulfill({status:503,body:'not ready'}));
    await p.goto(local+root);
    await p.locator('#jsWarning:visible').waitFor();
    assert.match(await p.locator('#jsWarning').innerText(),/Safari/);

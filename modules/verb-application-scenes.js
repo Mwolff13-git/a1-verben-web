@@ -1,7 +1,7 @@
 /** Curated A1 application scenes. Existing V14 dialogue clips are bound to
  * their published, exact full lines. Stable numeric evidence positions never
  * depend on scene display order; append new positions rather than reusing IDs. */
-import {mediaKey,sentenceWithAnswer} from './verb-exercise-media.js?v=qa-content-p1-20261226';
+import {mediaKey,sentenceWithAnswer} from './verb-exercise-media.js?v=qa-content-p2-20261226';
 const speaker=(de,zh)=>Object.freeze({de,zh});
 const M=speaker('Mia','米娅'), B=speaker('Ben','本'), A=speaker('Anna','安娜');
 const S=speaker('Service','服务员'), G=speaker('Gast','顾客');

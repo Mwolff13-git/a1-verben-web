@@ -1,4 +1,4 @@
-import {matchesPracticeSnapshot,practicePhase,sanitizePracticeRound} from './verb-eleven-round.js?v=qa-content-p1-20261226';
+import {matchesPracticeSnapshot,practicePhase,sanitizePracticeRound} from './verb-eleven-round.js?v=qa-content-p2-20261226';
 import {scoreParts,validVerbScore,verbScore} from './verb-eleven-score.js';
 
 export const MIXED_KEY='a1-verben-mixed-v18';

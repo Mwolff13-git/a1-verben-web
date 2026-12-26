@@ -5,7 +5,8 @@ import {createHash} from 'node:crypto';
 import {createLevelBank,gradeLevelAnswer} from '../modules/verb-level-model.js';
 
 import {restoreBeforeContentP1} from './verb-content-p1-history.mjs';
-const read=path=>{const raw=fs.readFileSync(new URL('../data/'+path,import.meta.url),'utf8');return path==='verb-vertiefung-v1.json'?restoreBeforeContentP1(raw,'extra'):raw;};
+import {restoreBeforeContentP2} from './verb-content-p2-history.mjs';
+const read=path=>{const raw=fs.readFileSync(new URL('../data/'+path,import.meta.url),'utf8');return path==='verb-vertiefung-v1.json'?restoreBeforeContentP1(restoreBeforeContentP2(raw,'extra'),'extra'):path==='v17-source/batch-2.txt'?restoreBeforeContentP2(raw,'batch2'):raw;};
 const digest=s=>createHash('sha256').update(s).digest('hex');
 import {restoreR11} from './qa-20261226-verb-history.mjs';
 const bank=restoreR11(read('verb-levels-v1.json'));

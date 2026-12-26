@@ -2,7 +2,7 @@ import {norm} from './learning-model.js';
 
 const oldIrregular=new Set('sein haben heißen kommen sprechen gehen fahren essen trinken möchten können müssen lesen schreiben anrufen finden abfahren einsteigen aussteigen helfen geben nehmen verstehen aufstehen schließen'.split(' '));
 const tails={abfliegen:'ab',abgeben:'ab',abholen:'ab',anbieten:'an',anfangen:'an',anklicken:'an',ankommen:'an',ankreuzen:'an',anmachen:'an',anmelden:'an',anziehen:'an',aufhören:'auf',ausfüllen:'aus',ausmachen:'aus',aussehen:'aus',ausziehen:'aus',einladen:'ein',fernsehen:'fern',kennenlernen:'kennen',mitbringen:'mit',mitkommen:'mit',mitmachen:'mit',mitnehmen:'mit','rad-fahren':'Rad',umziehen:'um',vorstellen:'vor','weh-tun':'weh'};
-const reflexive=new Set(['anmelden','anziehen','ausziehen','duschen','freuen','kümmern','treffen','vorstellen','waschen']);
+const reflexive=new Set(['anmelden','anziehen','ausziehen','duschen','entschuldigen','freuen','kümmern','treffen','vorstellen','waschen']);
 const pron=['mich','dich','sich','uns','euch','sich'];
 const idFor=de=>norm(de.replace(/^(?:\(sich\)|sich) /u,'')).replace(/\s+/g,'-');
 const have=t=>typeof t==='string'&&t.trim()===t&&t.length>0;
@@ -73,7 +73,7 @@ export function extendGoethe(original,meta,batches){
        ['Im Präsens ohne Stammwechsel; unregelmäßig in der Vergangenheit.','现在时词干不变；过去形式不规则。']);
      const exOrder=rows.some(r=>r.person===0)?[0,2]:[0,3];
      const examples=exOrder.map(i=>[rows[i].de.replace('___',rows[i].answer),rows[i].zh]);
-     const v={id,de,zh:def[1],group,grammar,reflexive:refl,separable:!!tail&&!['Rad','weh','kennen'].includes(tail),newGoethe:true,forms,showForms,
+     const v={id,de,zh:def[1],group,grammar,reflexive:refl,separable:!!tail&&!['Rad','weh'].includes(tail),newGoethe:true,forms,showForms,
        aliases:[de.replace(/^\(sich\) /,'')],examples,spokenLemma:de.replace(/^\(sich\) /,'sich '),
        task:{...row,options,correct:0,hintDe:lesson[0],hintZh:lesson[1]}};
      entries.set(id,{goethe:true,rounds:rows.map(r=>({first:r,retry:r,person:r.person})),

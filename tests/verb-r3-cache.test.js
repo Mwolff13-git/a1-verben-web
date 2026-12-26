@@ -5,7 +5,8 @@ import path from 'node:path';
 const root=new URL('../',import.meta.url);
 const fixture=JSON.parse(readFileSync(new URL('verb-r3-cache-baselines.json',import.meta.url),'utf8'));
 const old=JSON.parse(readFileSync(new URL('verb-r2-cache-baselines.json',import.meta.url),'utf8'));
-const current=JSON.parse(readFileSync(new URL('verb-content-p1-cache.json',import.meta.url),'utf8'));
+const p1=JSON.parse(readFileSync(new URL('verb-content-p1-cache.json',import.meta.url),'utf8'));
+const current=JSON.parse(readFileSync(new URL('verb-content-p2-cache.json',import.meta.url),'utf8'));
 const pattern=/(['"])(\.?\.?\/[^'"> ]+?\.js(?:\?[^'"> ]*)?)\1/g;
 function graph(){
  const pending=['index.html'],seen=new Set(),incoming=new Map(),edges=[];
@@ -16,11 +17,14 @@ function graph(){
   }
  }return {seen,incoming,edges};
 }
-test('Content package 1 preserves R2/R3 coverage and adds one fresh exact URL across changed sources and all transitive parents',()=>{
+test('Content package 2 preserves R2/R3/P1 coverage and adds one fresh exact URL across changed sources and all transitive parents',()=>{
  const {seen,incoming,edges}=graph(),required=new Set(current.requiredTargets);
- assert.equal(current.base,'ef5d438abed6708fe23fa9f5b6cc18a2d34a754b');
- assert.equal(current.token,'v=qa-content-p1-20261226');
- for(const p of [...current.changedSources,...fixture.requiredTargets])assert.ok(required.has(p),p+' missing from carried-forward cache closure');
+ assert.equal(p1.base,'ef5d438abed6708fe23fa9f5b6cc18a2d34a754b');
+ assert.equal(p1.token,'v=qa-content-p1-20261226');
+ assert.equal(current.base,'361c3343f53d04815b89a92b26f7e814e1c920eb');
+ assert.equal(current.token,'v=qa-content-p2-20261226');
+ assert.equal(current.reachableSourceCount,seen.size);
+ for(const p of [...current.changedSources,...fixture.requiredTargets,...p1.requiredTargets])assert.ok(required.has(p),p+' missing from carried-forward cache closure');
  assert.equal(seen.size,fixture.reachableSourceCount);
  assert.equal(fixture.base,'fba735bf3c6878c3e156fa0faa15f49599c0dc33');
  assert.equal(fixture.token,'v=qa20261226-r3');
@@ -30,7 +34,8 @@ test('Content package 1 preserves R2/R3 coverage and adds one fresh exact URL ac
  assert.ok(required.has('modules/learning-ui.js'));
  for(const target of required){
   assert.deepEqual([...incoming.get(target)??[]],[target+'?'+current.token]);
-  assert.ok(!current.priorR3Queries[target].includes(current.token));
+  assert.ok(!current.priorP1Queries[target].includes(current.token));
+  if(p1.requiredTargets.includes(target))assert.deepEqual(current.priorP1Queries[target],[p1.token]);
   for(const baseline of fixture.baselines){const row=baseline.targets[target];if(!row)continue;assert.match(row.blob,/^[a-f0-9]{40}$/);assert.ok(!row.urls.includes(target+'?'+current.token));}
  }
  for(const {src,target} of edges)if(required.has(target)&&src!=='index.html')assert.ok(required.has(src),src+' stale ancestor');
