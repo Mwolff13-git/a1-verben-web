@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {corpus} from '../modules/verb-data.js';
 import {extendGoethe,grammarMarkup} from '../modules/v17-goethe.js';
 import {restoreBeforeContentP2} from './verb-content-p2-history.mjs';
+import {restoreBeforeContentP3} from './verb-content-p3-history.mjs';
 const source=p=>read(new URL('../'+p,import.meta.url),'utf8');
 const json=p=>JSON.parse(source(p));
 test('the standalone cards show the reviewed reflexive and separable use, not unrelated word-tail constructions',()=>{
@@ -25,5 +26,5 @@ test('the standalone cards show the reviewed reflexive and separable use, not un
 });
 test('language-only changes leave all shipped keys, German expressions and audio identical to P1',()=>{
  for(const [scope,p] of Object.entries({levels:'verb-levels-v1.json',extra:'verb-vertiefung-v1.json',practice:'v16-practice.json',batch2:'v17-source/batch-2.txt'}))
-  assert.ok(restoreBeforeContentP2(source('data/'+p),scope));
+  assert.ok(restoreBeforeContentP2(restoreBeforeContentP3(source('data/'+p),scope),scope));
 });

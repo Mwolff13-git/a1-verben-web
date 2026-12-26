@@ -1,4 +1,4 @@
-import courseDetails from './verb-exercise-word-details.js?v=qa-content-p2-20261226';
+import courseDetails from './verb-exercise-word-details.js?v=qa-content-p3-20261226';
 import editorialDetails from './verb-exercise-editorial-details.js';
 
 /** Exact, already recorded speech only. The UI never uses a completed sentence for a gap prompt. */

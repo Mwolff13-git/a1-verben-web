@@ -192,7 +192,7 @@ export default {
       "ipa": "ˈfɑːɾt"
     },
     "Familie": {
-      "ipa": "famˈiːlɪə"
+      "ipa": "faˈmiːli̯ə"
     },
     "feiern": {
       "zh": "庆祝"
@@ -392,7 +392,7 @@ export default {
       "ipa": "muːzˈeːʊm"
     },
     "Musik": {
-      "ipa": "muːzˈiːk"
+      "ipa": "muˈziːk"
     },
     "Mutter": {
       "ipa": "ˈmʊtɐ"
@@ -435,7 +435,7 @@ export default {
       "zh": "打开"
     },
     "Paket": {
-      "ipa": "pakˈeːt"
+      "ipa": "paˈkeːt"
     },
     "Park": {
       "ipa": "ˈpaɾk"

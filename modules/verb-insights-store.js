@@ -1,8 +1,8 @@
 let mutating=false;
 import {INSIGHT_PERSONS,INSIGHT_SKILLS,addInsightAttempt,applicationInsightPerson,blankInsights,createInsightsSchema,localReviewDay,mergeInsights,
-  reviewedHistory,summarizeInsights,validInsightRoundId,validateInsights,verbTaskInsight,insightHistoryTimeValid} from './verb-insights-model.js?v=qa-content-p2-20261226';
+  reviewedHistory,summarizeInsights,validInsightRoundId,validateInsights,verbTaskInsight,insightHistoryTimeValid} from './verb-insights-model.js?v=qa-content-p3-20261226';
 
-import {LEVEL_SIZE,levelRowId,levelValue} from './verb-level-model.js?v=qa-content-p2-20261226';
+import {LEVEL_SIZE,levelRowId,levelValue} from './verb-level-model.js?v=qa-content-p3-20261226';
 
 export const INSIGHTS_KEY='a1-verben-insights-v1';
 export const insightResetWrite=()=>[INSIGHTS_KEY,null];
