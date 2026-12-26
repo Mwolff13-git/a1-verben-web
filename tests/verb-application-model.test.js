@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import {corpus} from '../modules/verb-data.js';
 import {extendGoethe} from '../modules/v17-goethe.js';
 import {practiceCorpus} from '../modules/v16-round-model.js';
-import {APPLICATION_SCENES,applicationDialogueTurn} from '../modules/verb-application-scenes.js?v=qa20261226-r3';
+import {APPLICATION_SCENES,applicationDialogueTurn} from '../modules/verb-application-scenes.js?v=qa-content-p1-20261226';
 import {createApplicationCorpus,eligibleDialogues,newApplicationSession,answerApplication,retryApplication,advanceApplication} from '../modules/verb-application-model.js';
 import {newInsightRoundId,blankInsights,createInsightsSchema,validateInsights} from '../modules/verb-insights-model.js';
 import {INSIGHTS_KEY,createVerbInsights,insightResetWrite} from '../modules/verb-insights-store.js';

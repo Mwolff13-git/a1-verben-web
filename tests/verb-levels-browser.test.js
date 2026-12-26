@@ -185,7 +185,7 @@ test('mobile levels: real legacy score, same-verb resume, exact model audio, dur
   lazy.setDefaultTimeout(9000);lazy.on('pageerror',e=>errors.push(e.message));
   await lazy.addInitScript(({k})=>localStorage.setItem(k,JSON.stringify({version:1,verbs:{fahren:{l1:true}}})),{k:LEVELS_KEY});
   let catalogueCalls=0;
-  await lazy.route('**/data/verb-levels-v1.json',async route=>{
+  await lazy.route(u=>u.pathname.endsWith('/data/verb-levels-v1.json'),async route=>{
     catalogueCalls++;
     if(catalogueCalls===1)await route.fulfill({status:503,body:'fixture: unavailable'});
     else await route.continue();

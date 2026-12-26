@@ -1,5 +1,5 @@
 let mutating=false;
-import {LEVEL_SIZE,LEVEL_MIN_FIVE,displayLevel,levelRowId,levelScore,levelValue,record,unlockedLevel} from './verb-level-model.js?v=qa20261226-r3';
+import {LEVEL_SIZE,LEVEL_MIN_FIVE,displayLevel,levelRowId,levelScore,levelValue,record,unlockedLevel} from './verb-level-model.js?v=qa-content-p1-20261226';
 
 export const LEVELS_KEY='a1-verben-levels-v1';
 const MAX_BYTES=300_000, MAX_ROUNDS=1_000_000;

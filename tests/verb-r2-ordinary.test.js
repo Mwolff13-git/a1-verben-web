@@ -57,7 +57,7 @@ const original=corpus(base,JSON.parse(read('data/verb-expansion.json')));
 const {verbs}=extendGoethe(original,JSON.parse(read('data/v17-catalogue.json')),[1,2,3,4].map(i=>read('data/v17-source/batch-'+i+'.txt')));
 const fixture=JSON.parse(read('data/verb-vertiefung-v1.json'));
 globalThis.fetch=async url=>{
-  if(String(url).endsWith('verb-vertiefung-v1.json'))return {ok:!noPlus,headers:{get:()=>null},json:async()=>fixture};
+  if(new URL(url).pathname.endsWith('verb-vertiefung-v1.json'))return {ok:!noPlus,headers:{get:()=>null},json:async()=>fixture};
   const text=fs.readFileSync(url,'utf8');
   return {ok:true,headers:{get:()=>null},json:async()=>JSON.parse(text),text:async()=>text};
 };

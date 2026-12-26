@@ -1,7 +1,7 @@
 /** Extra application practice; the regular eleven-task flow has its own screen/state. */
-import {wrongFormExplanation} from './v19-form-feedback.js?v=qa20261226-r3';
-import {mediaKey} from './verb-exercise-media.js?v=qa20261226-r3';
-import {designLabel as bi,tile} from './verb-design-shell.js?v=qa20261226-r3';
+import {wrongFormExplanation} from './v19-form-feedback.js?v=qa-content-p1-20261226';
+import {mediaKey} from './verb-exercise-media.js?v=qa-content-p1-20261226';
+import {designLabel as bi,tile} from './verb-design-shell.js?v=qa-content-p1-20261226';
 
 const statusLabels={
   new:['Neu','新动词'],working:['In Arbeit','学习中'],review:['Wiederholen','待复习'],learned:['Gelernt','已学会']

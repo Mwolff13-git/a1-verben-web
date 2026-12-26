@@ -232,7 +232,7 @@ export default {
       "ipa": "ˈɡɛstɜn"
     },
     "gibt": {
-      "ipa": "ˈɡiːpt"
+      "ipa": "ɡɪpt"
     },
     "Glas": {
       "ipa": "ɡlaːs"
@@ -577,7 +577,7 @@ export default {
       "ipa": "fɔn"
     },
     "vor": {
-      "ipa": "ˈfɔɾ"
+      "ipa": "foːɐ̯"
     },
     "Wann": {
       "ipa": "van"

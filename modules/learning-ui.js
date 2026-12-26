@@ -1,40 +1,40 @@
-import {examStorageCoordinator} from './verb-storage-coordination.js?v=qa20261226-r3';
-import {createLevelListeningGate} from './verb-level-listening.js?v=qa20261226-r3';
-import {createLevelBank,assessedL1History,canStartLevel,gradeLevelAnswer,isBankRound,levelAudioPath,pickLevelRows,planVerbDay,matchesDailyCompletion} from './verb-level-model.js?v=qa20261226-r3';
-import {createLevelStore,LEVELS_KEY} from './verb-level-store.js?v=qa20261226-r3';
-import {levelBadge,levelFilters,levelName,levelOptionMatch,levelResultMarkup,levelsPracticeMarkup,levelsProgressMarkup,levelTaskMarkup,verbLevelMenu} from './verb-level-view.js?v=qa20261226-r3';
+import {examStorageCoordinator} from './verb-storage-coordination.js?v=qa-content-p1-20261226';
+import {createLevelListeningGate} from './verb-level-listening.js?v=qa-content-p1-20261226';
+import {createLevelBank,assessedL1History,canStartLevel,gradeLevelAnswer,isBankRound,levelAudioPath,pickLevelRows,planVerbDay,matchesDailyCompletion} from './verb-level-model.js?v=qa-content-p1-20261226';
+import {createLevelStore,LEVELS_KEY} from './verb-level-store.js?v=qa-content-p1-20261226';
+import {levelBadge,levelFilters,levelName,levelOptionMatch,levelResultMarkup,levelsPracticeMarkup,levelsProgressMarkup,levelTaskMarkup,verbLevelMenu} from './verb-level-view.js?v=qa-content-p1-20261226';
 import {scoreParts,verbScore} from './verb-eleven-score.js';
-import {createApplicationCorpus,eligibleDialogues,newApplicationSession,answerApplication,retryApplication,advanceApplication} from './verb-application-model.js?v=qa20261226-r3';
-import {applicationMenuMarkup,applicationSessionMarkup,applicationExplanation,applicationSelectionRows,applicationSelectionCount,applicationDifficultyNote} from './verb-application-view.js?v=qa20261226-r3';
+import {createApplicationCorpus,eligibleDialogues,newApplicationSession,answerApplication,retryApplication,advanceApplication} from './verb-application-model.js?v=qa-content-p1-20261226';
+import {applicationMenuMarkup,applicationSessionMarkup,applicationExplanation,applicationSelectionRows,applicationSelectionCount,applicationDifficultyNote} from './verb-application-view.js?v=qa-content-p1-20261226';
 import {filterApplicationVerbs,difficultApplicationVerbs,selectedApplicationItems} from './verb-application-selection.js?v=30-selection';
-import {INSIGHTS_KEY,createVerbInsights,insightResetWrite} from './verb-insights-store.js?v=qa20261226-r3';
-import {INSIGHT_PERSONS,INSIGHT_SKILLS,newInsightRoundId,validInsightRoundId} from './verb-insights-model.js?v=qa20261226-r3';
-import {homeDueMarkup,progressInsightsMarkup,coachingItem,coachingMarkup} from './verb-insight-ui.js?v=qa20261226-r3';
+import {INSIGHTS_KEY,createVerbInsights,insightResetWrite} from './verb-insights-store.js?v=qa-content-p1-20261226';
+import {INSIGHT_PERSONS,INSIGHT_SKILLS,newInsightRoundId,validInsightRoundId} from './verb-insights-model.js?v=qa-content-p1-20261226';
+import {homeDueMarkup,progressInsightsMarkup,coachingItem,coachingMarkup} from './verb-insight-ui.js?v=qa-content-p1-20261226';
 import exerciseRecordings from './verb-exercise-recordings.js';
-import {createExerciseMarkup,createExerciseMedia,exerciseMeaning,exerciseWordDetail,exerciseTokens,mediaKey} from './verb-exercise-media.js?v=qa20261226-r3';
+import {createExerciseMarkup,createExerciseMedia,exerciseMeaning,exerciseWordDetail,exerciseTokens,mediaKey} from './verb-exercise-media.js?v=qa-content-p1-20261226';
 import {blank,normalizeState,status,markSeen,record,queueSkip,availableExtras,advance,finishExtra,search,solution,explain,afterExtras,verbPerformance,recordVerbPerformance} from './learning-model.js?v=24-eleven';
 import {manualRepeatStatus,readRepeatPin,readRepeatPins,repeatPinKey,repeatPinWrites,reviewVerbIds,useRepeatPins,validRepeatPin} from './verb-repeat-pin.js';
 import {corpus,spokenTexts,includeAlternates} from './verb-data.js';
 import {createRouteHistory,ROUTE_HISTORY_SLOT} from './v16-history.js';
-import {practiceCorpus} from './v16-round-model.js?v=qa20261226-r3';
-import {plusCorpus,firstPracticeRound,sanitizePracticeRound,matchesPracticeSnapshot,practicePhase,practicePrompt,answerPracticeRound,advancePracticeRound,settleElevenRound} from './verb-eleven-round.js?v=qa20261226-r3';
-import {plusMarkup,elevenResultMarkup,unavailableRoundMarkup} from './verb-eleven-view.js?v=qa20261226-r3';
-import {cardMarkup} from './v16-card.js?v=qa20261226-r3';
-import {designIcon,homeMarkup,navMarkup,practiceModes,progressMarkup,resumeInfo,tile} from './verb-design-shell.js?v=qa20261226-r3';
+import {practiceCorpus} from './v16-round-model.js?v=qa-content-p1-20261226';
+import {plusCorpus,firstPracticeRound,sanitizePracticeRound,matchesPracticeSnapshot,practicePhase,practicePrompt,answerPracticeRound,advancePracticeRound,settleElevenRound} from './verb-eleven-round.js?v=qa-content-p1-20261226';
+import {plusMarkup,elevenResultMarkup,unavailableRoundMarkup} from './verb-eleven-view.js?v=qa-content-p1-20261226';
+import {cardMarkup} from './v16-card.js?v=qa-content-p1-20261226';
+import {designIcon,homeMarkup,navMarkup,practiceModes,progressMarkup,resumeInfo,tile} from './verb-design-shell.js?v=qa-content-p1-20261226';
 import {extendGoethe,grammarMarkup} from './v17-goethe.js?v=19';
-import {roundMarkup} from './v16-round-view.js?v=qa20261226-r3';
+import {roundMarkup} from './v16-round-view.js?v=qa-content-p1-20261226';
 import {appendRules,openTraining} from './grammar-training.js?v=22-praep';
-import {enhanceRules,practiceEntry,renderLesson} from './v20-grammar-view.js?v=qa20261226-r3';
+import {enhanceRules,practiceEntry,renderLesson} from './v20-grammar-view.js?v=qa-content-p1-20261226';
 import {grammarSearchValue,mountGrammarSearch} from './grammar-search.js?v=32-topics';
 import {resolveCourseEntry} from './course-entry.js';
-import {grammarTopics as newGrammar,newGrammarTopics} from './v20-grammar-registry.js?v=qa20261226-r3';
-import {grammarTopicLinks,grammarVerbLinks} from './v20-grammar-view.js?v=qa20261226-r3';
+import {grammarTopics as newGrammar,newGrammarTopics} from './v20-grammar-registry.js?v=qa-content-p1-20261226';
+import {grammarTopicLinks,grammarVerbLinks} from './v20-grammar-view.js?v=qa-content-p1-20261226';
 import {exactGrammarRecordings,grammarWordMeaning} from './v20-grammar-exact-media.js?v=2-zeitformen';
-import {wordTips} from './v16-wordtip.js?v=qa20261226-r3';
-import {attachBackup} from './v18-backup.js?v=qa20261226-r3';
-import {createProgressTransfer,ordinaryProgressReadable} from './v18-progress-store.js?v=qa20261226-r3';
-import {createSatzumbau,applySatzumbau,satzumbauMarkup} from './v18-satzumbau.js?v=qa20261226-r3';
-import {MIXED_KEY,blankMixed,validateMixed,nextMixed,scoreMixedMain,scoreMixedEleven} from './v18-mixed.js?v=qa20261226-r3';
+import {wordTips} from './v16-wordtip.js?v=qa-content-p1-20261226';
+import {attachBackup} from './v18-backup.js?v=qa-content-p1-20261226';
+import {createProgressTransfer,ordinaryProgressReadable} from './v18-progress-store.js?v=qa-content-p1-20261226';
+import {createSatzumbau,applySatzumbau,satzumbauMarkup} from './v18-satzumbau.js?v=qa-content-p1-20261226';
+import {MIXED_KEY,blankMixed,validateMixed,nextMixed,scoreMixedMain,scoreMixedEleven} from './v18-mixed.js?v=qa-content-p1-20261226';
 const key='a1-verben-guided-v15', roundKey='a1-verben-round-v16', epochKey='a1-verben-navigation-epoch-v16';
 const roundModes=new Set(['task','feedback','review','reviewFeedback']);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -65,7 +65,7 @@ export function readOptionalJSON(url,{timeout=10000,request=globalThis.fetch}={}
   ]).finally(()=>clearTimeout(timer));
 }
 export async function boot(legacy){
-  const getPlus=()=>readOptionalJSON(new URL('../data/verb-vertiefung-v1.json',import.meta.url));
+  const getPlus=()=>readOptionalJSON(new URL('../data/verb-vertiefung-v1.json?v=qa-content-p1-20261226',import.meta.url));
   const firstPlusLoad=getPlus().catch(()=>null);
   const names=['verb-expansion.json','v16-practice.json','v17-catalogue.json',...[1,2,3,4].map(i=>'v17-source/batch-'+i+'.txt')];
   const [exp,legacyPractice,meta,...batches]=await Promise.all(names.map(async(name,i)=>{
@@ -152,7 +152,7 @@ export async function boot(legacy){
 
   let coaching=null;
   const levelViews=new Set(['levelMenu','levelSession','levelResult','levelDay']);
-  const levelBankUrl=new URL('../data/verb-levels-v1.json',import.meta.url);
+  const levelBankUrl=new URL('../data/verb-levels-v1.json?v=qa-content-p1-20261226',import.meta.url);
   let levelBank=new Map(), levelLoad='idle', levelVerb='', levelToken=null, levelError=null, levelResult=null,
     levelQueue=[], dailyIndex=-1, dailyCompletedIndex=-1, dailyAttempt=null, levelUnsaved=false, levelAudio=null, levelAudioGeneration=0, levelRendered=null;
   function resetDay(){levelQueue=[];dailyIndex=dailyCompletedIndex=-1;dailyAttempt=null;if(levelResult)levelResult={...levelResult,daily:false};}

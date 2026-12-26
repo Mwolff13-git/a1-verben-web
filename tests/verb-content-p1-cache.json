@@ -1,0 +1,151 @@
+{
+  "base": "ef5d438abed6708fe23fa9f5b6cc18a2d34a754b",
+  "token": "v=qa-content-p1-20261226",
+  "changedSources": [
+    "modules/legacy.js",
+    "modules/v20-grammar-pilot.js",
+    "modules/verb-exercise-word-details.js",
+    "modules/learning-ui.js"
+  ],
+  "reachableSourceCount": 56,
+  "requiredTargets": [
+    "audio-player.js",
+    "modules/learning-ui.js",
+    "modules/legacy.js",
+    "modules/v16-card.js",
+    "modules/v16-round-model.js",
+    "modules/v16-round-view.js",
+    "modules/v16-wordtip.js",
+    "modules/v18-backup.js",
+    "modules/v18-mixed.js",
+    "modules/v18-progress-store.js",
+    "modules/v18-satzumbau.js",
+    "modules/v19-form-feedback.js",
+    "modules/v20-grammar-model.js",
+    "modules/v20-grammar-more.js",
+    "modules/v20-grammar-pilot.js",
+    "modules/v20-grammar-registry.js",
+    "modules/v20-grammar-tense.js",
+    "modules/v20-grammar-view.js",
+    "modules/verb-application-model.js",
+    "modules/verb-application-scenes.js",
+    "modules/verb-application-view.js",
+    "modules/verb-design-shell.js",
+    "modules/verb-eleven-round.js",
+    "modules/verb-eleven-view.js",
+    "modules/verb-exercise-media.js",
+    "modules/verb-exercise-word-details.js",
+    "modules/verb-insight-ui.js",
+    "modules/verb-insights-model.js",
+    "modules/verb-insights-store.js",
+    "modules/verb-level-listening.js",
+    "modules/verb-level-model.js",
+    "modules/verb-level-store.js",
+    "modules/verb-level-view.js",
+    "modules/verb-storage-coordination.js"
+  ],
+  "priorR3Queries": {
+    "audio-player.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/learning-ui.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/legacy.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/v16-card.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/v16-round-model.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/v16-round-view.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/v16-wordtip.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/v18-backup.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/v18-mixed.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/v18-progress-store.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/v18-satzumbau.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/v19-form-feedback.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/v20-grammar-model.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/v20-grammar-more.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/v20-grammar-pilot.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/v20-grammar-registry.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/v20-grammar-tense.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/v20-grammar-view.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/verb-application-model.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/verb-application-scenes.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/verb-application-view.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/verb-design-shell.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/verb-eleven-round.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/verb-eleven-view.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/verb-exercise-media.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/verb-exercise-word-details.js": [
+      ""
+    ],
+    "modules/verb-insight-ui.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/verb-insights-model.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/verb-insights-store.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/verb-level-listening.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/verb-level-model.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/verb-level-store.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/verb-level-view.js": [
+      "v=qa20261226-r3"
+    ],
+    "modules/verb-storage-coordination.js": [
+      "v=qa20261226-r3"
+    ]
+  }
+}

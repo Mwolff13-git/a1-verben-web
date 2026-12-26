@@ -52,7 +52,7 @@ function dom(){
 }
 
 globalThis.fetch=async url=>{
-  if(String(url).endsWith('verb-levels-v1.json')){
+  if(new URL(url).pathname.endsWith('verb-levels-v1.json')){
     levelRequests++;
     return new Promise(resolve=>pending.push(resolve));
   }

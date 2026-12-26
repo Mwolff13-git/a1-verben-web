@@ -5,6 +5,7 @@ import path from 'node:path';
 const root=new URL('../',import.meta.url);
 const fixture=JSON.parse(readFileSync(new URL('verb-r3-cache-baselines.json',import.meta.url),'utf8'));
 const old=JSON.parse(readFileSync(new URL('verb-r2-cache-baselines.json',import.meta.url),'utf8'));
+const current=JSON.parse(readFileSync(new URL('verb-content-p1-cache.json',import.meta.url),'utf8'));
 const pattern=/(['"])(\.?\.?\/[^'"> ]+?\.js(?:\?[^'"> ]*)?)\1/g;
 function graph(){
  const pending=['index.html'],seen=new Set(),incoming=new Map(),edges=[];
@@ -15,8 +16,11 @@ function graph(){
   }
  }return {seen,incoming,edges};
 }
-test('R3 cache release preserves R2 coverage and adds one fresh exact URL across changed sources and all transitive parents',()=>{
- const {seen,incoming,edges}=graph(),required=new Set(fixture.requiredTargets);
+test('Content package 1 preserves R2/R3 coverage and adds one fresh exact URL across changed sources and all transitive parents',()=>{
+ const {seen,incoming,edges}=graph(),required=new Set(current.requiredTargets);
+ assert.equal(current.base,'ef5d438abed6708fe23fa9f5b6cc18a2d34a754b');
+ assert.equal(current.token,'v=qa-content-p1-20261226');
+ for(const p of [...current.changedSources,...fixture.requiredTargets])assert.ok(required.has(p),p+' missing from carried-forward cache closure');
  assert.equal(seen.size,fixture.reachableSourceCount);
  assert.equal(fixture.base,'fba735bf3c6878c3e156fa0faa15f49599c0dc33');
  assert.equal(fixture.token,'v=qa20261226-r3');
@@ -25,13 +29,14 @@ test('R3 cache release preserves R2 coverage and adds one fresh exact URL across
  assert.ok(required.has('modules/v20-grammar-view.js'));
  assert.ok(required.has('modules/learning-ui.js'));
  for(const target of required){
-  assert.deepEqual([...incoming.get(target)??[]],[target+'?'+fixture.token]);
-  for(const baseline of fixture.baselines){const row=baseline.targets[target];if(!row)continue;assert.match(row.blob,/^[a-f0-9]{40}$/);assert.ok(!row.urls.includes(target+'?'+fixture.token));}
+  assert.deepEqual([...incoming.get(target)??[]],[target+'?'+current.token]);
+  assert.ok(!current.priorR3Queries[target].includes(current.token));
+  for(const baseline of fixture.baselines){const row=baseline.targets[target];if(!row)continue;assert.match(row.blob,/^[a-f0-9]{40}$/);assert.ok(!row.urls.includes(target+'?'+current.token));}
  }
  for(const {src,target} of edges)if(required.has(target)&&src!=='index.html')assert.ok(required.has(src),src+' stale ancestor');
 });
-test('R3 exact standalone module identity provides actual progress and grammar exports',async()=>{
- const u='?'+fixture.token;
+test('Exact standalone module identity provides actual progress and grammar exports',async()=>{
+ const u='?'+current.token;
  const p=await import(new URL('modules/v18-progress-store.js'+u,root));
  const g=await import(new URL('modules/v20-grammar-view.js'+u,root));
  assert.equal(typeof p.createProgressTransfer,'function');assert.equal(typeof p.ordinaryProgressReadable,'function');assert.equal(typeof g.renderLesson,'function');

@@ -60,7 +60,7 @@ const fixture=verbs.map(v=>({verbId:v.id,items:Array.from({length:5},(_,i)=>({sl
  choices:['sind','bin','bist'],key:0,modelDe:'Jetzt sind alle zusammen. ('+i+')',modelZh:'现在大家都在一起。',
  whyDe:'„Alle“ ist Plural.',whyZh:'alle 是复数。'}))}));
 globalThis.fetch=async url=>{
-  if(String(url).endsWith('verb-vertiefung-v1.json'))return {ok:!noPlus,headers:{get:()=>null},json:async()=>fixture};
+  if(new URL(url).pathname.endsWith('verb-vertiefung-v1.json'))return {ok:!noPlus,headers:{get:()=>null},json:async()=>fixture};
   const text=fs.readFileSync(url,'utf8');
   return {ok:true,headers:{get:()=>null},json:async()=>JSON.parse(text),text:async()=>text};
 };
