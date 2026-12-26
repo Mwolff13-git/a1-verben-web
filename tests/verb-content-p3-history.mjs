@@ -2,12 +2,14 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {restoreBeforeContentP6} from './verb-content-p6-history.mjs';
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const raw=readFileSync(new URL('./verb-content-p3-delta.json',import.meta.url),'utf8');
 assert.equal(sha(raw), 'ba0fc2e7485dc0e230d127b6fbaed9d4126ab46970d5a9f051ecd627ad22645a', 'exact package 3 delta');
 const {typing,delta}=JSON.parse(raw);
 export function restoreBeforeContentP3(candidate,scope){
  if(!['levels','extra'].includes(scope))return candidate;
+ candidate=restoreBeforeContentP6(candidate,scope);
  const {before,after,leaves}=delta[scope];
  assert.equal(sha(candidate),after,scope+' exact Package 3 source');
  const obj=JSON.parse(candidate),seen=new Set();

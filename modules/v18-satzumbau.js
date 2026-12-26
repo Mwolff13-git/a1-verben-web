@@ -1,4 +1,4 @@
-import {mediaKey} from './verb-exercise-media.js?v=qa-content-p4-20261226';
+import {mediaKey} from './verb-exercise-media.js?v=qa-content-p6-20261226';
 /** Optional, unscored assertion → yes/no question, for V17 separable verbs only. */
 const rows = {
   abfahren: ['der Bus', 2, 'fährt', 'gleich', 'ab', '公交车马上发车。'],

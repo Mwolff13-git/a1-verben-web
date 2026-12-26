@@ -1,4 +1,4 @@
-import {newGoetheRetry} from './v19-form-feedback.js?v=qa-content-p4-20261226';
+import {newGoetheRetry} from './v19-form-feedback.js?v=qa-content-p6-20261226';
 /** Six present-tense prompts, then one fresh attempt per missed form. */
 export const persons=Object.freeze(['ich','du','er/sie/es','wir','ihr','sie/Sie']);
 const text=x=>typeof x==='string'&&x.trim()===x&&x.length>0&&x.length<=300;

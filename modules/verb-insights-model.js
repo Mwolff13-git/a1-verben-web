@@ -1,4 +1,4 @@
-import {applicationDialogueTurn} from './verb-application-scenes.js?v=qa-content-p4-20261226';
+import {applicationDialogueTurn} from './verb-application-scenes.js?v=qa-content-p6-20261226';
 /** Small, replay-safe first-answer sample and independent civil-date review plan. */
 export const INSIGHTS_VERSION=1;
 export const INSIGHTS_SAMPLE_LIMIT=384;

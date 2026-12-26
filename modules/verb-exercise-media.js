@@ -1,5 +1,5 @@
-import courseDetails from './verb-exercise-word-details.js?v=qa-content-p4-20261226';
-import editorialDetails from './verb-exercise-editorial-details.js';
+import courseDetails from './verb-exercise-word-details.js?v=qa-content-p6-20261226';
+import editorialDetails from './verb-exercise-editorial-details.js?v=qa-content-p6-20261226';
 
 /** Exact, already recorded speech only. The UI never uses a completed sentence for a gap prompt. */
 export const mediaKey=(...parts)=>JSON.stringify(parts);

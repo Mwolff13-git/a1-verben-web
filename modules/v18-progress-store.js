@@ -1,12 +1,12 @@
-import {isBankRound} from './verb-level-model.js?v=qa-content-p4-20261226';
-import {createLevelStore,levelsNotEmpty,LEVELS_KEY} from './verb-level-store.js?v=qa-content-p4-20261226';
-import {createVerbInsights,INSIGHTS_KEY} from './verb-insights-store.js?v=qa-content-p4-20261226';
+import {isBankRound} from './verb-level-model.js?v=qa-content-p6-20261226';
+import {createLevelStore,levelsNotEmpty,LEVELS_KEY} from './verb-level-store.js?v=qa-content-p6-20261226';
+import {createVerbInsights,INSIGHTS_KEY} from './verb-insights-store.js?v=qa-content-p6-20261226';
 import {blank,normalizeState,status} from './learning-model.js?v=24-eleven';
 import {readRepeatPins,repeatPinWrites,useRepeatPins,validRepeatPin} from './verb-repeat-pin.js';
-import {phase,prompt} from './v16-round-model.js?v=qa-content-p4-20261226';
-import {matchesPracticeSnapshot,sanitizePracticeRound} from './verb-eleven-round.js?v=qa-content-p4-20261226';
+import {phase,prompt} from './v16-round-model.js?v=qa-content-p6-20261226';
+import {matchesPracticeSnapshot,sanitizePracticeRound} from './verb-eleven-round.js?v=qa-content-p6-20261226';
 import {validVerbScore} from './verb-eleven-score.js';
-import {MIXED_KEY,validateMixed} from './v18-mixed.js?v=qa-content-p4-20261226';
+import {MIXED_KEY,validateMixed} from './v18-mixed.js?v=qa-content-p6-20261226';
 const keys=Object.freeze({guided:'a1-verben-guided-v15',round:'a1-verben-round-v16',mixed:MIXED_KEY,
   mastered:'a1-verben-v2',mistakes:'a1-verben-errors-v3',successes:'a1-verben-success-v1',grammar:'a1-grammar-history-v1'});
 const epochKey='a1-verben-navigation-epoch-v16';

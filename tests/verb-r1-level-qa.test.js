@@ -94,7 +94,7 @@ test('explicit openings and clock aliases only; free continuations stay neutral'
 let right=0,wrong=0,unknown=0,time=0,timeRows=0,allRows=0,seen={};
 const labels=new Set(['Uhrzeit (24-Stunden-Format)','neue Uhrzeit im 24-Stunden-Format','Abfahrt im 24-Stunden-Format','späteste Uhrzeit','Arbeitsbeginn','Beginn der Pause','Filmbeginn','Treffzeit','Beginn vom Kurs','Uhrzeit','Startzeit']);
 const parse=s=>{const m=s.trim().match(/^(\d{1,2}):(\d{2})(?: Uhr)?$/u)??s.trim().match(/^(\d{1,2}) Uhr(?: (\d{2}))?$/u);return m?[+m[1],+(m[2]??'00')]:null};
-const pat=/(?:[Bb]eginne mit „([^“]+)“|Aussagesatz mit „([^“]+)“ am Anfang|Aussage mit „([^“]+)“ am Anfang|Stelle „([^“]+)“ an den Anfang|Ersetze den Ort durch „([^“]+)“ am Satzanfang)/u;
+const pat=/(?:[Bb]eginne mit (?:der Zeitangabe )?„([^“]+)“|Aussagesatz mit „([^“]+)“ am Anfang|Aussage mit „([^“]+)“ am Anfang|Stelle „([^“]+)“ an den Anfang|Ersetze den Ort durch „([^“]+)“ am Satzanfang)/u;
 for(const [v,levels] of Object.entries(data.verbs))for(const l of [2,3])for(const r of levels[l]){
  allRows++;
  for(const fallback of [false,true]){

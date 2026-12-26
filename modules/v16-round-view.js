@@ -1,6 +1,6 @@
-import {mediaKey,sentenceWithAnswer} from './verb-exercise-media.js?v=qa-content-p4-20261226';
-import {persons,splitSlot} from './v16-round-model.js?v=qa-content-p4-20261226';
-import {wrongFormExplanation} from './v19-form-feedback.js?v=qa-content-p4-20261226';
+import {mediaKey,sentenceWithAnswer} from './verb-exercise-media.js?v=qa-content-p6-20261226';
+import {persons,splitSlot} from './v16-round-model.js?v=qa-content-p6-20261226';
+import {wrongFormExplanation} from './v19-form-feedback.js?v=qa-content-p6-20261226';
 export function roundMarkup(verb, item, route, ui, manual){
   const {esc,words,title,note,action}=ui;
   const review=item.kind==='retry';

@@ -7212,7 +7212,7 @@ export default {
       "ipa": "tsuˈzamən"
     },
     "zusätzliche": {
-      "ipa": "tsuˈzɛtslɪçə",
+      "ipa": "ˈtsuːˌzɛtslɪçə",
       "zh": "额外的；附加的"
     },
     "zwanzig": {

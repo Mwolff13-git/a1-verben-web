@@ -133,7 +133,7 @@ function requiresOpeningFailure(task,raw,fallback,level){
     (value.length===prefix.length||!/[\p{L}\p{N}_-]/u.test(value[prefix.length]));
   if((!fallback&&task.kind==='transform'&&(level===2||level===3))||
      (fallback&&level===2&&task.kind==='translate'&&p.startsWith('Neue Übersetzung:'))){
-    const literal=p.match(/(?:[Bb]eginne mit „([^“]+)“|Aussagesatz mit „([^“]+)“ am Anfang|Aussage mit „([^“]+)“ am Anfang|Stelle „([^“]+)“ an den Anfang|Ersetze den Ort durch „([^“]+)“ am Satzanfang)/u);
+    const literal=p.match(/(?:[Bb]eginne mit (?:der Zeitangabe )?„([^“]+)“|Aussagesatz mit „([^“]+)“ am Anfang|Aussage mit „([^“]+)“ am Anfang|Stelle „([^“]+)“ an den Anfang|Ersetze den Ort durch „([^“]+)“ am Satzanfang)/u);
     const prefix=literal?.slice(1).find(Boolean);
     if(prefix&&starts(lower(item.model.de),lower(prefix))){
       if(!starts(normalized,lower(prefix)))return true;
