@@ -165,6 +165,93 @@ function requiresOpeningFailure(task,raw,fallback,level){
   return false;
 }
 
+// A report's two labels name the recordings, not the grammatical subjects
+// of the spoken sentences. Extend only the two reviewed catalogue shapes.
+const reportPrompt='Gib für den Bericht aus jeder Aufnahme nur die Zusatzinformation direkt nach der Verbform an. Schreibe beide als „Name: Angabe | Name: Angabe“, ohne Satzpunkte.';
+const reportGroups=new Map([
+  ['Nora hat dir Aufnahme 1 geschickt, Emil und Tanja haben Aufnahme 2 geschickt.', ['Nora','Emil','Tanja']],
+  ['Lara schickt Aufnahme 1 an Ivo und Aufnahme 2 an Nora und Amal.', ['Ivo','Nora','Amal']],
+]);
+function reportPart(s){
+  const m=s.match(/^([^:]+):([^:]+)$/u);
+  return m&&m[1].trim()&&m[2].trim()?[m[1].trim(),m[2].trim()]:null;
+}
+
+// A different numerical value in an otherwise unchanged report fact
+// is an observable contradiction, not a guess about a free paraphrase.
+function wrongReportNumber(value,expected){
+  const got=value.split(' '), want=expected.split(' ');
+  if(got.length!==want.length)return false;
+  const differences=want.map((word,i)=>word===got[i]?-1:i).filter(i=>i>=0);
+  if(differences.length!==1)return false;
+  const i=differences[0];
+  const number=s=>{
+    const word=s.toLocaleLowerCase('de-DE');
+    return own(numberWords,word)?numberWords[word]:/^\d+$/u.test(s)?s.replace(/^0+(?=\d)/u,''):null;
+  };
+  const a=number(got[i]),b=number(want[i]);
+  return a!==null&&b!==null&&a!==b;
+}
+
+function gradeReviewedReport(task,allowed,input,split){
+  const item=task.objective,group=reportGroups.get(item.context?.de);
+  if(!group||item.prompt.de!==reportPrompt||
+     !/^l3-s0[78]-report$/u.test(task.id)||task.slot!==Number(task.id.slice(4,6))||
+     task.audio?.filter(a=>a.role==='prompt').length!==2||input.length!==2)return null;
+  const [single,a,b]=group, pair=a+' und '+b, reverse=b+' und '+a;
+  const model=split(item.model?.de).map(reportPart), rows=allowed.map(x=>x.map(reportPart));
+  const hasLabels=x=>x.length===2&&x[0]?.[0]===single&&x[1]?.[0]===pair;
+  if(!hasLabels(model)||!rows.every(hasLabels)||
+     !rows.some(x=>x.every((p,i)=>p[1]===model[i][1])))return null;
+  const parts=input.map(reportPart);
+  if(parts.some(x=>!x))return 'format';
+  const index=label=>label===single?0:label===pair||label===reverse?1:-1;
+  const keys=parts.map(p=>index(p[0]));
+  if(keys.includes(-1)||keys[0]===keys[1])return 'wrong';
+  let known=true;
+  for(let i=0;i<2;i++){
+    const k=keys[i],fact=parts[i][1];
+    if(rows.some(x=>x[k][1]===fact))continue;
+    if(rows.some(x=>x[1-k][1]===fact)||wrongReportNumber(fact,model[k][1]))return 'wrong';
+    known=false;
+  }
+  // The format still expects recording 1, then 2. Reversed blocks with
+  // their factual assignments intact are not a wrong listening fact.
+  return known&&keys[0]===0?'right':'unclear';
+}
+
+const factPrompt='Höre den Ausschnitt und gib die geforderten Fakten kurz an. Verwende die Reihenfolge und das Trennzeichen unten.';
+// Independent aliases and counter-examples for just three verified open
+// cells. Closed neighbouring fields retain their original exact rules.
+const reviewedOpenFacts=new Map([
+  [['l3-s07-a', 'Name der Anruferin | Art der Nummer | neue Nummer in Ziffern',
+    'Mona | Büronummer | 0304872',
+    'Hallo Kai, hier ist Mona. Die Nummer vom Büro ist neu. Sie ist null drei null, vier acht, sieben zwei. Ich sage sie noch einmal: null drei null, vier acht, sieben zwei. Bis bald!'],
+   [1,'Büronummer','Telefonnummer vom Büro',['Telefonnummer vom Privatanschluss','Privatnummer','Handynummer']]],
+  [['l3-s07-course','Samstagsaktivität | Begleitperson | Grund gegen Schwimmen',
+    'Rad fahren | Lea | Bad zu',
+    'Gehst du am Samstag wieder schwimmen? Nein, das Bad ist zu. Ich fahre mit Lea Rad. Schön! Und am Sonntag? Da bleibe ich zu Hause und lese.'],
+   [2,'Bad zu','Schwimmbad ist geschlossen',['Bad ist offen','Das Bad ist offen','Schwimmbad ist offen','Schwimmbad ist geöffnet','Bad war gestern geschlossen']]],
+  [['l3-s07-course','Wetter vormittags | Temperatur vormittags | Wetter nachmittags',
+    'sonnig | zwölf Grad | Regen und Wind',
+    'Hier ist das Wetter für morgen in Linden. Am Vormittag ist es sonnig bei zwölf Grad. Am Nachmittag regnet es und es wird windig. Am Abend sind es nur noch acht Grad.'],
+   [2,'Regen und Wind','windig und regnerisch',['sonnig','windstill','trocken','morgens regnerisch']]],
+].map(([signature,rule])=>[JSON.stringify(signature),rule]));
+
+function gradeReviewedOpenFact(task,allowed,input,split){
+  const item=task.objective, clips=task.audio?.filter(a=>a.role==='prompt');
+  if(item.prompt.de!==factPrompt||clips?.length!==1||input.length!==3)return null;
+  const rule=reviewedOpenFacts.get(JSON.stringify([task.id,item.context?.de,item.model?.de,clips[0].text]));
+  if(!rule)return null;
+  const [open,original,alias,wrong]=rule, model=split(item.model.de);
+  if(model[open]!==original||!allowed.some(x=>x.every((part,i)=>part===model[i])))return null;
+  for(let i=0;i<input.length;i++){
+    if(i!==open&&!allowed.some(x=>x[i]===input[i]))return 'wrong';
+  }
+  if(input[open]===alias)return 'right';
+  return wrong.includes(input[open])?'wrong':'unclear';
+}
+
 // A Level 3 listening alternative asks for an authored, finite tuple of facts.
 function gradeListeningTuple(task,raw){
   const item=task.objective;
@@ -205,7 +292,8 @@ function gradeListeningTuple(task,raw){
     const aliasesMatch=allowed[0].every((_,i)=>allowed.some(a=>a[i]===input[i]));
     if(aliasesMatch&&(!coupled||allowed.some(a=>a[0]===input[0]&&a[1]===input[1])))return 'right';
   }
-  return 'wrong';
+  return (report?gradeReviewedReport(task,allowed,input,split):
+    gradeReviewedOpenFact(task,allowed,input,split))??'wrong';
 }
 
 // The two numbered primary hearing notes remain open to paraphrase. Only an

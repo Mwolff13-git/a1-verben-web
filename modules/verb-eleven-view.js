@@ -1,4 +1,4 @@
-import {mediaKey} from './verb-exercise-media.js?v=qa-content-p3-20261226';
+import {mediaKey} from './verb-exercise-media.js?v=qa-content-p4-20261226';
 
 const backAction=(ui,manual)=>manual?ui.action('backList','返回动词列表','Zur Liste'):
   ui.action('roundPause','稍后继续','Später fortsetzen');

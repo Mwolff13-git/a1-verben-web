@@ -1,0 +1,153 @@
+{
+  "base": "9956cdfdc5bc73bd64a115f3b0d22cb8f0fc14f0",
+  "token": "v=qa-content-p4-20261226",
+  "changedSources": [
+    "modules/verb-level-model.js",
+    "modules/learning-ui.js"
+  ],
+  "reachableSourceCount": 56,
+  "requiredTargets": [
+    "audio-player.js",
+    "modules/learning-ui.js",
+    "modules/legacy.js",
+    "modules/v16-card.js",
+    "modules/v16-round-model.js",
+    "modules/v16-round-view.js",
+    "modules/v16-wordtip.js",
+    "modules/v17-goethe.js",
+    "modules/v18-backup.js",
+    "modules/v18-mixed.js",
+    "modules/v18-progress-store.js",
+    "modules/v18-satzumbau.js",
+    "modules/v19-form-feedback.js",
+    "modules/v20-grammar-model.js",
+    "modules/v20-grammar-more.js",
+    "modules/v20-grammar-pilot.js",
+    "modules/v20-grammar-registry.js",
+    "modules/v20-grammar-tense.js",
+    "modules/v20-grammar-view.js",
+    "modules/verb-application-model.js",
+    "modules/verb-application-scenes.js",
+    "modules/verb-application-view.js",
+    "modules/verb-design-shell.js",
+    "modules/verb-eleven-round.js",
+    "modules/verb-eleven-view.js",
+    "modules/verb-exercise-media.js",
+    "modules/verb-exercise-word-details.js",
+    "modules/verb-insight-ui.js",
+    "modules/verb-insights-model.js",
+    "modules/verb-insights-store.js",
+    "modules/verb-level-listening.js",
+    "modules/verb-level-model.js",
+    "modules/verb-level-store.js",
+    "modules/verb-level-view.js",
+    "modules/verb-storage-coordination.js"
+  ],
+  "priorP3Queries": {
+    "audio-player.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/learning-ui.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/legacy.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/v16-card.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/v16-round-model.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/v16-round-view.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/v16-wordtip.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/v17-goethe.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/v18-backup.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/v18-mixed.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/v18-progress-store.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/v18-satzumbau.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/v19-form-feedback.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/v20-grammar-model.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/v20-grammar-more.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/v20-grammar-pilot.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/v20-grammar-registry.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/v20-grammar-tense.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/v20-grammar-view.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/verb-application-model.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/verb-application-scenes.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/verb-application-view.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/verb-design-shell.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/verb-eleven-round.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/verb-eleven-view.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/verb-exercise-media.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/verb-exercise-word-details.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/verb-insight-ui.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/verb-insights-model.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/verb-insights-store.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/verb-level-listening.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/verb-level-model.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/verb-level-store.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/verb-level-view.js": [
+      "v=qa-content-p3-20261226"
+    ],
+    "modules/verb-storage-coordination.js": [
+      "v=qa-content-p3-20261226"
+    ]
+  }
+}

@@ -9,9 +9,10 @@ const data=JSON.parse(fs.readFileSync(new URL('../data/verb-levels-v1.json',impo
 const rows=Object.entries(data.verbs).flatMap(([id,x])=>x[3].filter(r=>r.kind==='listen'&&r.objective).map(row=>[id,row]));
 const memory=()=>{const e=new Map();return {getItem:k=>e.get(k)??null,setItem:(k,v)=>e.set(k,v),removeItem:k=>e.delete(k)};};
 const rowOf=(v,id)=>rows.find(([x,r])=>x===v&&r.id===id)[1];
-test('all finite Level 3 Hörfallbacks: authored answers, wrong fields and correctable format',()=>{
+test('all Level 3 Hörfallbacks: authored answers, closed or open fields and correctable format',()=>{
  assert.equal(rows.length,304);
- let authored=0,bad=0;
+ let authored=0,bad=0,unassessed=0;
+ const reviewedOpen=new Map([['sein/l3-s07-a',1],['rad-fahren/l3-s07-course',2],['regnen/l3-s07-course',2]]);
  for(const [id,row] of rows){
   for(const a of row.objective.answers){assert.equal(gradeLevelAnswer(row,a,true,3),'right',id+' '+row.id+' '+a);authored++;}
   const s=row.objective.answers[0].split('|').map(x=>x.trim());
@@ -22,10 +23,15 @@ test('all finite Level 3 Hörfallbacks: authored answers, wrong fields and corre
   assert.equal(gradeLevelAnswer(row,s.map((x,i)=>i===0?' ':x).join('|'),true,3),'format');
   for(let i=0;i<s.length;i++){
    const fake=s.slice();fake[i]=fake[i].includes(':')&&row.objective.prompt.de.includes('Name: Angabe')?fake[i].split(':')[0]+': UNGUELTIG':'UNGUELTIG';
-   assert.equal(gradeLevelAnswer(row,fake.join(' | '),true,3),'wrong',id+' '+row.id+' '+fake);bad++;
+   // P4: an uninterpretable replacement is not evidence of a wrong
+   // fact in a reviewed open cell. Actual counterfacts are tested
+   // independently in the P4 suite; all closed cells remain strict.
+   const open=row.objective.prompt.de.includes('Name: Angabe')||reviewedOpen.get(id+'/'+row.id)===i;
+   assert.equal(gradeLevelAnswer(row,fake.join(' | '),true,3),open?'unclear':'wrong',id+' '+row.id+' '+fake);
+   if(open)unassessed++;else bad++;
   }
  }
- assert.equal(authored,1267);assert.equal(bad,629);
+ assert.equal(authored,1267);assert.equal(bad,146);assert.equal(unassessed,483);
  const sein=rowOf('sein','l3-s07-a');
  assert.equal(gradeLevelAnswer(sein,'Mona | Nummer vom Büro | 030 48 72',true,3),'right');
  assert.equal(gradeLevelAnswer(sein,'Hans | Handynummer | 1234',true,3),'wrong');
